@@ -1,0 +1,3415 @@
+[
+  {
+    "case": "original",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=1 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=Failed to parse request body. data=Request body excluding files is bigger than the maximum expected.",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-0/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-0/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-0/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-0/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-0/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-0/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-117/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-117/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-117/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-117/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-117/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-117/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-118/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-118/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-118/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-118/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-118/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-118/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-119/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-119/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-119/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-119/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-119/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-119/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-121/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-121/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-121/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-121/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-121/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-121/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-122/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-122/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-122/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-122/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-122/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-122/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-123/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-123/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-123/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-123/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-123/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-123/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-160/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-160/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-160/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-160/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-160/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-160/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-80/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-80/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-80/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-80/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-80/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-Off-80/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-0/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-0/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-0/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-0/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-0/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-0/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-117/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-117/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-117/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-117/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-117/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-117/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-118/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-118/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-118/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-118/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-118/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-118/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-119/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-119/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-119/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-119/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-119/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-119/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-121/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-121/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-121/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-121/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-121/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-121/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-122/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-122/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-122/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-122/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-122/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-122/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-123/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-123/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-123/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-123/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-123/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-123/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-160/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-160/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-160/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-160/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-160/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-160/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-80/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-80/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-80/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-80/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-80/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "DetectionOnly-On-80/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-0/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-0/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-0/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-0/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-0/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-0/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-117/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-117/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-117/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-117/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-117/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-117/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-118/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-118/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-118/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-118/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-118/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-118/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-119/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-119/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-119/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-119/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-119/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-119/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-121/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-121/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-121/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-121/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-121/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-121/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-122/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-122/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-122/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-122/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-122/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-122/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-123/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-123/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-123/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-123/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-123/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-123/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-160/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-160/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-160/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-160/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-160/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-160/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-80/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-80/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-80/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-80/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-80/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-Off-80/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-0/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-0/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-0/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-0/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-0/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-0/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-117/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-117/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-117/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-117/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-117/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-117/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-118/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-118/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-118/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-118/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-118/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-118/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-119/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-119/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-119/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-119/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-119/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-119/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-121/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-121/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-121/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-121/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-121/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-121/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-122/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-122/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-122/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-122/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-122/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-122/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-123/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-123/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-123/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-123/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-123/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-123/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-160/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-160/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-160/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-160/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-160/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-160/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-80/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-80/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-80/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-80/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-80/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "Off-On-80/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error= inbound= processor_error= message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-0/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-0/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-0/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-0/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-0/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-0/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-117/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-117/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-117/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-117/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-117/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-117/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-118/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-118/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-118/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-118/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-118/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-118/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-119/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-119/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-119/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-119/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-119/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-119/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-121/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-121/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-121/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-121/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-121/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-121/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-122/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-122/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-122/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-122/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-122/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-122/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-123/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-123/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-123/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-123/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-123/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-123/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-160/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-160/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-160/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-160/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-160/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-160/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-80/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-80/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-80/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-80/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-80/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-Off-80/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-0/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-0/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-0/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-0/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-0/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-0/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=0",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-117/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-117/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-117/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-117/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-117/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-117/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=117",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-118/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-118/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-118/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-118/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-118/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-118/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=118",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-119/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-119/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-119/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-119/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-119/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-119/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=119",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-121/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-121/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-121/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-121/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-121/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-121/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=121",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-122/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-122/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-122/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-122/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-122/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-122/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=122",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-123/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-123/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-123/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-123/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-123/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-123/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=123",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-160/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-160/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-160/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-160/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=0",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-160/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=12",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-160/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=160",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=0 inbound=0 processor_error=0 message=",
+      "rule=snapshot data=error=0;inbound=0;processor=0;arg=pear;file=leaf.txt;size=4",
+      "intervention=0 status=0"
+    ]
+  },
+  {
+    "case": "On-On-80/crlf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-80/crlf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-80/crlf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-80/lf-0",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=0",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-80/lf-12",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=12",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  },
+  {
+    "case": "On-On-80/lf-4",
+    "observations": [
+      "version=ModSecurity v3.0.17 (Linux) load=2 error=",
+      "no_files_set=1 no_files=80",
+      "uri=1 header=1 phase1=1 append=1 phase2=1",
+      "error=1 inbound=1 processor_error= message=Request body excluding files is bigger than the maximum expected.",
+      "rule=snapshot data=error=1;inbound=1;processor=;arg=pear;file=leaf.txt;size=4",
+      "rule=body error data=",
+      "intervention=1 status=400"
+    ]
+  }
+]

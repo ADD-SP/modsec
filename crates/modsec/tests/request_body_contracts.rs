@@ -58,3 +58,6 @@ mod append_lifecycle;
 
 #[path = "request_body_contracts/attached_submission.rs"]
 mod attached_submission;
+
+#[path = "request_body_contracts/multipart_no_files_limit.rs"]
+mod multipart_no_files_limit;
