@@ -89,3 +89,20 @@ affected by this input policy change. No project unsafe contracts, Send/Sync
 implementations, native ownership or dependency versions change. This inventory
 is NOT independent safety evidence or clearance. Driver/Merger must assess the
 applicable final-head requirements independently.
+
+## Repaired-main integration
+
+The task branch integrates repaired main
+`3e669376db4b040c38b95ff487cce227ea5f2b3b` without textual conflicts.
+The admission delta against that main retains the same production policy and
+regressions; the main-side regex change concerns global capture slot numbering,
+not the match-limit constructor. Affected ordinary checks are rerun separately
+on the published integrated head. Independent exact-head review and the
+applicable inventory reassessment remain pending, not inherited as clearance.
+The unsafe/FFI impact inventory above is unchanged for this admission delta;
+no additional project-authored unsafe/FFI object or dependency is introduced.
+
+`rust-after.txt` is preserved byte-for-byte as raw test-run output. Its final
+blank line is Cargo's ordinary output separator, not generated source or
+configuration; `git diff --check` reports that nonessential raw-evidence line.
+Keeping the original output preserves the recorded evidence provenance.
