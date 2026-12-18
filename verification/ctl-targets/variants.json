@@ -1,0 +1,590 @@
+[
+  {
+    "enabled": 1,
+    "title": "Id=82 member removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 sibling retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear&other=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 duplicate removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear&fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 case distinct retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?Fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 named target removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS:fruit \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 pattern candidate removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS:/fruit/ \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 unrelated family retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS_GET \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 union sibling retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear&other=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS|REQUEST_METHOD \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 later phase",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:3,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 unmatched control",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 whole ARGS",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Id=82 whole args",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;args\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag member removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag sibling retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear&other=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag duplicate removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear&fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag case distinct retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?Fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag named target removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS:fruit \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag pattern candidate removed",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS:/fruit/ \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag unrelated family retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS_GET \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag union sibling retained",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear&other=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS|REQUEST_METHOD \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag later phase",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:3,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag unmatched control",
+    "request": {
+      "method": "POST",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag whole ARGS",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;ARGS\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "Tag=fruit-tag whole args",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=fruit-tag;args\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "different id",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=99;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "different tag",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetByTag=miss;ARGS:fruit\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "literal ID caseless",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:FRUIT\"",
+      "SecRule ARGS:fruit \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  },
+  {
+    "enabled": 1,
+    "title": "bare resolved member is exact",
+    "request": {
+      "method": "GET",
+      "uri": "/?fruit=pear",
+      "headers": []
+    },
+    "response": {
+      "headers": [],
+      "body": []
+    },
+    "expected": {
+      "http_code": 403
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq GET\" \"id:81,phase:1,pass,nolog,ctl:ruleRemoveTargetById=82;ARGS:FRUIT\"",
+      "SecRule ARGS \"@streq pear\" \"id:82,phase:1,deny,status:403,tag:fruit-tag\""
+    ]
+  }
+]
