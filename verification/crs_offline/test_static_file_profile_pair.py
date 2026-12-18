@@ -94,7 +94,16 @@ class StaticProfilePairTests(unittest.TestCase):
             self.assertEqual(len(native_record["stage_observations"]), 2)
             native_rows = native_observations(native_record)
             rust_rows = rust_observations(rust_identity, assessment)
-            report_pair = paired_report(inventory(d), native_rows, rust_rows)
+            inv = inventory(d)
+            # Declare native provenance from the runner's independently emitted
+            # receipt, not from the observation consumer or fixture metadata.
+            native_identity = native_record["stage_observations"][0]["transaction_association"]
+            for test in inv["files"][0]["tests"]:
+                for slot in test["stages"]:
+                    slot["load_identity"] = {"native": {
+                        "load_instance": native_identity["load_instance"],
+                        "profile_identity": native_identity["profile_identity"]}}
+            report_pair = paired_report(inv, native_rows, rust_rows)
             self.assertEqual(len(report_pair["rows"]), 2)
             self.assertEqual([x["actual_ids_comparison"] for x in report_pair["rows"]], ["equal", "equal"],
                              (report_pair, native_record, assessment))
@@ -103,18 +112,18 @@ class StaticProfilePairTests(unittest.TestCase):
             self.assertEqual([x["rust"][0]["actual_ordered_ids"] for x in report_pair["rows"]],
                              [[74601], [74602]])
             # Negative evidence controls: none may be mislabeled as verified.
-            absent = paired_report(inventory(d), [], rust_rows)
+            absent = paired_report(inv, [], rust_rows)
             self.assertEqual(absent["rows"][0]["actual_ids_comparison"], "unavailable")
             missing_native = dict(native_rows[0], status="missing")
-            missing = paired_report(inventory(d), [missing_native], rust_rows)
+            missing = paired_report(inv, [missing_native], rust_rows)
             self.assertEqual(missing["rows"][0]["native"][0]["observation_status"], "missing")
             self.assertEqual(missing["rows"][0]["actual_ids_comparison"], "unavailable")
             malformed = dict(native_rows[0], actual_ordered_ids=["74601"])
-            bad = paired_report(inventory(d), [malformed], rust_rows)
+            bad = paired_report(inv, [malformed], rust_rows)
             self.assertEqual(bad["rows"][0]["native"][0]["observation_status"], "stored_channel_malformed")
             self.assertEqual(bad["rows"][0]["native"][0]["assertions"], [])
             altered = dict(native_rows[0], sha256="altered-source-digest")
-            changed = paired_report(inventory(d), [altered], rust_rows)
+            changed = paired_report(inv, [altered], rust_rows)
             self.assertEqual(changed["rows"][0]["native"], [])
             self.assertEqual(changed["rows"][0]["actual_ids_comparison"], "unavailable")
             after = {name: hashlib.sha256((d / name).read_bytes()).hexdigest()

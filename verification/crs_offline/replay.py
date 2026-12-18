@@ -436,9 +436,22 @@ def _native_stage_association(output: str, stage: int, rules: Path) -> dict | No
                        and actual[str(path.resolve())]["sha256"]==hashlib.sha256(path.read_bytes()).hexdigest()
                        for path in expected))
     except (OSError,ValueError,TypeError,KeyError): valid=False
+    profile_identity = None
+    startup_observations = None
+    if valid:
+        # Canonical file list is the producer's in-process pre-load readback;
+        # do not inspect opaque loader internals or infer loaded rules.
+        profile_identity = {"logical_profile": profile.name,
+            "files": sorted([{"path": bytes.fromhex(f["path_hex"]).decode(),
+                              "size": f["size"], "sha256": f["sha256"]} for f in files],
+                            key=lambda item: item["path"])}
+        startup_observations = [["PROFILE_LOAD", str(load["returncode"])],
+                                ["ENGINE_STATE", row["engine_state"]["name"]]]
     return {"transaction_id": row["transaction_id"],
             "load_instance": row.get("load_instance"),
             "engine_state": row["engine_state"], "binding": row["binding"],
+            "profile_identity": profile_identity,
+            "startup_observations": startup_observations,
             "profile_identity_status": "observed" if valid else "invalid",
             "profile_load_receipt": {"producer":receipt,"files":files,"load":locals().get("load")}}
 
