@@ -242,7 +242,12 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
     }
     // Native SecDefaultAction defaults to request-header phase when omitted.
     let phase = phase.unwrap_or(Phase::RequestHeaders);
-    let disruptive = disruptive.ok_or_else(|| err(0, "missing disruptive action"))?;
+    let disruptive = disruptive.ok_or_else(|| {
+        err(
+            0,
+            "missing disruptive action (block alone is not disruptive)",
+        )
+    })?;
     Ok((
         DefaultAction {
             phase,

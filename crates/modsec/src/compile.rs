@@ -1275,6 +1275,9 @@ pub(super) fn compile(
                 let mut accuracy_was_quoted = None;
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
+                let mut disruptive = None;
+                let mut status = None;
+                let mut block = false;
                 let parsed = if actions.is_empty() && terminal_message.is_some() {
                     Vec::new()
                 } else {
@@ -1301,10 +1304,27 @@ pub(super) fn compile(
                                 .map(|p| p as u8)
                                 .ok_or_else(|| LoadError::new(line, "invalid phase"))?
                         });
+                    } else if action == "allow" {
+                        disruptive = Some(RuleAction::Allow(
+                            crate::AllowScope::parse(argument).ok_or_else(|| {
+                                LoadError::new(line, "allow accepts only phase or request")
+                            })?,
+                        ));
+                    } else if action == "deny" && raw_argument.is_none() {
+                        disruptive = Some(RuleAction::Deny { status: 403 });
+                    } else if action == "block" && raw_argument.is_none() {
+                        block = true;
+                    } else if action == "status" {
+                        status = Some(
+                            argument
+                                .unwrap_or("")
+                                .parse::<u16>()
+                                .ok()
+                                .filter(|value| (100..=599).contains(value))
+                                .ok_or_else(|| LoadError::new(line, "invalid status"))?,
+                        );
                     } else if action == "pass" {
-                        // `log` is the default for unconditional actions, but
-                        // retain it explicitly as the same host-visible intent
-                        // used by SecRule.
+                        disruptive = Some(RuleAction::Pass);
                     } else if action == "skip" {
                         // SecAction participates in the ordinary phase rule
                         // sequence; its skip count is consumed by the same
@@ -1651,6 +1671,24 @@ pub(super) fn compile(
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
                 let phase = phase.unwrap_or(1);
+                let default = future_phase_defaults
+                    .get(phase.clamp(1, 5) as usize - 1)
+                    .and_then(Option::as_ref);
+                if block
+                    && disruptive.is_none()
+                    && default
+                        .is_some_and(|d| d.0.disruptive == crate::defaults::DisruptiveAction::Deny)
+                {
+                    disruptive = Some(RuleAction::Deny { status: 403 });
+                }
+                if let Some(mut action) = disruptive {
+                    if let RuleAction::Deny { status: value } = &mut action {
+                        *value = status
+                            .or_else(|| default.map(|d| d.0.status))
+                            .unwrap_or(403);
+                    }
+                    compiled.push(action);
+                }
                 // SecAction does not inherit the default action's executable
                 // actions, but its log decision does inherit unless explicitly
                 // overridden. This mirrors SecRule's declaration-time default
@@ -2208,6 +2246,7 @@ pub(super) fn compile(
                     mut skip,
                     mut skip_after,
                 ) = (None, None, None, false, false, false, None, None);
+                let mut allow_scope = None;
                 let mut redirect_path: Option<String> = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
@@ -2279,6 +2318,9 @@ pub(super) fn compile(
                             ));
                         }
                         redirect_path = Some(destination.to_owned());
+                        allow_scope = None;
+                        deny = false;
+                        pass = false;
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = value.unwrap_or("");
                         phase = Some(
@@ -2286,12 +2328,22 @@ pub(super) fn compile(
                                 .map(|p| p as u8)
                                 .ok_or_else(|| LoadError::new(line, "invalid phase"))?,
                         );
+                    } else if action == "allow" {
+                        allow_scope = Some(crate::AllowScope::parse(value).ok_or_else(|| {
+                            LoadError::new(line, "allow accepts only phase or request")
+                        })?);
+                        deny = false;
+                        pass = false;
+                        redirect_path = None;
                     } else if action == "deny" {
                         deny = true;
+                        allow_scope = None;
                     } else if action == "block" {
                         block = true;
                     } else if action == "pass" {
                         pass = true;
+                        deny = false;
+                        allow_scope = None;
                     } else if action == "skip" {
                         let raw = raw_value.unwrap_or("");
                         if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
@@ -2644,7 +2696,7 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
-                if parent.is_some() && (deny || pass || block) {
+                if parent.is_some() && (deny || pass || block || allow_scope.is_some()) {
                     return Err(LoadError::new(
                         line,
                         "disruptive action is not allowed on a chain continuation",
@@ -3383,7 +3435,9 @@ pub(super) fn compile(
                 if terminal_message.is_some() {
                     message = terminal_message;
                 }
-                if effective_deny {
+                if let Some(scope) = allow_scope {
+                    compiled_actions.push(RuleAction::Allow(scope));
+                } else if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if let Some(path) = redirect_path {
                     compiled_actions.push(RuleAction::Redirect { path, status });

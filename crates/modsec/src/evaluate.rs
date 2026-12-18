@@ -991,6 +991,14 @@ pub(super) fn request_headers(
     if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
+    // Allow is a transaction flow decision, not an intervention or engine-mode
+    // override. Logging always resumes; request allow expires at response phases.
+    if matches!(state.allow_scope, Some(crate::AllowScope::All)) && phase != 5
+        || matches!(state.allow_scope, Some(crate::AllowScope::Request)) && phase <= 2
+    {
+        return Ok(Outcome::Continue);
+    }
+    state.allow_scope = None;
     let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<String> = None;
     'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
@@ -1017,6 +1025,9 @@ pub(super) fn request_headers(
         if skip_remaining > 0 {
             skip_remaining -= 1;
             state.set_skip_remaining(skip_remaining);
+            continue;
+        }
+        if state.allow_scope.is_some() {
             continue;
         }
         if rule
@@ -5315,6 +5326,11 @@ pub(super) fn request_headers(
                     }
                     match action {
                         RuleAction::Pass => {}
+                        RuleAction::Allow(scope) => {
+                            if *mode == RuleEngineMode::On {
+                                state.allow_scope = Some(*scope);
+                            }
+                        }
                         RuleAction::Custom { action, argument } => {
                             let phase = match phase {
                                 1 => crate::defaults::Phase::RequestHeaders,
