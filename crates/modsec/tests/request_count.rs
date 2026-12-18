@@ -3,6 +3,8 @@ use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 // Related argument projection, variable and count suites share this process.
 #[path = "request_count/arguments.rs"]
 mod arguments;
+#[path = "request_count/capture_readback.rs"]
+mod capture_readback;
 #[path = "request_count/count_addition_prototype.rs"]
 mod count_addition_prototype;
 #[path = "request_count/host_selectors.rs"]
