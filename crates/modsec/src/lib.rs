@@ -4811,6 +4811,21 @@ impl Engine {
                 let closed = action.actions.ends_with('"');
                 let payload = &action.actions[1..action.actions.len() - usize::from(closed)];
                 let mut action_text = payload.to_owned();
+                if let Some(ending) = physical_ending.as_deref()
+                    && let Some(recovered) = action_list::recover_terminal_revision(
+                        &action_text,
+                        &format!(
+                            "{}{ending}",
+                            if closed {
+                                format!("\"{}", &text[text.trim_end_matches([' ', '\t']).len()..])
+                            } else {
+                                String::new()
+                            }
+                        ),
+                    )
+                {
+                    action_text = recovered;
+                }
                 let numeric_tail = numeric_tail(&action_text, action.actions_span.start + 1)?;
                 if let Some(end) = numeric_tail {
                     action_text.truncate(end);
@@ -4928,6 +4943,18 @@ impl Engine {
                     s.to_owned()
                 })
                 .unwrap_or_default();
+            if let Some(ending) = physical_ending.as_deref()
+                && let Some(recovered) = action_list::recover_terminal_revision(
+                    &actions,
+                    &format!(
+                        "{}{}{ending}",
+                        if parsed.actions_closed { "\"" } else { "" },
+                        &text[parsed.actions_padding.clone()]
+                    ),
+                )
+            {
+                actions = recovered;
+            }
             let numeric_tail = numeric_tail(&actions, parsed.actions_span.start + 1)?;
             if let Some(end) = numeric_tail {
                 actions.truncate(end);
