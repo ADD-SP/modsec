@@ -3,7 +3,7 @@
 ## Revisions
 
 - Reproduced current public main `5cf41ea36c70c20f1af4de2e80ce788845ff7aed` in default scratch container `6abb7754-77be-4491-9b3b-ecd907c91378`; actual SHA saved in before/revision.txt.
-- Production repair: `6bf25b81adbb687d4b250753fd26628abe3e7a24`. Later changes refine extension regression assertions, retain evidence and add documentation; production bytes unchanged.
+- Production repair: `6bf25b81adbb687d4b250753fd26628abe3e7a24`. Follow-up `a0bfb85079aed8061b127135b5413b569a075343` clears this provenance in three temporary declaration-only chain views; these views must not inherit the original action indices. Other changes refine extension regression assertions, retain evidence and add documentation.
 - Full workspace pass after extension refinement: `b1048569e00de50840252983082de401926d732e`.
 
 ## Configuration and reference provenance
@@ -152,3 +152,21 @@ project coverage or a final threshold pass. An initial misplaced filter argument
 was rejected by the tool (not an engine failure); corrected invocation passed.
 A third focused regression subsequently adds identical assignment bytes and late
 default declaration ordering; focused normal tests execute all three.
+
+## Final follow-up verification
+
+Immutable artifact **2eccd492-4def-4a0c-a5f4-0a95aecadf85**, SHA256
+`97f2dd1067b4cd1b38649f2cb7cac47ebbdf4860aa160067ed5c849f7548f71d`,
+contains exact initial-publication and follow-up workspace, Clippy, formatting,
+chain and clean-build logs plus the follow-up production patch. The follow-up
+was originally tested as local commit `31367081107a432cb525410d9ef5a9a74d52388d`;
+publication locking prevented checkpointing that local commit. It was restored
+byte-for-byte as `a0bfb85079aed8061b127135b5413b569a075343` (patch comparison
+passed). No other source changes separate these tested source trees.
+
+Configuration: inherited Cargo flags, locked offline dependencies; nightly fmt,
+workspace/all-target Clippy with `-D warnings`; clean build uses the clean scratch
+above, no shared sccache, and includes the follow-up patch.
+Scope/outcome: full workspace tests, Clippy, fmt and uncached library build all
+passed; chained_rules ran 123 tests, 122 passed and one pre-existing ignored.
+These checks do not claim to resolve the explicitly retained paired residuals.
