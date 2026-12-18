@@ -146,3 +146,54 @@ persistence, full official/CRS suites, formal integrated random verification and
 coverage measurement are HELD, not passed or compatible. Existing phase-one GET+TX
 append regressions remain protected but do not close later-phase/form TX appends.
 No final acceptance or §2.2 stage transition is claimed.
+
+## Current-main integration replay (2026-12-18)
+
+Tested implementation SHA: `7c0201cb9eab341e915ab2661767cca2a9059d96`,
+merging main `5074789f3` (including #1329, #1338, #1341). The retained-metadata
+conflict preserves main's aggregate argument metadata before updated argument
+pattern metadata, then legacy metadata. Main's distinct name-context branch is
+also retained. No fixture, expectation, dependency, unsafe contract or FFI change
+was introduced by conflict resolution. The documentation-only evidence commit
+following this SHA reuses these results without claiming another execution.
+
+Separate measured checks (rustc/Cargo 1.100.1, inherited Cargo settings):
+
+- `cargo test -p modsec --test target_update --locked`: 131 passed.
+- `cargo test -p modsec --test ordinary_macro_setvars --test request_body_contracts
+  --test chained_rules --locked`: respectively 120, 55, 122 passed; chained_rules
+  has one existing ignored test (not passed).
+- `cargo test --workspace --locked`: exit 0, including existing §2.1 regression
+  and doctests. Raw commands/results: job `job-0000000000004827`, artifact
+  `cc1373de-abdf-4e4d-820a-2dd9ca7e08a8`.
+- `cargo +nightly fmt --all -- --check`: exit 0; artifact
+  `03fe33e6-d6e3-4dfc-9896-4f7b4c213ed3`.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: exit 0;
+  artifact `4eb495ef-0f87-46ed-a414-cbdc848281a2`.
+- Fresh `create_container(clean=true)` checked out the exact SHA above. Initial
+  `cargo build -p modsec --locked --offline` failed before compilation because
+  the clean local index lacks json-event-parser (artifact
+  `7c4e1dae-3f86-4ce8-abb4-25dfdb5cff8a`). Resolved offline using
+  `cargo vendor --locked --offline /tmp/t2754-vendor` from the supplied cache,
+  copying that archive into the clean container and rerunning
+  `cargo build -p modsec --locked --offline --config
+  'source.crates-io.replace-with="vendored"' --config
+  'source.vendored.directory="/tmp/t2754-vendor"'`: exit 0. No preheat/sccache,
+  target override or flags replacement. Vendor archive SHA256
+  `1572fabee287a1bee60788f839b13ff140b8075090d2337e6e3636b89c3f2fc9`;
+  clean build raw log `4709cc3a-83bd-49a5-81cf-a87645fc5a8b`.
+- `WORK=/tmp/t2754-refresh-client OUT=/tmp/t2754-refresh-pairs bash
+  verification/phase-two-argument-pattern/reproduce.sh`, then
+  `python3 verification/phase-two-argument-pattern/compare.py
+  /tmp/t2754-refresh-pairs`: 36 files / 540 paired transactions agree; three
+  error controls rejected on both sides; comparator known-answer and negative
+  controls pass. Raw pairs/stderr/build log archive:
+  `b134830b-55f9-41f6-80af-b780c640ab32`, SHA256
+  `e663c803520cb97177919faf57a265c2d1e23b5cdd7e3996ac0529099a281887`.
+  Inputs/clients remain the tracked files above, reference remains unmodified
+  local ModSecurity v3.0.17. No network test traffic.
+
+These are implementer results, not independent approval or Safety evidence.
+The §6.2/§6.4 inventory and all HELD exclusions above remain applicable. Prior
+independent reports bind the prior head; incremental exact-head reviews and
+Safety reassessment are requested before merger decision. Gap remains open.
