@@ -5,6 +5,7 @@ use std::io::{self, BufRead};
 #[path = "factory_binding.rs"]
 mod factory_binding;
 mod operators;
+mod paired_operators;
 
 fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
     if !hex.len().is_multiple_of(2) {
@@ -25,6 +26,9 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
 
 fn process_line(line: &str) -> String {
     let fields: Vec<_> = line.split('\t').collect();
+    if fields.first() == Some(&"paired-operator") {
+        return paired_operators::process(&fields);
+    }
     if fields.len() == 3 && fields[0] == "component-ipMatch" {
         return match decode(fields[1]).and_then(|input| {
             let parameter = decode(fields[2])?;
