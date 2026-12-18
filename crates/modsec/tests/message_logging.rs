@@ -105,5 +105,10 @@ mod secaction_numeric_boundary;
 #[path = "message_logging/skip_after_debug.rs"]
 mod skip_after_debug;
 
+#[path = "message_logging/multimatch_round_messages.rs"]
+mod multimatch_round_messages;
 #[path = "message_logging/terminal_percent.rs"]
 mod terminal_percent;
+
+#[path = "message_logging/detector_round_lifetimes.rs"]
+mod detector_round_lifetimes;
