@@ -888,8 +888,16 @@ pub struct TrimObservation<'a> {
     pub candidate_index: usize,
     /// Zero-based position in the effective compiled transformation sequence.
     pub transformation_index: usize,
-    /// Whether this trim changed its immediate input bytes.
-    pub changed: bool,
+    /// Native change status when established for this transformation; `None`
+    /// means the engine does not claim a status based on output-byte comparison.
+    ///
+    /// This is `Option<bool>` (rather than the former `bool`) because some
+    /// built-in and custom transformations do not expose a reliably observable
+    /// native status. Consumers migrating from the former field should handle
+    /// `None` explicitly (for example, with `if let Some(changed) = ...`);
+    /// treating `None` as `false` or deriving it from byte equality is not
+    /// equivalent to an observed native status.
+    pub changed: Option<bool>,
     /// Actual bytes returned by this trim, not the final transformation result.
     pub value: &'a [u8],
 }

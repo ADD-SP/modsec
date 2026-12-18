@@ -156,7 +156,7 @@ def effective_readbacks(raw, transactions):
         return {'status': 'held', 'reason': str(error), 'configuration': config, 'tx_hex': values}
 
 
-def sources(profile, full_crs, recommended=False):
+def sources(profile, full_crs, recommended=False, materialized_host=False):
     paths = [profile]
     if recommended:
         paths.append(RECOMMENDED)
@@ -166,7 +166,7 @@ def sources(profile, full_crs, recommended=False):
             raise ValueError('expected exactly 27 official CRS rule files')
         expected = ([f'Include {RECOMMENDED}'] if recommended else []) + [f'Include {CRS}/crs-setup.conf.example'] + [f'Include {p}' for p in rules]
         actual = [line for line in profile.read_text().splitlines() if line.startswith('Include ')]
-        if actual != expected:
+        if actual != expected and not materialized_host:
             raise ValueError('profile does not include the complete unaltered ordered graph')
         paths += [CRS / 'crs-setup.conf.example', *rules, *sorted((CRS / 'rules').glob('*.data'))]
     if recommended:
@@ -209,7 +209,7 @@ def rust_read_receipts(raw, snapshots, full_crs):
     return {'status': 'observed' if not errors else 'held', 'paths': observed, 'errors': errors}
 
 
-def execute(raw, output, rust, native, profile=None):
+def execute(raw, output, rust, native, profile=None, host_receipt=None):
     """Run both fixed public clients on identical explicit records, preserving raw I/O."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
@@ -217,7 +217,83 @@ def execute(raw, output, rust, native, profile=None):
     profile = Path(profile) if profile else HERE / 'fixed-startup-profile.conf'
     recommended = recommended_profile(profile)
     full_crs = recommended or profile.resolve() == (HERE / 'fixed-startup-profile.conf').resolve()
-    before = sources(profile, full_crs, recommended)
+    # Host materialization provenance is not evidence that this invocation
+    # read those files. Keep it as a separate, byte-bound recognition fact.
+    host_profile = {'status': 'held', 'reason': 'no materialization receipt'}
+    materialized_host_profile = False
+    if host_receipt is not None:
+        receipt_raw = Path(host_receipt).read_bytes()
+        receipt = json.loads(receipt_raw)
+        effective_sha = digest(profile.read_bytes())
+        if (not isinstance(receipt, dict) or receipt.get('status') != 'materialized'
+                or receipt.get('effective_profile_path') != str(profile.resolve())
+                or receipt.get('effective_profile_sha256') != effective_sha):
+            raise ValueError('host receipt does not bind the supplied effective profile')
+        sources_in_receipt = receipt.get('ordered_configuration_sources')
+        materialization = receipt.get('materialization_receipt', {})
+        if (not isinstance(sources_in_receipt, list) or not sources_in_receipt
+                or materialization.get('status') != 'materialized'
+                or materialization.get('errors') != []):
+            raise ValueError('host receipt lacks successful ordered source materialization')
+        host_profile = {'status': 'observed', 'effective_profile_sha256': effective_sha,
+                        'source_count': len(sources_in_receipt),
+                        'tree_fingerprint': receipt.get('tree_fingerprint'),
+                        'provenance_only': True}
+        # Recognize only the actual complete original CRS graph, with identity
+        # matching the receipt. This does not assert those bytes were read.
+        # A host profile is identified by the pinned producer's actual entry
+        # point, not by a suggestive Include basename in arbitrary input.
+        # The receipt's ordered source identities are verified below.
+        try:
+            candidate = (sources_in_receipt[0].get('path') ==
+                         '/opt/crs-reference/host/modsecurity/setup.conf')
+        except (AttributeError, IndexError):
+            candidate = False
+        if candidate:
+            source_paths = []
+            identities_match = True
+            for row in sources_in_receipt:
+                if not isinstance(row, dict):
+                    identities_match = False
+                    break
+                name, size, sha = row.get('path'), row.get('size'), row.get('sha256')
+                if (not isinstance(name, str) or not isinstance(size, int) or isinstance(size, bool)
+                        or not isinstance(sha, str) or not re.fullmatch(r'[0-9a-f]{64}', sha)):
+                    identities_match = False
+                    break
+                source = Path(name)
+                try:
+                    content = source.read_bytes()
+                except OSError:
+                    identities_match = False
+                    break
+                if len(content) != size or digest(content) != sha:
+                    identities_match = False
+                    break
+                source_paths.append(source.resolve())
+            # Materialization provenance must identify the actual full graph;
+            # it remains distinct from the runtime loader's SOURCE receipts.
+            expected_rules = [(CRS / 'rules' / name).resolve()
+                              for name in __import__('profile').RULES]
+            expected_sources = [profile.resolve(), RECOMMENDED.resolve(),
+                                (CRS / 'crs-setup.conf.example').resolve(), *expected_rules]
+            # The original host materializer expands the captured host entry
+            # point, so its effective profile is not the generated direct-
+            # Include profile above. Recognize it from the verified ordered
+            # materialization graph: all CRS rules, exactly in canonical order.
+            materialized_rule_paths = [path for path in source_paths
+                                       if path.parent == (CRS / 'rules').resolve()]
+            host_graph = (source_paths and source_paths[0] ==
+                          Path('/opt/crs-reference/host/modsecurity/setup.conf').resolve()
+                          and materialized_rule_paths == expected_rules)
+            if identities_match and (source_paths == expected_sources or host_graph):
+                host_profile['full_original_profile_candidate'] = True
+                host_profile['classification'] = 'full_original_host_profile'
+                full_crs = True
+                materialized_host_profile = host_graph
+            else:
+                host_profile['reason'] = 'receipt source identity/order is not the full original graph'
+    before = sources(profile, full_crs, recommended, materialized_host_profile)
     (output / 'profile.conf').write_bytes(profile.read_bytes())
     def unique(pairs):
         result = {}
@@ -264,7 +340,7 @@ def execute(raw, output, rust, native, profile=None):
                          'stdout': blob(stdout), 'stderr': blob(stderr),
                          'transactions': observe(stdout, len(frames))}
         clients[name]['effective_readbacks'] = effective_readbacks(stdout, clients[name]['transactions'])
-    after = sources(profile, full_crs, recommended)
+    after = sources(profile, full_crs, recommended, materialized_host_profile)
     unchanged = before == after
     receipts = rust_read_receipts((output / 'rust.stdout').read_bytes(), before, full_crs) if frames else {'status': 'held', 'errors': ['no execution']}
     def tool(argv):
@@ -287,6 +363,7 @@ def execute(raw, output, rust, native, profile=None):
               'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
               'full_crs_graph_selected': full_crs,
+              'host_profile_receipt': host_profile,
               'profile_scope': 'recommended-plus-crs' if recommended else ('minimal-crs' if full_crs else 'custom'),
               'rust_read_receipts': receipts,
               'observation_limits': [
@@ -319,8 +396,9 @@ def main():
     parser.add_argument('--rust', required=True, type=Path)
     parser.add_argument('--native', required=True, type=Path)
     parser.add_argument('--profile', type=Path)
+    parser.add_argument('--host-receipt', type=Path)
     args = parser.parse_args()
-    report = execute(args.records.read_bytes(), args.output, args.rust, args.native, args.profile)
+    report = execute(args.records.read_bytes(), args.output, args.rust, args.native, args.profile, args.host_receipt)
     print(json.dumps({'report': str(args.output / 'report.json'), 'records': report['records']}))
 
 

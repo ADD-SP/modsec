@@ -119,6 +119,8 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                                             'observed_sha256':source_sha,'status':'mismatch'}}); continue
         dest=output/f'{hashlib.sha256((path+"#"+str(ordinal)).encode()).hexdigest()[:16]}'
         cmd=['python3',str(Path(__file__).with_name('original_stage_pair.py')),str(manifest),str(source_root),path,str(ordinal),str(dest),'--rust',str(rust),'--native',str(native),'--stage-runner',str(stage_runner),'--profile',str(profile)]
+        if host_receipt is not None:
+            cmd += ['--host-receipt', str(host_receipt)]
         proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
         report_path=dest/'original-stage-pair.json'; report=None; error=None
         if report_path.exists():
