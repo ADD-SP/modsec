@@ -1041,12 +1041,16 @@ fn filename_parameter_values<'a>(
     wanted: Option<&[u8]>,
     charset: bool,
 ) -> Vec<Value<'a>> {
-    request.multipart_filename_parameters().unwrap_or(&[]).iter()
+    request
+        .multipart_filename_parameters()
+        .unwrap_or(&[])
+        .iter()
         .filter(|item| wanted.is_none_or(|key| key.eq_ignore_ascii_case(item.field_name)))
         .map(|item| Value {
             key: Some(item.field_name),
             bytes: Cow::Borrowed(if charset { item.charset } else { item.language }),
-        }).collect()
+        })
+        .collect()
 }
 
 fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<Value<'a>> {

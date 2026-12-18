@@ -9301,7 +9301,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let filename_parameters = self.request_body_filename_parameters.clone();
         let request = if let Some(values) = filename_parameters.as_deref() {
             request.with_multipart_filename_parameters(values)
-        } else { request };
+        } else {
+            request
+        };
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -9962,10 +9964,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             request
         };
         let filename_parameters = (phase > 2 && self.body_processed)
-            .then(|| self.request_body_filename_parameters.clone()).flatten();
+            .then(|| self.request_body_filename_parameters.clone())
+            .flatten();
         let request = if let Some(values) = filename_parameters.as_deref() {
             request.with_multipart_filename_parameters(values)
-        } else { request };
+        } else {
+            request
+        };
         let file_sizes = (phase > 2 && self.body_processed)
             .then(|| self.request_body_file_sizes.clone())
             .flatten();

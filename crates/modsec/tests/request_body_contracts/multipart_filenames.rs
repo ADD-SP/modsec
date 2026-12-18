@@ -74,5 +74,11 @@ fn filename_parameters_only_come_from_parsed_part_headers() {
     )).unwrap();
     let mut tx = rules.transaction(request(body));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Deny { status: 403, rule_id: 304214 });
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 304214
+        }
+    );
 }

@@ -91,8 +91,17 @@ fn parse_into<'a>(
     let mut data = body
         .strip_prefix(delimiter.as_slice())
         .ok_or(MultipartError::MalformedPart)?;
-    let (result, part_headers, parsed_quoted, _, file_sizes, unmatched_boundary, file_metadata, _, _) =
-        parsed;
+    let (
+        result,
+        part_headers,
+        parsed_quoted,
+        _,
+        file_sizes,
+        unmatched_boundary,
+        file_metadata,
+        _,
+        _,
+    ) = parsed;
     *parsed_quoted = quoted_boundary;
     parsed.7 = strict_error;
     if data.starts_with(b"--") {
@@ -133,7 +142,11 @@ fn parse_into<'a>(
         let name = disposition_name(headers).ok_or(MultipartError::MalformedPart)?;
         if let Some(extended) = disposition_parameter(headers, b"filename*") {
             if let Some((charset, language)) = extended_prefix(extended) {
-                parsed.8.push(FilenameParameter { field_name: name, charset, language });
+                parsed.8.push(FilenameParameter {
+                    field_name: name,
+                    charset,
+                    language,
+                });
             }
         }
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
@@ -181,7 +194,10 @@ fn disposition_parameter<'a>(headers: &'a [u8], wanted: &[u8]) -> Option<&'a [u8
 }
 
 fn extended_prefix(value: &[u8]) -> Option<(&[u8], &[u8])> {
-    let value = value.strip_prefix(b"\"").and_then(|v| v.strip_suffix(b"\"")).unwrap_or(value);
+    let value = value
+        .strip_prefix(b"\"")
+        .and_then(|v| v.strip_suffix(b"\""))
+        .unwrap_or(value);
     let mut pieces = value.splitn(3, |b| *b == b'\'');
     let charset = pieces.next()?;
     let language = pieces.next()?;

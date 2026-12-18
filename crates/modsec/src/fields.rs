@@ -351,12 +351,17 @@ impl<'a> Request<'a> {
         self.multipart_file_metadata
     }
 
-    pub(crate) fn with_multipart_filename_parameters(mut self, values: &'a [crate::multipart::FilenameParameter<'a>]) -> Self {
+    pub(crate) fn with_multipart_filename_parameters(
+        mut self,
+        values: &'a [crate::multipart::FilenameParameter<'a>],
+    ) -> Self {
         self.multipart_filename_parameters = Some(values);
         self
     }
 
-    pub(crate) fn multipart_filename_parameters(&self) -> Option<&'a [crate::multipart::FilenameParameter<'a>]> {
+    pub(crate) fn multipart_filename_parameters(
+        &self,
+    ) -> Option<&'a [crate::multipart::FilenameParameter<'a>]> {
         self.multipart_filename_parameters
     }
 
