@@ -5,3 +5,7 @@
 运行：`python3 verification/crs_offline/identity_manifest.py /opt/owasp-crs-4.31.0 /etc/modsecurity/modsecurity.conf-recommended identity.json`。清单按顺序记录请求/解析路径、路径祖先、字节长度和 SHA-256，不包含文件内容。这些是外部文件身份，不证明解析器已接纳，也不证明原生引擎实际读取了文件。仅对独立捕获的原生回执进行比较；`verify_reads` 要求顺序及 SHA-256 等字段完全一致。哈希一致不代表配置或规则行为等价。本工具不执行配置脚本、规则或事务。
 
 本地测试调用 `write_startup_profile(output, crs, installed)` 生成固定的仅加载配置，并将设置置于全部 include 之后；调用方不能提供任意文件列表。
+
+这个独立推荐配置的双端真实加载及有限公开配置/TX 读取证据见
+[`EFFECTIVE_STARTUP.zh-CN.md`](../verification/crs_offline/EFFECTIVE_STARTUP.zh-CN.md)。
+该证据不把身份哈希提升为原版读取遥测，也不声称全部配置语义一致或 §2.2 完成。

@@ -1765,3 +1765,306 @@ fn canceled_redirect_audit_only_marker_uses_retained_occurrence_index() {
     let visibility: Vec<_> = tx.message_visibility().map(|(_, v)| v.server_log).collect();
     assert_eq!(visibility, [false, true]);
 }
+
+#[test]
+fn active_redirect_retains_expanded_message_before_returning_intervention() {
+    use modsec::{LogDeliveryObservation, Observer, Outcome, PhaseEvent, RuleMessageDecision};
+    use std::sync::{Arc, Mutex};
+    #[derive(Clone, Debug, Default)]
+    struct Deliveries(Arc<Mutex<Vec<u64>>>);
+    impl Observer for Deliveries {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+            self.0.lock().unwrap().push(event.rule_id);
+        }
+    }
+    for (updates, status, fruit, path) in [
+        ("pass,redirect:'/fruit/pear'", 418, "pear", "/fruit/pear"),
+        (
+            "redirect:'/fruit/apple',pass,redirect:'/fruit/pear'",
+            418,
+            "pear",
+            "/fruit/pear",
+        ),
+        (
+            "setvar:TX.fruit=apple,pass,redirect:'/fruit/%{REQUEST_METHOD}'",
+            418,
+            "apple",
+            "/fruit/GET",
+        ),
+        ("", 307, "pear", "/fruit/pear"),
+    ] {
+        for log in ["log", "nolog,auditlog", "nolog,noauditlog"] {
+            let capture = Deliveries::default();
+            let action = if updates.is_empty() {
+                "redirect:'/fruit/pear',status:307"
+            } else {
+                "deny,status:418"
+            };
+            let update = if updates.is_empty() {
+                String::new()
+            } else {
+                format!("SecRuleUpdateActionById 288601 \"{updates}\"\n")
+            };
+            let source = format!(
+                concat!(
+                    "SecRuleEngine On\n",
+                    "SecRule REQUEST_METHOD \"@streq GET\" \"id:288601,phase:1,{action},{log},msg:'fruit-%{{TX.fruit}}',logdata:'value=%{{TX.fruit}}',tag:'tag-%{{TX.fruit}}',severity:NOTICE,rev:'7',ver:'fruit-v1',setvar:TX.fruit=pear\"\n",
+                    "{update}",
+                    "SecAction \"id:288602,phase:1,pass,log,msg:'after-%{{TX.fruit}}'\"\n",
+                ),
+                action = action,
+                log = log,
+                update = update
+            );
+            let rules = Engine
+                .load(&source)
+                .unwrap()
+                .with_phase_observer(capture.clone());
+            // Reuse the same immutable rules across intervening nonmatches.
+            for method in ["GET", "POST", "GET"] {
+                capture.0.lock().unwrap().clear();
+                let mut tx = rules.transaction(Request::new(method));
+                let outcome = tx.process_request_headers().unwrap();
+                if method == "POST" {
+                    assert_eq!(outcome, Outcome::Continue);
+                    assert_eq!(tx.retained_messages().len(), 1);
+                    assert_eq!(tx.retained_messages()[0].message.as_deref(), Some("after-"));
+                    assert_eq!(*capture.0.lock().unwrap(), [288602]);
+                    continue;
+                }
+                assert_eq!(
+                    outcome,
+                    Outcome::Redirect {
+                        status,
+                        rule_id: 288601,
+                        path: path.into()
+                    }
+                );
+                assert!(capture.0.lock().unwrap().is_empty());
+                if log == "nolog,noauditlog" {
+                    assert!(tx.retained_messages().is_empty());
+                    assert!(tx.messages().is_empty());
+                    continue;
+                }
+                assert_eq!(tx.retained_messages().len(), 1);
+                let m = &tx.retained_messages()[0];
+                assert_eq!(
+                    m.message.as_deref(),
+                    Some(format!("fruit-{fruit}").as_str())
+                );
+                assert_eq!(
+                    m.logdata.as_deref(),
+                    Some(format!("value={fruit}").as_str())
+                );
+                assert_eq!(m.tags, [format!("tag-{fruit}")]);
+                assert_eq!(m.revision.as_deref(), Some("7"));
+                assert_eq!(m.version.as_deref(), Some("fruit-v1"));
+                assert_eq!(m.severity, Some(modsec::Severity::Notice));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+                assert_eq!(tx.retained_message_is_disruptive(1), None);
+                assert!(!tx.message_visibility().next().unwrap().1.server_log);
+                if log == "log" {
+                    assert_eq!(tx.messages().len(), 1);
+                    assert_eq!(
+                        tx.message_contexts()[0].decision,
+                        RuleMessageDecision::Redirect
+                    );
+                    assert_eq!(tx.message_contexts()[0].status, Some(status));
+                } else {
+                    assert!(tx.messages().is_empty());
+                    assert!(tx.message_contexts().is_empty());
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn active_redirect_detection_only_retains_ordinary_records_and_continues() {
+    use modsec::{Outcome, RuleMessageDecision};
+    let rules = Engine.load(concat!(
+        "SecRuleEngine DetectionOnly\n",
+        "SecRuleUpdateActionById 288611 \"pass,redirect:'/fruit/pear'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:288611,phase:1,deny,status:418,log,msg:'fruit-%{TX.fruit}',setvar:TX.fruit=pear\"\n",
+        "SecAction \"id:288612,phase:1,pass,log,msg:'after-%{TX.fruit}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.retained_messages().len(), 2);
+    assert_eq!(
+        tx.retained_messages()[0].message.as_deref(),
+        Some("fruit-pear")
+    );
+    assert_eq!(
+        tx.retained_messages()[1].message.as_deref(),
+        Some("after-pear")
+    );
+    for i in 0..2 {
+        assert_eq!(tx.retained_message_is_disruptive(i), Some(false));
+        assert_eq!(
+            tx.message_contexts()[i].decision,
+            RuleMessageDecision::Ordinary
+        );
+        assert_eq!(tx.message_contexts()[i].status, None);
+    }
+    assert!(
+        tx.message_visibility()
+            .all(|(_, visibility)| visibility.server_log)
+    );
+}
+
+#[test]
+fn active_redirect_same_rule_order_matches_native_public_api() {
+    use modsec::Outcome;
+    // These exact inputs are also passed to pristine v3.0.17 by native_order.cpp.
+    // Native finishes same-rule actions; only subsequent rules are interrupted.
+    const ROOT: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/evidence/T2886/order-inputs/"
+    );
+    for (name, status, fruit) in [
+        ("multiple", 418, "seed"),
+        ("post-setvar", 418, "apple"),
+        ("pre-setvar", 418, "apple"),
+        ("declared-post-setvar", 307, "apple"),
+        ("two-redirects", 418, ""),
+    ] {
+        let source = std::fs::read_to_string(format!("{ROOT}{name}.conf")).unwrap();
+        let rules = Engine.load(&source).unwrap();
+        for method in ["GET", "POST", "GET"] {
+            let mut tx = rules.transaction(Request::new(method));
+            let outcome = tx.process_request_headers().unwrap();
+            let expected_fruit = if method == "GET" { fruit } else { "" };
+            assert_eq!(
+                tx.tx_get("fruit").unwrap().unwrap_or_default(),
+                expected_fruit.as_bytes(),
+                "{name}/{method}"
+            );
+            assert_eq!(tx.retained_messages().len(), 1, "{name}/{method}");
+            let record = &tx.retained_messages()[0];
+            if method == "GET" {
+                assert_eq!(
+                    outcome,
+                    Outcome::Redirect {
+                        status,
+                        rule_id: 288631,
+                        path: "/fruit/pear".into(),
+                    },
+                    "{name}/{method}"
+                );
+                assert_eq!(record.rule_id, 288631);
+                assert_eq!(record.message, Some(format!("fruit-{fruit}")));
+                assert_eq!(record.logdata, Some(format!("value={fruit}")));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+            } else {
+                assert_eq!(outcome, Outcome::Continue);
+                assert_eq!(record.rule_id, 288632);
+                assert_eq!(record.message.as_deref(), Some("after-"));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(false));
+            }
+            println!(
+                "{name}/{method}: {outcome:?}; fruit={expected_fruit}; retained={:?}",
+                tx.retained_messages()
+            );
+        }
+    }
+}
+
+#[test]
+fn declared_redirect_macro_expansion_composes_with_retained_messages() {
+    use modsec::Outcome;
+
+    // Integration control for main's declared-destination expansion and the
+    // deferred retention path. Destinations are inert host metadata only.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:288641,phase:1,redirect:'/fruit/%{MATCHED_VAR}/%{TX.fruit}',status:307,nolog,auditlog,msg:'fruit-%{TX.fruit}',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.fruit=pear\"\n",
+        "SecAction \"id:288642,phase:1,pass,log,msg:'after'\"\n",
+    )).unwrap();
+    for method in ["GET", "POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        let outcome = tx.process_request_headers().unwrap();
+        if method == "GET" {
+            assert_eq!(
+                outcome,
+                Outcome::Redirect {
+                    status: 307,
+                    rule_id: 288641,
+                    path: "/fruit/GET/pear".to_owned(),
+                }
+            );
+            assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+            assert!(tx.messages().is_empty());
+            let messages = tx.retained_messages();
+            assert_eq!(messages.len(), 1);
+            assert_eq!(messages[0].message.as_deref(), Some("fruit-pear"));
+            assert_eq!(messages[0].logdata.as_deref(), Some("REQUEST_METHOD=GET"));
+            assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+            // Contexts describe the legacy logged view, not audit-only retention.
+            assert!(tx.message_contexts().is_empty());
+            assert!(!tx.message_visibility().next().unwrap().1.server_log);
+        } else {
+            assert_eq!(outcome, Outcome::Continue);
+            assert_eq!(tx.tx_get("fruit").unwrap(), None);
+            assert_eq!(tx.retained_messages().len(), 1);
+            assert_eq!(tx.retained_messages()[0].rule_id, 288642);
+            assert_eq!(tx.retained_message_is_disruptive(0), Some(false));
+        }
+    }
+}
+
+#[test]
+fn secaction_default_assignments_compose_with_redirect_retention() {
+    use modsec::Outcome;
+
+    // Integration control for #1403's default-assignment insertion before the
+    // effective disruptive action. No destination is fetched or followed.
+    for log in ["log", "nolog,auditlog", "nolog,noauditlog"] {
+        let source = format!(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecDefaultAction \"phase:1,pass,log,setvar:TX.fruit=pear,setvar:TX.count=+1\"\n",
+                "SecAction \"id:288651,phase:1,redirect:'/fruit/%{{TX.fruit}}',status:307,{log},setvar:TX.fruit=apple,msg:'fruit-%{{TX.fruit}}',logdata:'count=%{{TX.count}}'\"\n",
+                "SecAction \"id:288652,phase:1,pass,log,setvar:TX.after=1,msg:'after'\"\n",
+            ),
+            log = log,
+        );
+        let rules = Engine.load(&source).unwrap();
+        for method in ["GET", "POST", "GET"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                Outcome::Redirect {
+                    status: 307,
+                    rule_id: 288651,
+                    path: "/fruit/pear".into(),
+                },
+                "{log}/{method}",
+            );
+            assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+            assert_eq!(tx.tx_get("count").unwrap(), Some(b"1".as_slice()));
+            assert_eq!(tx.tx_get("after").unwrap(), None);
+            if log == "nolog,noauditlog" {
+                assert!(tx.retained_messages().is_empty());
+            } else {
+                assert_eq!(tx.retained_messages().len(), 1);
+                let message = &tx.retained_messages()[0];
+                assert_eq!(message.rule_id, 288651);
+                assert_eq!(message.message.as_deref(), Some("fruit-pear"));
+                assert_eq!(message.logdata.as_deref(), Some("count=1"));
+                assert_eq!(tx.retained_message_is_disruptive(0), Some(true));
+                assert!(!tx.message_visibility().next().unwrap().1.server_log);
+            }
+            println!(
+                "secaction/{log}/{method}: fruit={:?}; count={:?}; retained={:?}",
+                tx.tx_get("fruit").unwrap(),
+                tx.tx_get("count").unwrap(),
+                tx.retained_messages()
+            );
+            // SecAction's legacy message view includes an explicit auditlog
+            // record; server-log delivery is independently suppressed above.
+            assert_eq!(tx.messages().len(), usize::from(log != "nolog,noauditlog"));
+        }
+    }
+}

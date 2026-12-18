@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 
-from explicit_execution import HERE, ROOT, PHASES, encode, execute, observe, rust_read_receipts
+from explicit_execution import HERE, ROOT, PHASES, encode, execute, observe, rust_read_receipts, effective_readbacks, recommended_profile, CONFIG_KEYS, TX_KEYS
 
 FIXTURE = HERE / 'fixtures/explicit-execution'
 
@@ -52,6 +52,43 @@ class EncodingTests(unittest.TestCase):
         for bad in [raw.replace(b'END\t0\tapple', b'END\t0\tpear'),
                     raw + phases, raw.replace(phases, b''), raw.replace(b'PHASE\t0\tapple', b'PHASE\t0\tpear')]:
             self.assertFalse(observe(bad, 1)[0]['raw_lifecycle_complete'])
+
+
+    def test_effective_readback_fault_controls(self):
+        config = b''.join(f'CONFIG\t{name}\t1\n'.encode() for name in sorted(CONFIG_KEYS))
+        values = b''.join(f'TX_VALUE\t0\tapple\t{name}\t31\n'.encode() for name in sorted(TX_KEYS))
+        transactions = [{'transaction_ids': ['apple']}]
+        raw = config + values
+        self.assertEqual(effective_readbacks(raw, transactions)['status'], 'observed')
+        for bad in (config, values, raw + values, raw + config,
+                    raw.replace(b'\tapple\t', b'\tpear\t'),
+                    raw.replace(b'\t31\n', b'\t0z\n'), raw + b'CONFIG\tunknown\t1\n'):
+            self.assertEqual(effective_readbacks(bad, transactions)['status'], 'held')
+        empty = raw.replace(b'\t31\n', b'\t\n')
+        absent = raw.replace(b'\t31\n', b'\t-\n')
+        self.assertEqual(set(effective_readbacks(empty, transactions)['tx_hex'][0].values()), {''})
+        self.assertEqual(set(effective_readbacks(absent, transactions)['tx_hex'][0].values()), {None})
+
+    def test_recommended_profile_identity_order_and_tail(self):
+        from identity_manifest import write_startup_profile
+        from explicit_execution import CRS, RECOMMENDED, sources
+        with tempfile.TemporaryDirectory() as directory:
+            profile = Path(directory) / 'startup.conf'
+            write_startup_profile(profile, CRS, RECOMMENDED)
+            original = profile.read_text()
+            self.assertTrue(recommended_profile(profile))
+            inventory = sources(profile, True, True)
+            self.assertEqual([r['path'] for r in inventory[:3]],
+                             [str(profile.resolve()), str(RECOMMENDED), str(CRS / 'crs-setup.conf.example')])
+            self.assertEqual(inventory[-1]['role'], 'auxiliary')
+            rows = original.splitlines()
+            rows[2], rows[3] = rows[3], rows[2]
+            profile.write_text('\n'.join(rows) + '\n')
+            self.assertFalse(recommended_profile(profile))
+            with self.assertRaises(ValueError):
+                sources(profile, True, True)
+            profile.write_text(original + 'SecRuleEngine Off\n')
+            self.assertFalse(recommended_profile(profile))
 
 
 class ExecutionTests(unittest.TestCase):
@@ -114,6 +151,51 @@ class ExecutionTests(unittest.TestCase):
         self.assertGreaterEqual(len(source_rows), 29)
         self.assertIn(b'LOAD\t854\t', (out / 'native.stdout').read_bytes())
         self.assertEqual(result['comparison'], 'held: raw observation is not compatibility')
+
+    def test_recommended_full_graph_effective_startup(self):
+        from identity_manifest import write_startup_profile
+        from explicit_execution import CRS, RECOMMENDED
+        profile = Path(self.tmp.name) / 'recommended.conf'
+        write_startup_profile(profile, CRS, RECOMMENDED)
+        records = [copy.deepcopy(ordinary()) for _ in range(3)]
+        records[1]['input']['method'] = b'HEAD'.hex()
+        result, out = self.run_records(records, profile)
+        self.assertEqual(result['profile_scope'], 'recommended-plus-crs')
+        self.assertTrue(result['full_crs_graph_selected'])
+        self.assertEqual(result['rust_read_receipts']['status'], 'observed')
+        self.assertEqual([r['dispatch'] for r in result['records']], ['observed'] * 3)
+        expected = dict(rule_engine_mode='1', request_body_access='1', response_body_access='1', request_body_limit='13107200',
+                        request_body_no_files_limit='131072', response_body_limit='524288',
+                        json_depth_limit='512', arguments_limit='1000', pcre_match_limit='1000')
+        expected_tx = dict(crs_setup_version=b'4310'.hex(), blocking_paranoia_level=b'1'.hex(),
+                           detection_paranoia_level=b'1'.hex(), inbound_anomaly_score_threshold=b'5'.hex(),
+                           outbound_anomaly_score_threshold=b'4'.hex(), sampling_percentage=b'100'.hex(),
+                           inbound_anomaly_score=None, outbound_anomaly_score=None)
+        for name in ('rust', 'native'):
+            readback = result['clients'][name]['effective_readbacks']
+            self.assertEqual(readback['status'], 'observed')
+            self.assertEqual(readback['configuration'], expected)
+            self.assertEqual(readback['tx_hex'], [expected_tx] * 3)
+        self.assertIn(b'LOAD\t861\t', (out / 'native.stdout').read_bytes())
+
+    def test_effective_readbacks_are_actual_and_preserve_empty_missing(self):
+        profile = Path(self.tmp.name) / 'readback-control.conf'
+        profile.write_text('SecRuleEngine On\nSecRequestBodyAccess Off\nSecResponseBodyAccess Off\n'
+                           'SecRequestBodyLimit 9\nSecRequestBodyNoFilesLimit 8\nSecResponseBodyLimit 7\n'
+                           'SecRequestBodyJsonDepthLimit 6\nSecArgumentsLimit 5\nSecPcreMatchLimit 4\n'
+                           'SecAction "id:78901,phase:1,pass,nolog,setvar:tx.crs_setup_version=pear"\n'
+                           'SecAction "id:78902,phase:1,pass,nolog,setvar:tx.sampling_percentage=%{tx.ordinary_missing}"\n')
+        result, _ = self.run_records([ordinary()], profile)
+        for name in ('rust', 'native'):
+            readback = result['clients'][name]['effective_readbacks']
+            self.assertEqual(readback['status'], 'observed')
+            self.assertEqual(readback['configuration'], dict(rule_engine_mode='1', request_body_access='0', response_body_access='0',
+                request_body_limit='9', request_body_no_files_limit='8', response_body_limit='7',
+                json_depth_limit='6', arguments_limit='5', pcre_match_limit='4'))
+            tx = readback['tx_hex'][0]
+            self.assertEqual(tx['crs_setup_version'], b'pear'.hex())
+            self.assertEqual(tx['sampling_percentage'], '')
+            self.assertIsNone(tx['blocking_paranoia_level'])
 
     def test_held_record_not_silently_dropped(self):
         record = ordinary()
