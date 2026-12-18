@@ -1,0 +1,3 @@
+SecRuleEngine On
+SecRule TARGET "@contains pea" "id:962901,phase:1,pass,log,t:none,msg:'garden',setvar:'tx.trace=%{tx.trace}|%{MATCHED_VAR}',setvar:'tx.adjacent=%{tx.adjacent}%{tx.trace}',logdata:'direct=%{MATCHED_VAR_NAME}=%{MATCHED_VAR};trace=%{TX.trace};adjacent=%{TX.adjacent}'"
+SecRule TX:trace "@contains pea" "id:962902,phase:1,pass,log,t:none,msg:'readback',logdata:'trace=%{TX.trace};adjacent=%{TX.adjacent}'"
