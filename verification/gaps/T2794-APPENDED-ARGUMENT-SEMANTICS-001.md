@@ -27,3 +27,21 @@
   ingestion/revalidation; independent original+variant validation; final checks;
   Safety; byte references/audit/persistence outside observation scope. Do not close
   based only on these author measurements.
+
+## Published T-2787 residual follow-up
+
+The separately published artifact `adfb0919-4a65-4009-86e8-abdc29576433` was
+received after the original evidence. Author replay on e6c6132b independently
+confirmed: reduced value overlap and ById physical spelling already agree;
+ByMsg literal order still differed. Legacy whole-rule original-pattern scheduling
+was overwriting selector-local appended literal traversal. Generic scheduling
+precedence is corrected at `80c4e043b191833d491b36569ef40bcb5519b34d` and guarded
+by `target_update::combined_args_append::
+appended_literal_traversal_is_not_overwritten_by_original_pattern_grouping`.
+After: all eight value/identity reductions and three new author distinguishing
+variants agree. Three positive name multiMatch reductions remain different,
+registered separately in T2794-NAME-MULTIMATCH-001; negative agrees. Evidence:
+`verification/appended-args-semantics/t2787-followup/{before,after}/` and replay
+commands. This updates only the new public cases; seven prior isolated-case
+linkage and independent fix verification remain HELD. Verifier conclusions are
+not overwritten or treated as author evidence.

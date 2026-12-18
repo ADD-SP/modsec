@@ -63,3 +63,30 @@ impl。PCRE2 经原安全包装调用，第三方原生依赖不变。须由 Dri
 七项隔离差异不可访问，逐项关联、原输入接收和独立复验仍为 HELD。集合 count
 正则加载另列；链、multiMatch、否定操作、TX/RESOURCE/头部更新、名称集合和
 其他显式联合不扩大兼容声明。独立验证及后续集成随机范围仍开放；不自行批准或合并。
+
+## 已公开 T-2787 新增范围
+
+收到 artifact `adfb0919-4a65-4009-86e8-abdc29576433`（SHA256
+`3b2006642db0125384e902fdaa33fcbe97e08dc8f4d7a99cffceb1b1041ef5f1`），
+原发现版本为 da3a5173b552570f4a17e6f3c827643c5d0917cb。原独立报告不修改；
+这里是实现者另行执行的测量，不代替独立修复验证。
+运行 `bash verification/appended-args-semantics/t2787-followup/reproduce.sh`，
+使用保留的公开 API 客户端，执行 12 个公开缩减用例及自选的顺序、交错、空值
+三个区分用例；保存全部 stdout/stderr、命令及 URI/body。before 是 e6c6132b，
+after 是 80c4e043。原版 stderr 含版本与未比较诊断；Rust stderr 的额外宿主读回
+不声明与原版对应。两个独立事务均执行阶段 1–5。
+
+e6c6132b 的追加重叠、ById 物理拼写已相同，但 ByMsg 字面量遍历仍不同：旧的
+整体 pattern 调度覆盖了选择器局部次序。80c4e043b191833d491b36569ef40bcb5519b34d
+修复通用优先级错误，并增加永久分组回归（顺序、拼写、重叠、未命中、空事务）。
+修复后八个值/身份缩减用例和三个自选用例 stdout 相同且退出为零；三个名称
+multiMatch 正例仍不同，负控相同，另列 T2794-NAME-MULTIMATCH-001 OPEN。
+无追加的单字段反例表明其与追加所有权不同；轮次根因及修复仍 HELD。
+之前七项隔离用例的关联仍 HELD，不把新公开用例当作那些用例的证明。
+
+80c4e043 的全新容器无预热/sccache 锁定离线构建通过；归档 SHA256
+`f965ba8ff61f29734b5c7a3dbd28cd789a14de2435764559b78093c8207a62d3`，
+日志 artifact `cb9ca50c-9710-474d-a819-cb34a40aad22`。命令与 vendor 设置见英文。
+e6c6132b 的 job4818 库328、target_update132、workspace（含 §2.1）、nightly
+fmt、全 target Clippy 均通过；这不代替新调度代码的 job4823，结果在下文补记。
+依赖及 §6.4 六项间接对象不变；独立复验、审查、Safety 仍待执行。

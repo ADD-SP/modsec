@@ -155,3 +155,44 @@ will be routed through Driver; no self-approval or merge.
   their previous scopes; no expanded compatibility claim.
 - §5.1 independent verification and any subsequent integrated random scope remain
   open. #1336 Safety clearance is not inherited merely by merging its code.
+
+## Published T-2787 follow-up (additional scope)
+
+Received published artifact `adfb0919-4a65-4009-86e8-abdc29576433`, SHA256
+`3b2006642db0125384e902fdaa33fcbe97e08dc8f4d7a99cffceb1b1041ef5f1`.
+Original discovery version: `da3a5173b552570f4a17e6f3c827643c5d0917cb`.
+Its independent report is preserved unchanged; the following are new author
+measurements, not an independent validation of this repair.
+
+`bash verification/appended-args-semantics/t2787-followup/reproduce.sh` builds
+both retained public-API clients and replays all 12 published reductions plus
+three new author occurrence-order, interleaving and empty-value controls. No
+client instrumentation or official rule changes. `before/` is the independent
+author replay on e6c6132b; `after/` is 80c4e043, each preserving stdout/stderr
+and exact commands/URI/body. Native stderr contains original engine version and
+uncompared diagnostics; Rust stderr includes extra host readbacks, not asserted
+comparable to native. Both engines complete phases 1–5 on two transactions.
+
+On e6c6132b: appended overlap and ById spelling already agree; ByMsg mixed-case
+literal traversal still differs. Legacy whole-rule pattern scheduling overwrote
+selector-local replay order. Moving authoritative selector-local scheduling after
+legacy projection fixes this general precedence error (80c4e043b191833d491b36569ef40bcb5519b34d).
+All eight value/identity reductions and three own controls now have equal raw
+stdout and zero exits; the three positive name multiMatch reductions still
+differ, while their negative control agrees. These are explicitly OPEN in
+T2794-NAME-MULTIMATCH-001, not compatibility passes. The single-field no-append
+multiMatch case proves separation from appended-selector ownership; detailed
+round semantics remain HELD. No independent verifier conclusion is replaced.
+A permanent grouped Rust regression covers literal order, physical spelling,
+overlap, miss and reused-ruleset empty transactions.
+
+Additional clean locked offline build at 80c4e043 **passed**, fresh
+`create_container(clean=true)` with no preheat/sccache. Exact same vendor command
+as above; git-archive SHA256
+`f965ba8ff61f29734b5c7a3dbd28cd789a14de2435764559b78093c8207a62d3`.
+Log artifact: `cb9ca50c-9710-474d-a819-cb34a40aad22`.
+Previous final-check job `job-0000000000004818` at e6c6132b passed library 328,
+target_update 132, workspace (including §2.1), nightly fmt and affected all-target
+Clippy. Those results are historical, not a claim for the subsequent scheduling
+change. Current source checks: `job-0000000000004823` at 80c4e043; final results
+recorded below. Direct/indirect §6.4 inventory above is unchanged.
