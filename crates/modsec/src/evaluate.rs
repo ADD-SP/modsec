@@ -3244,7 +3244,21 @@ pub(super) fn request_headers(
                                         }
                                     }
                                     planning_state.set_matched(value.clone(), name.clone());
-                                    for action in &rule.actions {
+                                    // ModSecurity 3.0.17 evaluates all setvar actions in
+                                    // its independent-action pass before runtime actions
+                                    // such as setenv, irrespective of their textual order.
+                                    // Keep selector planning aligned with that observable
+                                    // macro-expansion order.
+                                    for action in rule
+                                        .actions
+                                        .iter()
+                                        .filter(|action| {
+                                            matches!(action, RuleAction::SetVar { .. })
+                                        })
+                                        .chain(rule.actions.iter().filter(|action| {
+                                            matches!(action, RuleAction::SetEnv { .. })
+                                        }))
+                                    {
                                         match action {
                                             RuleAction::SetEnv { expression } => {
                                                 planning_state.apply_setenv(
@@ -5898,7 +5912,18 @@ pub(super) fn request_headers(
                         action_index += 1;
                     }
                 }
-                for (action, replay_context, candidate_index, phase_default) in schedule {
+                // In v3.0.17 setvar runs in the independent-action pass before the
+                // runtime action list (which contains setenv). Preserve order within
+                // each class while ensuring setvar RHS macros see the pre-setenv ENV.
+                let scheduled_actions =
+                    schedule
+                        .iter()
+                        .copied()
+                        .filter(|(action, _, _, _)| matches!(action, RuleAction::SetVar { .. }))
+                        .chain(schedule.iter().copied().filter(|(action, _, _, _)| {
+                            !matches!(action, RuleAction::SetVar { .. })
+                        }));
+                for (action, replay_context, candidate_index, phase_default) in scheduled_actions {
                     if phase_default && execute_count_rounds && round_index + 1 != count_round_len {
                         continue;
                     }
