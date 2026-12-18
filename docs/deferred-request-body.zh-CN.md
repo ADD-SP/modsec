@@ -15,3 +15,11 @@ tx.set_request_body(body).unwrap();
 assert_eq!(tx.request_body(), Some(body.as_slice()));
 assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
 ```
+
+## 干预之后继续提供宿主输入
+
+`Transaction::attach_request_body` 是独立的宿主附加接口，允许在请求头干预后或
+`SecRuleEngine Off` 时继续提供字节。应在请求头之后、任何请求体或后续阶段之前
+调用。它借用精确字节，不复制、解析、更改模式或清除先前干预。后续阶段行为不变。
+执行失败、重复附加和过晚附加仍然返回错误。`set_request_body` 和片段辅助接口保留
+其更严格的、未中断且启用引擎的事务契约。

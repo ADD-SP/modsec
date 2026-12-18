@@ -182,11 +182,15 @@
       "case_ids": [
         "collection-tx.json#6"
       ],
-      "root_cause": "SecRule rejects multimatch on this target/action combination; native accepts. Target-specific dispatch scope is not generalized to every multiMatch rule.",
+      "root_cause": "Original collection-tx.json#6 spells multimatch in lowercase; SecRule compiler compared only exact multiMatch. Canonical spelling loads on the measured baseline. Not a target/action-combination admission failure for this original.",
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "task": "T-2813",
+      "implementation": "37dac568b84d6b44856558288e883b44bcf9e783",
+      "follow_up_evidence": "verification/ordinary-multimatch/REPORT.md",
+      "author_retest": "Original now loads and completes all stages; tx.anomaly_score=40 regression passes. Native retains six rule-4 messages whereas Rust retains one; full log/message compatibility remains open. No self-closure."
     },
     {
       "id": "REG-SECACTION-STATUS-001",
@@ -240,7 +244,23 @@
       "evidence": "verification/modsecurity-regression/evidence/T2791/paired-evidence.tar.gz",
       "minimized_case": null,
       "independent_retest": "pending; author measurements only",
-      "fix_sha": null
+      "fix_sha": null,
+      "author_followups": [
+        {
+          "task": "T-2809",
+          "sha": "b677081e37eb9f79ef260c55df365b8bb34bac01",
+          "implementation_sha": "f5a987eb138edd0453766147a4357b984d72d61b",
+          "evidence": "artifact:8c740ff3-1d66-4dc9-9b64-f9eb79fbd90c",
+          "result": "All ten original IDs now complete five Rust phases using the distinct safe attach_request_body API. Legacy set_request_body contract unchanged. Not closed; independent review and retest pending."
+        },
+        {
+          "task": "T-2809",
+          "sha": "0a1c81b1e6cbbc8f566abda5b7425314db16345e",
+          "implementation_sha": "40fcddf1684ad707acf69047490502cd4be53be0",
+          "evidence": "verification/modsecurity-regression/evidence/T2809/paired-evidence.tar.gz",
+          "result": "Final host continuation evidence includes explicit-logging boundary regression fix. All ten original IDs complete five Rust phases, no stage execution errors. Independent review/retest pending; remains open."
+        }
+      ]
     }
   ],
   "parser_diagnostic_investigations": [
