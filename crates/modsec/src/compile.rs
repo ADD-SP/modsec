@@ -380,6 +380,7 @@ fn validate_global_assignment_rhs(
                 "UNIQUE_ID",
                 "SESSIONID",
                 "WEBAPPID",
+                "USERID",
                 "HIGHEST_SEVERITY",
                 "INBOUND_DATA_ERROR",
                 "OUTBOUND_DATA_ERROR",
@@ -559,6 +560,7 @@ fn validate_retained_text(
                 "MULTIPART_FILE_LIMIT_EXCEEDED",
                 "MULTIPART_UNMATCHED_BOUNDARY",
                 "SESSIONID",
+                "USERID",
             ]
             .iter()
             .any(|name| family.eq_ignore_ascii_case(name));

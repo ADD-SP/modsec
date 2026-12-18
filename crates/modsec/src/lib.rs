@@ -8357,6 +8357,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }]
             }));
         }
+        if upper == b"USERID" {
+            return Ok(self.state.user_id.as_deref().map(|value| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Borrowed(value),
+                }]
+            }));
+        }
         if upper == b"RESPONSE_CONTENT_TYPE" {
             let Some(_headers) = self.request.response_headers() else {
                 return Ok(None);

@@ -13,3 +13,5 @@ mod transaction;
 mod setrsc_measured;
 #[path = "../readback/setsid.rs"]
 mod setsid;
+#[path = "../readback/setuid.rs"]
+mod setuid;
