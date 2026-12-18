@@ -1293,7 +1293,13 @@ impl TransactionState {
                     .build(pattern)
                     .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?;
                 for (key, value) in &self.values {
-                    if regex.is_match(key.as_bytes()).unwrap_or(false) {
+                    // Expansion is fallible: PCRE2 execution failures (for
+                    // example a match/depth limit) must not silently erase a
+                    // TX member by treating the failure as a nonmatch.
+                    if regex
+                        .is_match(key.as_bytes())
+                        .map_err(|_| StateError::InvalidMacro(reference.to_owned()))?
+                    {
                         output.extend_from_slice(value);
                     }
                 }
