@@ -2510,6 +2510,8 @@ fn audit_log_type_configures_caller_owned_dispatch() {
         ("Serial", AuditLogType::Serial),
         ("Concurrent", AuditLogType::Concurrent),
         ("cOnCuRrEnT", AuditLogType::Concurrent),
+        ("Parallel", AuditLogType::Concurrent),
+        ("pArAlLeL", AuditLogType::Concurrent),
     ] {
         let source = format!(
             "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType {value}\nSecAuditLog /synthetic/audit\nSecAction \"id:991,phase:1,pass\"\n"
