@@ -1,0 +1,32 @@
+[
+  {
+    "enabled": 1,
+    "title": "ordinary phase 1 BLOOM",
+    "request": {
+      "method": "BLOOM",
+      "uri": "/garden",
+      "headers": {
+        "Host": "localhost"
+      },
+      "body": [
+        ""
+      ]
+    },
+    "response": {
+      "headers": {
+        "Content-Type": "text/plain"
+      },
+      "body": [
+        "leaf"
+      ]
+    },
+    "expected": {
+      "debug_log": "Rule returned 9",
+      "http_code": 200
+    },
+    "rules": [
+      "SecRuleEngine On",
+      "SecRule REQUEST_METHOD \"@streq BLOOM\" \"id:81001,phase:1,pass,nolog\""
+    ]
+  }
+]
