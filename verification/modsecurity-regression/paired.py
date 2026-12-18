@@ -69,7 +69,10 @@ def eligibility(case, http_version_token=None):
         target_update = re.fullmatch(r'SecRuleUpdateTargetBy(?:Id|Msg|Tag) [a-zA-Z0-9_-]+ ([\"a-zA-Z0-9_!:&|.\-/^$?()+*]+)', rule, re.I)
         if target_update:
             target = target_update[1].strip('\"')
-            if all(v.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() in VARIABLES for v in target.split('|')):
+            if all(v.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() in VARIABLES
+                   and v.lstrip('!&').split(':', 1)[0].split('.', 1)[0].upper() not in
+                   {'IP', 'GLOBAL', 'RESOURCE', 'SESSION', 'USER'}
+                   for v in target.split('|')):
                 continue
             return 'variable_outside_inert_subset'
         m = re.fullmatch(r'SecRule ([A-Za-z0-9_!:&|.\-/^$?()+*]+) "((?:[^"\\]|\\.)*)" "((?:[^"\\]|\\.)*)"', admission_rule, re.I)
@@ -97,6 +100,11 @@ def eligibility(case, http_version_token=None):
             action = action.strip()
             if not action:
                 continue
+            # Updates must not acquire collection initialization or
+            # persistent-namespace powers allowed on standalone SecAction.
+            if update and (action.lower().startswith('initcol:') or
+                           re.match(r"setvar:['\"]?!?(?:ip|global|resource|session|user)\.", action, re.I)):
+                return 'update_action_outside_inert_subset'
             if re.fullmatch(r"(?:id:[0-9'\-]+|phase:(?:[1-5]|request|response|logging)|status:[1-5][0-9]{2}|pass|deny|block|drop|allow(?::(?:phase|request))?|log|nolog|auditlog|noauditlog|capture|chain|multiMatch|skip:[0-9]+|skipAfter:[A-Za-z0-9_-]+)", action, re.I):
                 continue
             if re.fullmatch(r'ctl:(?:ruleEngine=(?:On|Off|DetectionOnly)|requestBodyAccess=(?:On|Off)|requestBodyProcessor=(?:JSON|URLENCODED)|ruleRemoveById=[0-9-]+|ruleRemoveByTag=[A-Za-z0-9_-]+|ruleRemoveTargetById=[0-9-]+;[A-Za-z0-9_:.-]+|ruleRemoveTargetByTag=[A-Za-z0-9_-]+;[A-Za-z0-9_:.-]+)', action, re.I):
