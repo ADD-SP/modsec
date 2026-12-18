@@ -14,7 +14,7 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         # named in a receipt is not enough unless its current bytes match.
         receipt_raw = host_receipt.read_bytes()
         receipt = json.loads(receipt_raw)
-        if receipt.get('status') != 'observed':
+        if not isinstance(receipt, dict) or receipt.get('status') != 'observed':
             raise ValueError('host profile receipt is not observed')
         # effective_host_profile emits the materialized profile separately
         # from the ordered source files. Bind both independently: rewritten
@@ -33,12 +33,20 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
             raise ValueError('host profile receipt lacks ordered configuration/read evidence')
         source_paths = []
         for source in sources:
-            p = Path(source.get('path', ''))
-            if not p.is_file() or p.stat().st_size != source.get('size') or hashlib.sha256(p.read_bytes()).hexdigest() != source.get('sha256'):
+            if not isinstance(source, dict):
+                raise ValueError('host profile source entry is malformed')
+            source_name, source_size, source_digest = source.get('path'), source.get('size'), source.get('sha256')
+            if (not isinstance(source_name, str) or not isinstance(source_size, int)
+                    or isinstance(source_size, bool) or not isinstance(source_digest, str)
+                    or len(source_digest) != 64
+                    or any(ch not in '0123456789abcdef' for ch in source_digest)):
+                raise ValueError('host profile source entry is malformed')
+            p = Path(source_name)
+            if not p.is_file() or p.stat().st_size != source_size or hashlib.sha256(p.read_bytes()).hexdigest() != source_digest:
                 raise ValueError('host profile source bytes differ from receipt')
             source_paths.append(str(p.resolve()))
         read_paths = rr.get('paths')
-        if read_paths != source_paths:
+        if not isinstance(read_paths, list) or not all(isinstance(path, str) for path in read_paths) or read_paths != source_paths:
             raise ValueError('host profile receipt read order mismatch')
         receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
