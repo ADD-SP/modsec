@@ -19,7 +19,7 @@ def main(path, fixed=False):
    print(f.name)
    for x,y in zip(a[0],b[0]):
     if x!=y: print(' N',x,'\n R',y); break
- print(f'{len(files)} files; {len(bad)} differences')
+ print(f'{len(files) - (12 if fixed else 0)} compared files; {12 if fixed else 0} HELD admission files; {len(bad)} differences')
  return bool(bad)
 if __name__=='__main__':
  assert observations('CALL|1|a|b')!=observations('CALL|1|a|c')

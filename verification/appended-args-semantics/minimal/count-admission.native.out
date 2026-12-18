@@ -1,0 +1,14 @@
+LOAD|OK
+TX|0|/?basket=one
+CALL|879511|count|
+P1RET|1
+P2RET|1
+INTERVENTION|0|0|0
+KEEP|1|879511|count|
+META|1|879511|0|
+REASON|Matched "Operator `Rx' with parameter `.' against variable `ARGS' (Value: `1' )|o0,1
+TXREAD|count|
+TXREAD|last|
+TXREAD|walk|
+TXREAD|snap|
+IDENTITY|OWNED

@@ -504,7 +504,11 @@ mod tests {
 
     #[test]
     fn appended_positions_repeat_occurrences_without_changing_explicit_union() {
-        let request = Request::with_uri(b"GET", b"/?BaSkEt=plain");
+        let arguments = [Argument {
+            name: b"BaSkEt",
+            value: b"plain",
+        }];
+        let request = Request::new("GET").with_argument_sources(Some(&arguments), None);
         let targets = Compiled::new("ARGS|ARGS:/^basket/").unwrap();
         assert_eq!(targets.select(&request).unwrap().len(), 1);
         let repeated = targets.select_with_appended(&request, &[1]).unwrap();
