@@ -10967,6 +10967,15 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn ip_macro_in_own_message_precedes_zero_expiry_runtime_action() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9520,phase:1,initcol:ip='127.0.0.1',setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9521,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().iter().any(|message| message.message.as_deref() == Some("label=apple")));
+        assert_eq!(rules.collections().get(Collection::Ip, "127.0.0.1:label").unwrap(), None);
+    }
+
+    #[test]
     fn expirevar_expires_bound_global_and_resource_members_across_transactions() {
         let global_store = crate::collections::GlobalCollection::new();
         let global = Engine.load("SecRuleEngine On\nSecAction \"id:900080,phase:1,setvar:GLOBAL.color=green,setvar:GLOBAL.shape=round,pass,nolog\"\nSecAction \"id:900082,phase:1,expirevar:global.color=0,pass,nolog\"\n").unwrap().with_global_state(&global_store);
