@@ -69,6 +69,7 @@ def reconcile(source_manifest: dict[str, Any], inventory: dict[str, Any],
             file_hashes[path] = actual
         selected.append({"identity": key, "source_sha256": digest})
 
+    selected_source_file_count = len(file_hashes)
     excluded_rows = []
     excluded_keys: set[tuple[str, int, int]] = set()
     for item in excluded:
@@ -87,8 +88,25 @@ def reconcile(source_manifest: dict[str, Any], inventory: dict[str, Any],
             raise ValueError("malformed excluded identity fields")
         if key in seen or key in excluded_keys:
             raise ValueError(f"selected/excluded identity collision or duplicate: {key}")
+        path, ordinal, stage_ordinal = key
+        entry = file_by_path.get(path)
+        if entry is None or entry.get("status") != "parsed":
+            raise ValueError(f"excluded source path is absent/unparsed: {path}")
+        tests = entry.get("tests")
+        if (not isinstance(tests, list) or ordinal < 0 or ordinal >= len(tests)
+                or not isinstance(tests[ordinal].get("stages"), list)
+                or stage_ordinal < 0 or stage_ordinal >= len(tests[ordinal]["stages"])):
+            raise ValueError(f"excluded test/stage ordinal out of range: {key}")
+        digest = entry.get("sha256")
+        if path not in file_hashes:
+            actual = hashlib.sha256((source_root / path).read_bytes()).hexdigest()
+            if actual != digest:
+                raise ValueError(f"excluded source YAML bytes differ from inventory: {path}")
+            file_hashes[path] = actual
         excluded_keys.add(key)
-        excluded_rows.append({"identity": key, "reason": item.get("reason")})
+        excluded_rows.append({"identity": key, "source_sha256": digest,
+                              "reason": item.get("reason")})
     return {"selected": selected, "excluded": excluded_rows,
             "selected_stage_count": len(selected), "excluded_stage_count": len(excluded_rows),
-            "selected_source_file_count": len(file_hashes)}
+            "selected_source_file_count": selected_source_file_count,
+            "hash_verified_source_file_count": len(file_hashes)}
