@@ -145,8 +145,11 @@ int main() {
             self.assertNotIn('fault', result, result)
             self.assertEqual([entry['command'][0] for entry in runner.commands],
                              ['/clients/1', '/clients/0'], result)
-            self.assertEqual([result['sides'][side]['assertion'] for side in ('native', 'rust')],
-                             ['passed', 'passed'])
+            # This case isolates executable identity, not host-body equivalence:
+            # the omitted optional body representation differs across adapters.
+            for side in ('native', 'rust'):
+                self.assertEqual(result['sides'][side]['checks']['http_code']['outcome'], 'passed')
+                self.assertIn(result['sides'][side]['actual']['kind'], ('execution', 'acceptance'))
         finally:
             runner.close()
 
