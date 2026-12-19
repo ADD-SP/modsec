@@ -1,5 +1,33 @@
 # T-3380 ordinary log predicate scoring evidence
 
+## Current-head paired rerun (2026-12-19)
+
+Reproduced the actual ordinary-server-log selection on current source HEAD
+`1f3bd0ebbfe78237c69c9fbf9c9b1aff012b5a32` with the command recorded verbatim
+in `manifest.json` (the Rust executable was built with
+`cargo build -p modsec-reference-regression-replay --locked`). The run uses the
+unmodified `/usr/local` ModSecurity 3.0.17 library; the manifest records
+`native_version: 3.0.17`, the binary linkage and all source/binary hashes. The
+tool returned 1 because five original Rust assertions failed; that outcome is
+retained rather than treated as infrastructure failure or suppressed.
+
+The run attempted six selected original REG records and preserved the full
+780-row inventory: native original assertions were 6 passed; Rust were 1
+passed and 5 failed. Results remain top-level `held` because full compatibility
+is not established. The six IDs and both raw endpoint responses are in
+`results.jsonl`; the generated invocation/environment and per-side counts are
+in `manifest.json`; isolated inputs/effects are in `isolation.json`. The six
+records are three `misc-escaped-quote-after-macro-expansion.json` occurrences
+(#1–#5 total, four Rust failures and one pass) and
+`variable-REQUEST_METHOD.json#1` (Rust failure). The inventory holds remain
+770 not selected, 4 requiring forbidden external-resource traffic, and 6
+partial-observable pairs. **Zero of the 62 T-3341 adapter-limitation holds are
+claimed resolved by this run.** The current predicate family observes actual
+ordinary `message`/`data` fields; it does not synthesize rendered output or
+convert unavailable fields into negative matches. The old `paired-*` files
+below are retained as prior run archives and are not substituted for the
+current-head run.
+
 The reviewed implementation commit `3b0fd8179d9c181c4abe1a7bf2c0604e61da91ab` exists in this checkout's object database and is an ancestor of the current branch. The current PR commit `3e1a4fd8adddd4368548f6ad8c5ba25b5fdd1eb4` retains its native-and-Rust common ordinary predicate path and tests; it adds no manifest change. No commits were reset or dropped.
 
 ## Provenance and reproduction
