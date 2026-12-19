@@ -2637,7 +2637,13 @@ pub(super) fn request_headers(
                                             matcher.evaluate(candidate)
                                         }
                                         MethodOperator::DetectSqli => {
-                                            crate::detector::detect_sqli(candidate)?
+                                            let (matched, fingerprint) =
+                                                crate::detector::detect_sqli_with_fingerprint(candidate)?;
+                                            if member_capture && matched && !fingerprint.is_empty() {
+                                                captures = Some(vec![Some(0..fingerprint.len())]);
+                                                capture_subject = Some(fingerprint);
+                                            }
+                                            matched
                                         }
                                         MethodOperator::DetectXss => {
                                             crate::detector::detect_xss(candidate)?
