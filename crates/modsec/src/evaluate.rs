@@ -5701,11 +5701,11 @@ pub(super) fn request_headers(
                 // mutate a collection referenced by the rule's own metadata.
                 let pre_action_metadata =
                     (!rule.chain && !rule.multi_match).then(|| message_record.clone());
-                // Retained logdata is expanded after rule actions are applied, but
-                // v3.0.17 observes the collection values as they stood when the
-                // rule matched. Keep that projection alongside the metadata snapshot
-                // so destructive actions (for example expirevar) cannot erase the
-                // value used by this rule's own log record.
+                // Runtime-post actions can destroy collection values before the
+                // retained record is assembled. Freeze only the affected tokens at
+                // that boundary; TX, match contexts and extension macros keep their
+                // existing projection schedule. Stored bytes are never re-tokenized.
+                let mut captured_logdata = std::collections::BTreeMap::new();
                 // Keep the selected collection projection available while ordinary
                 // slash-selected request-header actions copy plural macros into TX.
                 // Other selector routes retain their existing replay-specific context.
@@ -6878,6 +6878,51 @@ pub(super) fn request_headers(
                             if !(namespace.eq_ignore_ascii_case(b"global")
                                 && namespace != b"global")
                             {
+                                if message_record.is_some()
+                                    && let Some(template) = rule
+                                        .action_update_logdata
+                                        .as_ref()
+                                        .or(rule.logdata.as_ref())
+                                {
+                                    for part in crate::retained_text::parts(template.as_bytes()) {
+                                        let part = part.map_err(|message| {
+                                            StateError::InvalidMacro(message.to_owned())
+                                        })?;
+                                        let crate::retained_text::Part::Macro(token) = part else {
+                                            continue;
+                                        };
+                                        let selector = &token[2..token.len() - 1];
+                                        let Some(separator) = selector
+                                            .iter()
+                                            .position(|byte| matches!(byte, b'.' | b':'))
+                                        else {
+                                            continue;
+                                        };
+                                        if !selector[..separator].eq_ignore_ascii_case(namespace)
+                                            || !selector[separator + 1..].eq_ignore_ascii_case(name)
+                                            || captured_logdata.contains_key(token)
+                                        {
+                                            continue;
+                                        }
+                                        let bytes = state.expand_logdata_for_rule(
+                                            token,
+                                            None,
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                            (
+                                                global_binding,
+                                                global_collection_key.as_deref().unwrap_or(""),
+                                                rule.revision.as_deref(),
+                                                collections,
+                                                resources,
+                                                ip_collection_key.as_deref(),
+                                                resource_collection_key.as_deref(),
+                                            ),
+                                        )?;
+                                        captured_logdata.insert(token.to_vec(), bytes);
+                                    }
+                                }
                                 let now = std::time::SystemTime::now();
                                 let member = String::from_utf8_lossy(name).to_ascii_lowercase();
                                 let ttl = std::time::Duration::from_secs(seconds);
@@ -7292,26 +7337,31 @@ pub(super) fn request_headers(
                                 } else {
                                     retained_metadata_match.as_ref().or(matched.as_ref())
                                 };
-                                state.expand_logdata_for_rule(
-                                    chunk,
-                                    logdata_match
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    retained_metadata_match
-                                        .as_ref()
-                                        .or(matched.as_ref())
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                    request,
-                                    (
-                                        global_binding,
-                                        global_collection_key.as_deref().unwrap_or(""),
-                                        rule.revision.as_deref(),
-                                        collections,
-                                        resources,
-                                        ip_collection_key.as_deref(),
-                                        resource_collection_key.as_deref(),
-                                    ),
-                                )
+                                crate::retained_text::expand(chunk, |token| {
+                                    if let Some(bytes) = captured_logdata.get(token) {
+                                        return Ok(bytes.clone());
+                                    }
+                                    state.expand_logdata_for_rule(
+                                        token,
+                                        logdata_match.map(|(value, name)| {
+                                            (value.as_slice(), name.as_slice())
+                                        }),
+                                        retained_metadata_match.as_ref().or(matched.as_ref()).map(
+                                            |(value, name)| (value.as_slice(), name.as_slice()),
+                                        ),
+                                        Some(request.method()),
+                                        request,
+                                        (
+                                            global_binding,
+                                            global_collection_key.as_deref().unwrap_or(""),
+                                            rule.revision.as_deref(),
+                                            collections,
+                                            resources,
+                                            ip_collection_key.as_deref(),
+                                            resource_collection_key.as_deref(),
+                                        ),
+                                    )
+                                })
                             },
                         )?;
                         message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
