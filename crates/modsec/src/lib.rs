@@ -6035,6 +6035,25 @@ pub struct RuleMessageContext {
     pub origin: Option<RuleMessageOrigin>,
 }
 
+/// A byte-preserving occurrence delivered to the ordinary error/log channel.
+/// The association fields are captured when the rule executes; consumers need
+/// not parse rendered server-log text to correlate a record with its source.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrdinaryLogRecord<'a> {
+    /// Transaction-local correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase.
+    pub phase: u8,
+    /// Rule identifier.
+    pub rule_id: u64,
+    /// Source location when known.
+    pub origin: Option<&'a RuleMessageOrigin>,
+    /// Expanded message bytes, without formatting or UTF-8 conversion.
+    pub message: Option<&'a [u8]>,
+    /// Expanded logdata bytes, without formatting or UTF-8 conversion.
+    pub data: Option<&'a [u8]>,
+}
+
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
@@ -7161,6 +7180,43 @@ impl<'s, 'r> Transaction<'s, 'r> {
             tag_bytes: selected.then_some(self.message_tag_bytes.as_slice()),
             logdata_bytes: selected.then_some(self.state.ordinary_logdata.as_slice()),
         })
+    }
+
+    /// Return byte-preserving ordinary error/log occurrences with explicit
+    /// transaction, phase, rule, and source association. Records are in delivery
+    /// order. Unlike [`Transaction::ordinary_server_log_text`], this API does
+    /// not attempt to emulate a particular logger's wording and supports every
+    /// retained message for which the ordinary channel was actually delivered.
+    /// Missing optional message/data bytes remain `None`; no values are inferred.
+    pub fn ordinary_log_records(&self) -> Vec<OrdinaryLogRecord<'_>> {
+        self.retained_messages()
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| {
+                self.state
+                    .ordinary_server_log
+                    .get(*i)
+                    .copied()
+                    .unwrap_or(false)
+            })
+            .map(|(i, message)| {
+                let context = self.message_contexts.get(i);
+                let facts = self.state.audit_message_facts.get(i);
+                OrdinaryLogRecord {
+                    transaction_id: context
+                        .map_or_else(|| self.observer_transaction_id(), |c| c.transaction_id),
+                    phase: context.map_or_else(|| facts.map_or(0, |f| f.phase), |c| c.phase),
+                    rule_id: message.rule_id,
+                    origin: facts.and_then(|f| f.origin.as_ref()),
+                    message: self.message_text_bytes.get(i).and_then(Option::as_deref),
+                    data: self
+                        .state
+                        .ordinary_logdata
+                        .get(i)
+                        .and_then(Option::as_deref),
+                }
+            })
+            .collect()
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
