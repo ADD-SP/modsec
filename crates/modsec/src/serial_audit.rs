@@ -57,3 +57,37 @@ impl AuditSink for SerialAuditSink {
         self.file.flush().map_err(|source| SerialAuditError::Io { operation: "flush", source })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
+    fn path() -> PathBuf {
+        std::env::temp_dir().join(format!("modsec-serial-{}-{}", std::process::id(),
+            SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()))
+    }
+    fn destination(path: &Path) -> AuditDestination {
+        AuditDestination { log_type: AuditLogType::Serial, format: crate::AuditLogFormat::Native, path: path.display().to_string() }
+    }
+    #[test]
+    fn appends_multiple_records_and_closes() {
+        let path = path();
+        let mut sink = SerialAuditSink::open(&path).unwrap();
+        sink.write_record(&destination(&path), b"one\n").unwrap();
+        sink.write_record(&destination(&path), b"two\n").unwrap();
+        sink.close().unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), b"one\ntwo\n");
+        std::fs::remove_file(path).unwrap();
+    }
+    #[test]
+    fn mismatched_destination_and_open_failure_are_typed() {
+        let path = path();
+        let mut sink = SerialAuditSink::open(&path).unwrap();
+        let other = path.with_extension("other");
+        assert!(matches!(sink.write_record(&destination(&other), b"x"), Err(SerialAuditError::DestinationMismatch)));
+        drop(sink);
+        let error = SerialAuditSink::open(path.join("child")).unwrap_err();
+        assert!(matches!(error, SerialAuditError::Io { operation: "open", .. }));
+        std::fs::remove_file(path).unwrap();
+    }
+}
