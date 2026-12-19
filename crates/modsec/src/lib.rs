@@ -2304,6 +2304,7 @@ pub struct RuleSet {
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
     parse_xml_into_args: request_body::XmlArgsMode,
+    xml_external_entity: bool,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     declared_arguments_limit: Option<usize>,
@@ -2577,6 +2578,14 @@ impl RuleSet {
     /// Effective XML argument projection mode, including the default `Off`.
     pub fn xml_args_mode(&self) -> request_body::XmlArgsMode {
         self.parse_xml_into_args
+    }
+
+    /// Whether `SecXMLExternalEntity` was configured as `On`.
+    ///
+    /// This is retained configuration metadata only. External entity resolution is
+    /// not implemented; enabling it does not authorize external resource access.
+    pub fn xml_external_entity_enabled(&self) -> bool {
+        self.xml_external_entity
     }
 
     /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
@@ -4050,6 +4059,7 @@ impl Engine {
         let mut request_body_action = request_body::BodyLimitAction::Unspecified;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
+        let mut xml_external_entity = false;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut declared_arguments_limit = None;
@@ -4475,8 +4485,12 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecXMLExternalEntity") => {
                         // The XML body parser does not resolve external entities. Accept
                         // the native configuration switch while retaining that safe default.
-                        if !matches!(directive.body.trim(), value if value.eq_ignore_ascii_case("On") || value.eq_ignore_ascii_case("Off"))
-                        {
+                        let value = directive.body.trim();
+                        if value.eq_ignore_ascii_case("On") {
+                            xml_external_entity = true;
+                        } else if value.eq_ignore_ascii_case("Off") {
+                            xml_external_entity = false;
+                        } else {
                             return Err(LoadError::new(line, "invalid SecXMLExternalEntity value"));
                         }
                         continue;
@@ -5374,6 +5388,7 @@ impl Engine {
             },
             request_body_json_depth_limit,
             parse_xml_into_args,
+            xml_external_entity,
             response_body_mime_types_cleared,
             arguments_limit,
             declared_arguments_limit,
@@ -12307,14 +12322,29 @@ mod body_declaration_case_tests {
 
     #[test]
     fn xml_external_entity_directive_loads_both_native_boolean_values() {
-        for value in ["On", "Off"] {
-            Engine
+        for (value, expected) in [("On", true), ("Off", false)] {
+            let rules = Engine
                 .load(&format!(
                     "SecRuleEngine On\nSecRequestBodyAccess On\nSecXMLExternalEntity {value}\n"
                 ))
                 .unwrap();
+            assert_eq!(rules.xml_external_entity_enabled(), expected);
         }
-        assert!(Engine.load("SecXMLExternalEntity maybe\n").is_err());
+        let repeated = Engine
+            .load("SecXMLExternalEntity On\nSecXMLExternalEntity Off\n")
+            .unwrap();
+        assert!(!repeated.xml_external_entity_enabled());
+        let repeated = Engine
+            .load("SecXMLExternalEntity Off\nSecXMLExternalEntity On\n")
+            .unwrap();
+        assert!(repeated.xml_external_entity_enabled());
+        for malformed in ["maybe", "On extra", "", "1"] {
+            assert!(
+                Engine
+                    .load(&format!("SecXMLExternalEntity {malformed}\n"))
+                    .is_err()
+            );
+        }
     }
 }
 
