@@ -228,7 +228,7 @@ peg::parser! {
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
-            "SecTmpSaveUploadedFiles" / "SecUploadKeepFiles" / "SecUploadDir" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecTmpSaveUploadedFiles" / "SecUploadKeepFiles" / "SecUploadDir" / "SecXMLExternalEntity" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             pcre_match_limit_keyword() / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /

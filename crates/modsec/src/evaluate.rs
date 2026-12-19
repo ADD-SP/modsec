@@ -6932,10 +6932,15 @@ pub(super) fn request_headers(
                             state.user_id = Some(expanded);
                         }
                         RuleAction::SetSessionId { id } => {
-                            let label = String::from_utf8(id.clone())
+                            let expanded = state.expand_resource_key(
+                                id,
+                                Some(request.method()),
+                                Some(request),
+                            )?;
+                            let label = String::from_utf8(expanded.clone())
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
                             global_binding
-                                .set_session_for(&label, "sessionid", id.clone())
+                                .set_session_for(&label, "sessionid", expanded.clone())
                                 .map_err(StateError::from)?;
                             state.session_id = global_binding
                                 .get_session_for(&label, "sessionid")
