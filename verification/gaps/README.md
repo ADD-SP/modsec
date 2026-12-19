@@ -1,6 +1,6 @@
 # Compatibility gaps
 
-- [T-3357-diagnostic-audit-observables](T-3357-diagnostic-audit-observables.md) — public ordinary log records, bounded debug observations, and selected audit serializers exist, but full native error/debug streams and audit file lifecycle semantics remain open.
+- [T-3357-diagnostic-audit-observables](T-3357-diagnostic-audit-observables.md) — public ordinary log records, bounded debug observations, and selected audit serializers exist; broader native equivalence remains unverified and open.
 
 - [LOAD-MILESTONE-C9982818](LOAD-MILESTONE-C9982818.md) — load-only profile observation; effective-profile identity/completeness, semantic coverage and startup/applicability remain pending. This is not a §2.2 switch claim.
 
