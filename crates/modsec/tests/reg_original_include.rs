@@ -92,3 +92,29 @@ fn memory_root_wildcard_sibling_directory_is_not_implicitly_traversed() {
         "empty local glob should fail rather than broaden access"
     );
 }
+
+/// Temporary public-API replay of official Include case 1.
+#[test]
+fn official_include_case_one_public_api_observation() {
+    let fixture = std::fs::read_to_string(
+        "/opt/modsecurity-3.0.17/test/test-cases/regression/config-include.json",
+    ).unwrap();
+    assert!(fixture.contains("Include (1/8)"));
+    assert!(fixture.contains("Include test-cases/data/config_example2.txt"));
+    let cwd = std::env::current_dir().unwrap();
+    std::env::set_current_dir("/opt/modsecurity-3.0.17/test").unwrap();
+    let loaded = Engine.load_with_source_and_includes(
+        "SecRuleEngine On\nInclude test-cases/data/config_example2.txt\nSecRule ARGS \"@contains test\" \"id:9,pass,t:trim\"",
+        "/opt/modsecurity-3.0.17/test/test-cases/regression/config-include.json",
+    );
+    let result = match loaded {
+        Ok(rules) => {
+            let mut tx = rules.transaction(modsec::Request::new("GET"));
+            format!("load=ok;phase={:?};errors={:?}", tx.process_request_headers(), tx.transaction_errors())
+        }
+        Err(error) => format!("load=error;error={error}"),
+    };
+    std::env::set_current_dir(cwd).unwrap();
+    println!("official_include_case_1 {result}");
+    assert!(result.starts_with("load=error"), "observed: {result}");
+}
