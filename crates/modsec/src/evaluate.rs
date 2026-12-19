@@ -3009,7 +3009,13 @@ pub(super) fn request_headers(
                                         // operator-specific paths below. Keep this before
                                         // the match filter so non-matching ARG candidates
                                         // are observable too; the trace gates before rendering.
-                                        if let Some(trace) = rule_outcomes.as_deref_mut() {
+                                        if selector
+                                            .split_once(':')
+                                            .map_or(selector.as_str(), |(family, _)| family)
+                                            .to_ascii_uppercase()
+                                            .starts_with("ARGS")
+                                            && let Some(trace) = rule_outcomes.as_deref_mut()
+                                        {
                                             trace.ordinary_target_value(
                                                 rule,
                                                 &matched_name,
