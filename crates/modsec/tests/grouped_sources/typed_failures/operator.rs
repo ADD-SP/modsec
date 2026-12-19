@@ -2,6 +2,54 @@ use modsec::{
     Engine, Operator, OperatorError, OperatorFailure, OperatorRegistry, Outcome, Request,
 };
 use std::error::Error;
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, Default)]
+struct FailureObserver(Arc<Mutex<Vec<(u64, u8, u64, modsec::ExtensionFailureKind, Vec<u8>)>>>);
+impl modsec::Observer for FailureObserver {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_extension_failure(&self, event: modsec::ExtensionFailureObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.rule_id,
+            event.kind,
+            event.context.selector.unwrap_or_default().to_vec(),
+        ));
+    }
+}
+
+#[test]
+fn operator_failure_reports_selector_context_and_kind() {
+    let mut operators = OperatorRegistry::new();
+    operators
+        .register(
+            "fail",
+            Fails {
+                message: "observed",
+            },
+        )
+        .unwrap();
+    let rules = Engine.load_with_operators("SecRuleEngine On\nSecRule REQUEST_METHOD \"@fail x\" \"id:99008,phase:1,deny,status:403\"\n", &operators).unwrap();
+    let seen = FailureObserver::default();
+    let rules = rules.with_phase_observer(seen.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    let tid = tx.observer_transaction_id();
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::OperatorFailure(_))
+    ));
+    assert_eq!(
+        *seen.0.lock().unwrap(),
+        vec![(
+            tid,
+            1,
+            99008,
+            modsec::ExtensionFailureKind::Operator,
+            b"REQUEST_METHOD".to_vec()
+        )]
+    );
+}
 
 #[derive(Debug)]
 struct Cause(&'static str);
