@@ -2,9 +2,9 @@
 
 use std::ffi::{c_char, c_int};
 
-// The vendored API may copy the complete token fingerprint plus its NUL.
-// Keep spare room beyond the source token array and never scan past it.
-const SQLI_FINGERPRINT_CAPACITY: usize = 16;
+// The pinned state stores fingerprints in char[8]; the token vector is bounded
+// to five entries, so this includes room for the terminator.
+const SQLI_FINGERPRINT_CAPACITY: usize = 8;
 
 const RESULT_FALSE: c_int = 0;
 const RESULT_TRUE: c_int = 1;
@@ -17,18 +17,19 @@ unsafe extern "C" {
     ///
     /// # Safety
     /// `input` must point to `input_len` readable bytes and `fingerprint`
-    /// must point to 16 writable bytes. The project bridge initializes all
-    /// output bytes before invoking the pinned detector. The pinned public header documents
-    /// length-delimited input (which need not be NUL-terminated) and a
-    /// writable fingerprint of "8+ characters". Decoding is bounded to the
-    /// caller-provided 16-byte extent.
+    /// must point to `fingerprint_capacity` writable bytes, and the capacity
+    /// must be at least 8. The project bridge uses an eight-byte local buffer
+    /// when calling upstream and copies to the caller only after checking the
+    /// explicit capacity. The pinned state declares `fingerprint[8]`; its
+    /// folding path is bounded by `LIBINJECTION_SQLI_MAX_TOKENS` (5), plus NUL.
     ///
     /// The pinned simple entry point uses local SQLi state and returns no
     /// handle. This supports call-duration borrowing, but the public header
     /// does not explicitly promise pointer non-retention on every path.
     ///
     /// Project-owned caller obligations: provide a non-null readable region
-    /// of `input_len` bytes and a non-null writable 16-byte output region;
+    /// of `input_len` bytes and a non-null writable output region of at least
+    /// eight bytes;
     /// keep both alive through this call. The wrapper substitutes a live
     /// one-byte input region when logical length is zero. The project C bridge invokes synchronously,
     /// retains no Rust pointer, creates no handle, and returns only an int.
@@ -41,6 +42,7 @@ unsafe extern "C" {
         input: *const c_char,
         input_len: usize,
         fingerprint: *mut c_char,
+        fingerprint_capacity: usize,
     ) -> c_int;
 
     /// Calls libinjection's length-delimited XSS detector.
@@ -88,8 +90,14 @@ pub(crate) fn detect_sqli_with_fingerprint(
     // initialized input extent for the synchronous call. The pinned source
     // assumptions and their maintenance boundary are documented above.
     let mut fingerprint = [0i8; SQLI_FINGERPRINT_CAPACITY];
-    let result =
-        unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len(), fingerprint.as_mut_ptr()) };
+    let result = unsafe {
+        modsec_detect_sqli(
+            bytes.as_ptr().cast(),
+            input.len(),
+            fingerprint.as_mut_ptr(),
+            fingerprint.len(),
+        )
+    };
     let matched = classify_result(result, "@detectSQLi")?;
     // SAFETY: the bridge initializes every output byte before calling the
     // pinned library. Search is bounded by the Rust-owned output extent; a
@@ -138,5 +146,24 @@ mod tests {
             classify_result(17, "@detectXSS"),
             Err(crate::TransactionError::DetectorBackend("@detectXSS"))
         ));
+    }
+
+    #[test]
+    fn bridge_rejects_output_capacity_below_upstream_state_extent() {
+        let input = b"1 UNION SELECT 1,2,3";
+        let mut output = [b'Q' as c_char; 7];
+        // SAFETY: the input and output pointers are live for their advertised
+        // lengths; this deliberately undersized output must be rejected before
+        // the bridge calls the upstream API or writes to it.
+        let result = unsafe {
+            modsec_detect_sqli(
+                input.as_ptr().cast(),
+                input.len(),
+                output.as_mut_ptr(),
+                output.len(),
+            )
+        };
+        assert_eq!(result, RESULT_ERROR);
+        assert!(output.iter().all(|byte| *byte == b'Q' as c_char));
     }
 }

@@ -11,12 +11,20 @@
  */
 #include "vendor/libinjection/src/libinjection.h"
 
-int modsec_detect_sqli(const char *input, size_t input_len, char fingerprint[9]) {
-    /* Pinned SQLi writes an eight-byte fingerprint plus NUL. This private
-     * nine-byte array is initialized, live through the synchronous call, and
-     * discarded on return; it is never returned or retained by this bridge. */
-    for (size_t i = 0; i < 9; ++i) fingerprint[i] = '\0';
-    injection_result_t result = libinjection_sqli(input, input_len, fingerprint);
+int modsec_detect_sqli(const char *input, size_t input_len, char *fingerprint,
+                       size_t fingerprint_capacity) {
+    /* In the pinned source, the fingerprint lives in state.fingerprint[8].
+     * Its token vector is bounded by LIBINJECTION_SQLI_MAX_TOKENS (5), so
+     * the generated fingerprint including NUL fits that eight-byte array.
+     * Require that full extent before calling the legacy unbounded-copy API. */
+    char native_fingerprint[8] = {0};
+    if (fingerprint_capacity < sizeof(native_fingerprint)) return 2;
+    for (size_t i = 0; i < fingerprint_capacity; ++i) fingerprint[i] = '\0';
+    injection_result_t result = libinjection_sqli(input, input_len, native_fingerprint);
+    size_t length = 0;
+    while (length < sizeof(native_fingerprint) && native_fingerprint[length] != '\0') ++length;
+    if (length == sizeof(native_fingerprint)) return 2;
+    for (size_t i = 0; i <= length; ++i) fingerprint[i] = native_fingerprint[i];
     if (result == LIBINJECTION_RESULT_FALSE) return 0;
     if (result == LIBINJECTION_RESULT_TRUE) return 1;
     return 2;
