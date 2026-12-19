@@ -1,0 +1,9 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.02s
+     Running tests/request_body_contracts.rs (target/debug/build/modsec/8437471c59dac97a/out/request_body_contracts-8437471c59dac97a)
+
+running 1 test
+test multipart_names::multipart_names_match_field_names_not_values_and_survive_later_phases ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.00s
+

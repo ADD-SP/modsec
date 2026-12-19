@@ -1,0 +1,17 @@
+--garden
+Content-Disposition: form-data; name="rose"
+
+red
+--garden
+Content-Disposition: form-data; name="mint"
+
+
+--garden
+Content-Disposition: form-data; name="rose"
+
+pink
+--garden
+Content-Disposition: form-data; name="sage"
+
+green
+--garden--
