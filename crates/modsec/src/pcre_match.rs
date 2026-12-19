@@ -111,6 +111,18 @@ impl Matcher {
         match_limit: u32,
         depth_limit: u32,
     ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
+        self.captures_from_with_options(subject, start_offset, match_limit, depth_limit, 0)
+    }
+
+    /// Match at an offset with PCRE2 execution options used by global retry.
+    pub(crate) fn captures_from_with_options(
+        &self,
+        subject: &[u8],
+        start_offset: usize,
+        match_limit: u32,
+        depth_limit: u32,
+        options: u32,
+    ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
         if start_offset > subject.len() {
             return Ok(None);
         }
@@ -144,7 +156,7 @@ impl Matcher {
                 subject.as_ptr(),
                 subject.len(),
                 start_offset,
-                0,
+                options,
                 data.as_ptr(),
                 context.as_ptr(),
             )
@@ -286,6 +298,23 @@ mod tests {
             m.captures(b"b", 10_000, 1_000).unwrap(),
             Some(vec![Some(0..1), None, Some(0..1)])
         );
+    }
+
+    #[test]
+    fn anchored_notempty_retry_finds_nonempty_match_at_empty_match_offset() {
+        let matcher = Matcher::new(b"(?:|a)").unwrap();
+        let empty = matcher.captures(b"a", 10_000, 1_000).unwrap().unwrap();
+        assert_eq!(empty[0], Some(0..0));
+        let retry = matcher
+            .captures_from_with_options(
+                b"a",
+                0,
+                10_000,
+                1_000,
+                pcre2_sys::PCRE2_ANCHORED | pcre2_sys::PCRE2_NOTEMPTY_ATSTART,
+            )
+            .unwrap();
+        assert_eq!(retry.unwrap()[0], Some(0..1));
     }
 
     #[test]

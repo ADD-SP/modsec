@@ -337,11 +337,27 @@ impl Regex {
         let mut stored = 0;
         if let Some(matcher) = &self.matcher {
             let mut offset = 0;
+            let mut retry_nonempty = false;
             while offset <= subject.len() {
                 let Some(captures) = matcher
-                    .captures_from(subject, offset, self.match_limit.unwrap_or(1000), 1000)
+                    .captures_from_with_options(
+                        subject,
+                        offset,
+                        self.match_limit.unwrap_or(1000),
+                        1000,
+                        if retry_nonempty {
+                            pcre2_sys::PCRE2_ANCHORED | pcre2_sys::PCRE2_NOTEMPTY_ATSTART
+                        } else {
+                            0
+                        },
+                    )
                     .map_err(RegexError::Matcher)?
                 else {
+                    if retry_nonempty {
+                        offset = offset.saturating_add(1);
+                        retry_nonempty = false;
+                        continue;
+                    }
                     break;
                 };
                 let whole = captures
@@ -360,11 +376,13 @@ impl Regex {
                     }
                 }
                 let Some(range) = whole else { break };
-                offset = if range.start == range.end {
-                    range.end.saturating_add(1)
+                if range.start == range.end {
+                    offset = range.end;
+                    retry_nonempty = true;
                 } else {
-                    range.end
-                };
+                    offset = range.end;
+                    retry_nonempty = false;
+                }
             }
             return Ok((!slots.is_empty()).then_some(slots));
         }
