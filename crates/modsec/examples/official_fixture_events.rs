@@ -12,13 +12,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut in_case = false;
         for event in &events {
             match event {
-                JsonEvent::StartObject if !in_case => { cases += 1; in_case = true; }
+                JsonEvent::StartObject if !in_case => {
+                    cases += 1;
+                    in_case = true;
+                }
                 JsonEvent::EndObject if in_case => in_case = false,
                 _ => {}
             }
         }
-        println!("fixture={path} bytes={} json_events={} cases={cases}", bytes.len(), events.len());
-        for event in events { println!("{event:?}"); }
+        println!(
+            "fixture={path} bytes={} json_events={} cases={cases}",
+            bytes.len(),
+            events.len()
+        );
+        for event in events {
+            println!("{event:?}");
+        }
     }
     Ok(())
 }
