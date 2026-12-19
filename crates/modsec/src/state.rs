@@ -2624,11 +2624,11 @@ fn normalize_expanded_rule_name(name: &str) -> Result<String, StateError> {
 
 fn normalize_assignment_name(name: &str, allow_rule_hyphen: bool) -> Result<String, StateError> {
     if allow_rule_hyphen {
-        let name = name
-            .get(..3)
-            .filter(|p| p.eq_ignore_ascii_case("TX."))
-            .map_or(name, |_| &name[3..]);
-        normalize_rule_name_unprefixed(name)
+        // Rule-language assignments address named collections as
+        // COLLECTION.member. The collection prefix is a namespace, not part
+        // of the stored member key (TX is simply the most common example).
+        let member = name.split_once('.').map_or(name, |(_, member)| member);
+        normalize_rule_name_unprefixed(member)
     } else {
         normalize_name(name)
     }
