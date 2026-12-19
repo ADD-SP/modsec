@@ -333,16 +333,41 @@ impl Regex {
         &self,
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
-        // Ensure the first global match uses the same transaction-configured
-        // PCRE2 limits as ordinary @rx. Subsequent iteration below preserves
-        // the existing global slot projection.
-        if let Some(matcher) = &self.matcher {
-            matcher
-                .captures(subject, self.match_limit.unwrap_or(1000), 1000)
-                .map_err(RegexError::Matcher)?;
-        }
         let mut slots = Vec::new();
         let mut stored = 0;
+        if let Some(matcher) = &self.matcher {
+            let mut offset = 0;
+            while offset <= subject.len() {
+                let Some(captures) = matcher
+                    .captures_from(subject, offset, self.match_limit.unwrap_or(1000), 1000)
+                    .map_err(RegexError::Matcher)?
+                else {
+                    break;
+                };
+                let whole = captures
+                    .first()
+                    .and_then(|capture| capture.as_ref())
+                    .cloned();
+                let base = stored;
+                for (index, capture) in captures.into_iter().enumerate() {
+                    if let Some(range) = capture {
+                        let slot = base + index;
+                        if slots.len() <= slot {
+                            slots.resize(slot + 1, None);
+                        }
+                        slots[slot] = Some(range);
+                        stored += 1;
+                    }
+                }
+                let Some(range) = whole else { break };
+                offset = if range.start == range.end {
+                    range.end.saturating_add(1)
+                } else {
+                    range.end
+                };
+            }
+            return Ok((!slots.is_empty()).then_some(slots));
+        }
         for result in self
             .compiled()
             .map_err(RegexError::Pcre2)?

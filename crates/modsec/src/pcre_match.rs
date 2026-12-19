@@ -100,6 +100,20 @@ impl Matcher {
         match_limit: u32,
         depth_limit: u32,
     ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
+        self.captures_from(subject, 0, match_limit, depth_limit)
+    }
+
+    /// Match starting at a byte offset while retaining the original subject.
+    pub fn captures_from(
+        &self,
+        subject: &[u8],
+        start_offset: usize,
+        match_limit: u32,
+        depth_limit: u32,
+    ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
+        if start_offset > subject.len() {
+            return Ok(None);
+        }
         // SAFETY: null requests PCRE2's default general allocator.
         let context =
             NonNull::new(unsafe { pcre2_sys::pcre2_match_context_create_8(std::ptr::null_mut()) })
@@ -129,7 +143,7 @@ impl Matcher {
                 self.0.as_ptr(),
                 subject.as_ptr(),
                 subject.len(),
-                0,
+                start_offset,
                 0,
                 data.as_ptr(),
                 context.as_ptr(),
@@ -229,6 +243,24 @@ mod tests {
         assert_eq!(
             m.captures(&[b'a'; 80], 1, 1000),
             Err(MatchError::LimitExceeded)
+        );
+    }
+
+    #[test]
+    fn each_global_capture_operation_can_enforce_its_own_budget() {
+        let matcher = Matcher::new(b"(?:a|(a|aa)+$)").unwrap();
+        let subject = format!("{}c", "a".repeat(80));
+        assert!(
+            matcher
+                .captures_from(subject.as_bytes(), 0, 10_000, 1_000)
+                .unwrap()
+                .is_some()
+        );
+        assert!(
+            matcher
+                .captures_from(subject.as_bytes(), 1, 10, 1_000)
+                .unwrap()
+                .is_some()
         );
     }
 
