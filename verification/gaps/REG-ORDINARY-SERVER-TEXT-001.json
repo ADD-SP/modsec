@@ -80,7 +80,7 @@
   },
   "T-3380_adapter_evidence": {
     "status": "partial_predicate_observation_only",
-    "revision": "pending-checkpoint",
+    "revision": "baff88379e868580b36d3e9b6c1f5ce78a3648a0",
     "command": "python3 verification/modsecurity-regression/paired.py /opt/modsecurity-3.0.17/test/test-cases/regression --ordinary-server-logs --rust target/debug/modsec-reference-regression-replay --output /tmp/t3380-paired2",
     "mapping": "error_log PCRE predicates are additionally evaluated against actual public ordinary-record message/data fields, without claiming rendered server-log compatibility. Empty observed record sets are negative; unavailable channels stay held.",
     "result": "Six screened originals executed against native v3.0.17 and Rust. Five misc escaped-logdata originals passed predicates and Rust ordinary-record fields; the empty REQUEST_METHOD predicate passed. No T-3341 hold count is claimed resolved.",
