@@ -1,6 +1,17 @@
+Official fixture: /opt/modsecurity-3.0.17/test/test-cases/regression/action-setuid.json#1
+Input: exact `rules` array joined with LF; the public fixture probe receives it on stdin.
+Working directory for the probe: /opt/modsecurity-3.0.17/test (probe has no fixture-relative reads).
+Command: cargo run -p modsec --example public_fixture_probe --locked < /tmp/action-rules
+Source commit: d83f4b6384f984da440b2c2a904165ded4de1bf6
+
+Observed Rust public API output:
 load=Ok
 request_headers=Err(State(InvalidName("USER.score")))
 request_body=Err(State(PreviousExecutionFailed))
 response_headers=Err(State(PreviousExecutionFailed))
 response_body=Err(State(PreviousExecutionFailed))
 logging=Err(State(PreviousExecutionFailed))
+
+Fixture expected observable result: HTTP 200; debug log says `Saving variable: USER:score with value: `.
+The Rust runtime failure is confirmed. Load and all later phases are reported separately; later
+phase errors are consequences of the phase-1 failure, not independent failures.
