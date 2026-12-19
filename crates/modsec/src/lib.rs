@@ -2801,6 +2801,7 @@ impl RuleSet {
             configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
+            transaction_errors: Vec::new(),
             host_state_event_count: 0,
             processed: false,
             replay_request_headers_after_logging: false,
@@ -5797,6 +5798,8 @@ pub struct Transaction<'s, 'r> {
     configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
+    /// Failed public phase calls, retained in invocation order.
+    transaction_errors: Vec<TransactionErrorEvent>,
     host_state_event_count: u64,
     processed: bool,
     /// One-shot permission for an explicit host-triggered late phase-1 replay.
@@ -7253,6 +7256,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             })
             .collect()
+    }
+
+    /// Failed public phase calls in invocation order. Existing observer callbacks
+    /// are delivered synchronously; this owned copy remains available afterward.
+    pub fn transaction_errors(&self) -> &[TransactionErrorEvent] {
+        &self.transaction_errors
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
