@@ -75,9 +75,14 @@ def reconcile(source_manifest: dict[str, Any], inventory: dict[str, Any],
         if not isinstance(item, dict):
             raise ValueError("malformed excluded source identity")
         identity = item.get("identity")
-        if not isinstance(identity, dict):
-            raise ValueError("excluded row has no identity")
-        key = (identity.get("path"), identity.get("test_ordinal"), identity.get("stage_ordinal"))
+        if isinstance(identity, dict):
+            key = (identity.get("path"), identity.get("test_ordinal"), identity.get("stage_ordinal"))
+        elif isinstance(identity, list) and len(identity) == 3:
+            # The upstream quarantine index encodes [path, test ordinal,
+            # stage ordinal], while selected source records use named fields.
+            key = tuple(identity)
+        else:
+            raise ValueError("excluded row has no recognizable identity")
         if not all(isinstance(part, (str, int)) and not isinstance(part, bool) for part in key):
             raise ValueError("malformed excluded identity fields")
         if key in seen or key in excluded_keys:
