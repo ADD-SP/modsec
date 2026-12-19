@@ -50,6 +50,16 @@ impl std::error::Error for MatchError {}
 /// Immutable compiled byte pattern. Each invocation uses an isolated context.
 pub struct Matcher(NonNull<pcre2_sys::pcre2_code_8>);
 
+// SAFETY: PCRE2 compiled code is immutable after compilation. PCRE2 permits
+// concurrent matching against one code object provided each call has distinct
+// match data and match context; `captures` allocates both locally and never
+// mutates or frees the code. Ownership is transferred only as a pointer to
+// this immutable object; Drop runs once after the final Rust owner is gone.
+unsafe impl Send for Matcher {}
+// SAFETY: shared references only expose `captures`, which has the per-call
+// isolation described for Send above. No mutable PCRE2 state is shared.
+unsafe impl Sync for Matcher {}
+
 impl Matcher {
     /// Compile a pattern and set PCRE2 match and depth limits for every match.
     pub fn new(pattern: &[u8]) -> Result<Self, MatchError> {
