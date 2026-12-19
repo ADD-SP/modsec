@@ -776,9 +776,12 @@ impl<'a> RuleDebugTrace<'a> {
     }
 
     fn ordinary_target_value(&mut self, rule: &Rule, target: &[u8], value: &[u8]) {
+        // This is deliberately checked before rendering/copying either byte
+        // slice: level 9 is the only public opt-in for sensitive target data.
+        // The caller supplies the concrete expanded target (rather than the
+        // configured selector), which preserves multi-target attribution.
         if ordinary_debug_rule(rule)
-            && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD"))
+            && matches!(&rule.condition, RuleCondition::RequestVariables { .. })
         {
             let target = target.escape_ascii().to_string();
             let value = value.escape_ascii().to_string();
