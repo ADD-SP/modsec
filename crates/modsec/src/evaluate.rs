@@ -3735,74 +3735,85 @@ pub(super) fn request_headers(
                                 for candidate in &rounds {
                                     let subject = candidate.as_slice();
                                     let current = match operator {
-                                    MethodOperator::Custom(op) => op
-                                        .try_evaluate(subject, &rhs)
-                                        .map_err(
-                                        crate::extension::OperatorFailure::into_transaction_error,
-                                    )?,
-                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
-                                    MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => state.lookup_geo(subject)?,
-                                    MethodOperator::String(op) => op.evaluate(subject, &rhs),
-                                    MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
-                                    MethodOperator::Phrase(matcher) => matcher.is_match(subject),
-                                    MethodOperator::ValidateByteRange(range) => {
-                                        range.matches(subject)
-                                    }
-                                    MethodOperator::ValidateUrlEncoding => {
-                                        crate::validation::invalid_url_encoding(subject)
-                                    }
-                                    MethodOperator::ValidateUtf8Encoding => {
-                                        crate::validation::invalid_utf8_encoding(subject)
-                                    }
-                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
-                                    MethodOperator::DetectSqli => {
-                                        crate::detector::detect_sqli(subject)?
-                                    }
-                                    MethodOperator::DetectXss => {
-                                        crate::detector::detect_xss(subject)?
-                                    }
-                                    MethodOperator::Regex {
-                                        regex,
-                                        negated: op_negated,
-                                        global: _,
-                                    } => {
-                                        if !op_negated {
-                                            let found = match_regex_operand(
-                                                operator,
-                                                regex,
-                                                parameter.as_bytes(),
-                                                &rhs,
-                                                subject,
-                                                &mut *state,
-                                            member_capture,
-                                            )?;
-                                            let found_matches = found.is_some();
-                                            if member_capture
-                                                && found_matches
-                                                && (chain_member || captures.is_none())
-                                            {
-                                                captures = found;
-                                                capture_subject = Some(subject.to_vec());
-                                            }
-                                            found_matches
-                                        } else {
-                                            crate::operators::negate(
-                                                match_regex_operand(
+                                        MethodOperator::Custom(op) => invoke_custom_operator(
+                                            op.as_ref(),
+                                            subject,
+                                            &rhs,
+                                            observer,
+                                            transaction_id,
+                                            phase,
+                                            rule.id,
+                                            target_name,
+                                        )?,
+                                        MethodOperator::UnconditionalMatch => {
+                                            crate::operators::unconditional_match()
+                                        }
+                                        MethodOperator::NoMatch => crate::operators::no_match(),
+                                        MethodOperator::GeoLookup => state.lookup_geo(subject)?,
+                                        MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                        MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                        MethodOperator::Phrase(matcher) => {
+                                            matcher.is_match(subject)
+                                        }
+                                        MethodOperator::ValidateByteRange(range) => {
+                                            range.matches(subject)
+                                        }
+                                        MethodOperator::ValidateUrlEncoding => {
+                                            crate::validation::invalid_url_encoding(subject)
+                                        }
+                                        MethodOperator::ValidateUtf8Encoding => {
+                                            crate::validation::invalid_utf8_encoding(subject)
+                                        }
+                                        MethodOperator::IpMatch(matcher) => {
+                                            matcher.evaluate(subject)
+                                        }
+                                        MethodOperator::DetectSqli => {
+                                            crate::detector::detect_sqli(subject)?
+                                        }
+                                        MethodOperator::DetectXss => {
+                                            crate::detector::detect_xss(subject)?
+                                        }
+                                        MethodOperator::Regex {
+                                            regex,
+                                            negated: op_negated,
+                                            global: _,
+                                        } => {
+                                            if !op_negated {
+                                                let found = match_regex_operand(
                                                     operator,
                                                     regex,
                                                     parameter.as_bytes(),
                                                     &rhs,
                                                     subject,
                                                     &mut *state,
-                                            member_capture,
-                                                )?
-                                                .is_some(),
-                                                *op_negated,
-                                            )
+                                                    member_capture,
+                                                )?;
+                                                let found_matches = found.is_some();
+                                                if member_capture
+                                                    && found_matches
+                                                    && (chain_member || captures.is_none())
+                                                {
+                                                    captures = found;
+                                                    capture_subject = Some(subject.to_vec());
+                                                }
+                                                found_matches
+                                            } else {
+                                                crate::operators::negate(
+                                                    match_regex_operand(
+                                                        operator,
+                                                        regex,
+                                                        parameter.as_bytes(),
+                                                        &rhs,
+                                                        subject,
+                                                        &mut *state,
+                                                        member_capture,
+                                                    )?
+                                                    .is_some(),
+                                                    *op_negated,
+                                                )
+                                            }
                                         }
-                                    }
-                                };
+                                    };
                                     if current {
                                         matched = true;
                                         candidate_context =
@@ -3990,9 +4001,16 @@ pub(super) fn request_headers(
                                 let subject = transformed.as_ref();
                                 let mut regex_captures = None;
                                 let current = match operator {
-                                    MethodOperator::Custom(op) => op
-                                        .evaluate(subject, &rhs)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::Custom(op) => invoke_custom_operator(
+                                        op.as_ref(),
+                                        subject,
+                                        &rhs,
+                                        observer,
+                                        transaction_id,
+                                        phase,
+                                        rule.id,
+                                        &context_name,
+                                    )?,
                                     MethodOperator::UnconditionalMatch => {
                                         crate::operators::unconditional_match()
                                     }
@@ -4559,11 +4577,16 @@ pub(super) fn request_headers(
                         let mut matched = false;
                         for transformed in &rounds {
                             let current = match operator {
-                                MethodOperator::Custom(operator) => {
-                                    operator.try_evaluate(transformed, &rhs).map_err(
-                                        crate::extension::OperatorFailure::into_transaction_error,
-                                    )?
-                                }
+                                MethodOperator::Custom(operator) => invoke_custom_operator(
+                                    operator.as_ref(),
+                                    transformed,
+                                    &rhs,
+                                    observer,
+                                    transaction_id,
+                                    phase,
+                                    rule.id,
+                                    selector.as_bytes(),
+                                )?,
                                 MethodOperator::UnconditionalMatch => {
                                     crate::operators::unconditional_match()
                                 }
