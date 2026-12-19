@@ -188,13 +188,15 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def read_inventory(path: Path, source_root: Path, source_path: str,
-                   ordinal: int, expected_sha256: str = INVENTORY_SHA256,
-                   snapshot: InventorySnapshot | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
+                   ordinal: int, expected_sha256: str | None = None,
+                   snapshot: InventorySnapshot | None = None) -> tuple[Mapping[str, Any], dict[str, Any]]:
     """Bind one test by path/hash/ordinal and verify the original YAML bytes."""
     if snapshot is None:
-        snapshot = InventorySnapshot(path, source_root, expected_sha256)
+        snapshot = InventorySnapshot(path, source_root,
+                                     INVENTORY_SHA256 if expected_sha256 is None else expected_sha256)
     elif (getattr(snapshot, "_attestation", None) is not _SNAPSHOT_ATTESTATION
-          or snapshot.root != source_root):
+          or snapshot.root != source_root
+          or (expected_sha256 is not None and snapshot.manifest_sha256 != expected_sha256)):
         raise SourceError("inventory snapshot is stale for manifest/root")
     else:
         snapshot._check_version(path)
@@ -202,7 +204,7 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
 
 
 def _select_snapshot(snapshot: InventorySnapshot, source_root: Path, source_path: str,
-                     ordinal: int) -> tuple[dict[str, Any], dict[str, Any]]:
+                     ordinal: int) -> tuple[Mapping[str, Any], dict[str, Any]]:
     inventory = snapshot.inventory
     current_rows = snapshot.current_rows
     # Bind the historical inventory to the current official fixture tree. The
@@ -501,8 +503,8 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         receipt_evidence = {"sha256": hashlib.sha256(raw_receipt).hexdigest(),
                             "effective_profile_sha256": receipt["effective_profile_sha256"],
                             "tree_fingerprint": receipt.get("tree_fingerprint")}
-    # A standalone invocation has no authority to assume batch validation has
-    # happened. Always validate the complete fixture tree here.
+    # Only a validated, immutable in-process snapshot authorizes reuse. A
+    # standalone invocation constructs and validates the complete tree here.
     inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal,
                                      snapshot=_validated_snapshot)
     output.mkdir(parents=True, exist_ok=False)

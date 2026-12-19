@@ -80,6 +80,37 @@ class ActualBatchTests(unittest.TestCase):
        Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(len(calls),1)
   self.assertEqual(result['rows'][0]['status'],'failed')
+ def test_real_snapshot_and_pair_selection_are_shared_by_bounded_batch(self):
+  # Real inventory generation, freezing, selection and held-report execution;
+  # only the pinned digest is substituted for this isolated synthetic input.
+  import original_stage_pair as pair
+  from inventory import inventory as generate
+  self.source.write_text('tests:\n' + ''.join(
+   f'  - test_id: case{i}\n    stages:\n'
+   '      - input: {method: GET, port: 65536, uri: /known}\n'
+   '      - input: {method: GET, port: 65536, uri: /dependent}\n' for i in range(3)))
+  self.manifest.write_text(json.dumps(generate(self.d)))
+  digest=actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()
+  output=self.d/'real-bounded'
+  with (patch.object(pair,'INVENTORY_SHA256',digest),
+        patch('inventory.inventory',wraps=generate) as construction,
+        patch.object(pair.InventorySnapshot,'select',autospec=True,
+                     side_effect=pair.InventorySnapshot.select) as select,
+        patch.object(pair,'execute',side_effect=AssertionError('must not dispatch held input'))):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',i) for i in range(3)],
+     output,Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(construction.call_count,1)
+  self.assertEqual(select.call_count,3)
+  self.assertEqual(result['status'],'incomplete')
+  self.assertEqual((output/'source-inventory.json').read_bytes(),self.manifest.read_bytes())
+  for row in result['rows']:
+   report=row['report']
+   self.assertEqual(report['stage_count'],2)
+   self.assertEqual(report['paired_actual_stage_count'],0)
+   self.assertEqual([item['identity']['stage_ordinal'] for item in report['observations']],[0,1])
+   self.assertIn('prior_stage_host_response_and_session_state_unavailable',
+                 report['observations'][1]['hold_reasons'])
+  self.assertEqual(len(list(output.rglob('source-inventory.json'))),1)
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   def bad(*args,**kwargs): raise RuntimeError('fault')

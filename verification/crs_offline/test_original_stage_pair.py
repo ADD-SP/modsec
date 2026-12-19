@@ -106,6 +106,150 @@ class OriginalStagePairTests(unittest.TestCase):
             self.assertEqual(selected_again["stages"][0]["input"]["uri"], "/one")
 
 
+    def test_repeated_selection_does_not_rewalk_or_rehash_inventory(self):
+        import original_stage_pair as module
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for i in range(12):
+                (root / f"f{i:02}.yaml").write_text(
+                    "tests:\n  - test_id: first\n    stages:\n"
+                    f"      - input: {{method: GET, uri: /{i}}}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            reads = []
+            real_read = Path.read_bytes
+
+            def read(path):
+                reads.append(path)
+                return real_read(path)
+
+            with (patch("inventory.inventory", wraps=generate_inventory) as generate,
+                  patch.object(module, "_freeze", wraps=module._freeze) as freeze,
+                  patch.object(module.json, "dumps", wraps=json.dumps) as serialize,
+                  patch.object(module.json, "loads", wraps=json.loads) as parse,
+                  patch.object(module.hashlib, "sha256", wraps=hashlib.sha256) as hash_bytes,
+                  patch.object(Path, "read_bytes", read)):
+                snapshot = module.InventorySnapshot(manifest, root, digest)
+                baseline = (freeze.call_count, serialize.call_count, parse.call_count,
+                            hash_bytes.call_count, len(reads))
+                # Two shards share exactly the same capability in one batch.
+                for shard in (range(0, 12, 2), range(1, 12, 2)):
+                    for i in shard:
+                        loaded, selected = read_inventory(
+                            manifest, root, f"f{i:02}.yaml", 0, snapshot=snapshot)
+                        self.assertIs(loaded, snapshot.inventory)
+                        self.assertEqual(selected["stages"][0]["input"]["uri"], f"/{i}")
+                self.assertEqual(generate.call_count, 1)
+                self.assertEqual((freeze.call_count, serialize.call_count, parse.call_count), baseline[:3])
+                self.assertEqual(hash_bytes.call_count - baseline[3], 12)
+                self.assertEqual(reads[baseline[4]:], [root / f"f{i:02}.yaml"
+                    for i in (*range(0, 12, 2), *range(1, 12, 2))])
+
+    def test_snapshot_version_guards_fail_closed(self):
+        import original_stage_pair as module
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "fixture.yaml"
+            source.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {uri: /one}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            snapshot = module.InventorySnapshot(manifest, root, digest)
+            with self.assertRaisesRegex(SourceError, "source root changed"):
+                snapshot.select(root / "other", "fixture.yaml", 0)
+            for path, ordinal in (("missing.yaml", 0), ("fixture.yaml", -1), ("fixture.yaml", True)):
+                with self.subTest(path=path, ordinal=ordinal), self.assertRaises(SourceError):
+                    snapshot.select(root, path, ordinal)
+            with self.assertRaisesRegex(SourceError, "stale"):
+                read_inventory(manifest, root, "fixture.yaml", 0, "0" * 64, snapshot=snapshot)
+            # Same-size in-place edit with mtime restored still changes ctime.
+            import os
+            stat = manifest.stat()
+            import time
+            time.sleep(0.02)  # separate filesystem timestamp ticks
+            manifest.write_bytes(manifest.read_bytes().replace(b"/one", b"/two"))
+            os.utime(manifest, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            with self.assertRaisesRegex(SourceError, "stale"):
+                read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            snapshot = module.InventorySnapshot(manifest, root,
+                hashlib.sha256(manifest.read_bytes()).hexdigest())
+            # Do not edit the repository quarantine: simulate a changed version guard.
+            real_version = module._file_version
+            def version(path):
+                value = real_version(path)
+                return (*value[:-1], value[-1] + 1) if path == snapshot._quarantine_path else value
+            with patch.object(module, "_file_version", side_effect=version):
+                with self.assertRaisesRegex(SourceError, "stale"):
+                    snapshot.select(root, "fixture.yaml", 0)
+            source.write_text(source.read_text() + "# stale\n")
+            with self.assertRaisesRegex(SourceError, "source bytes"):
+                snapshot.select(root, "fixture.yaml", 0)
+            # Every new batch validates even unselected/new files.
+            with self.assertRaisesRegex(SourceError, "changed"):
+                module.InventorySnapshot(manifest, root,
+                    hashlib.sha256(manifest.read_bytes()).hexdigest())
+
+    def test_full_validation_rejects_identity_order_and_expectation_changes(self):
+        import original_stage_pair as module
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "fixture.yaml").write_text(
+                "tests:\n  - test_id: first\n    stages:\n"
+                "      - input: {uri: /one}\n      - input: {uri: /two}\n"
+                "  - test_id: second\n    stages:\n      - input: {uri: /three}\n")
+            original = generate_inventory(root)
+            manifest = root / "inventory.json"
+            def changed(kind):
+                value = json.loads(json.dumps(original))
+                tests = value["files"][0]["tests"]
+                stages = tests[0]["stages"]
+                if kind == "test_order": tests.reverse()
+                elif kind == "stage_order": stages.reverse()
+                elif kind == "identity": stages[0]["identity"]["sha256"] = "0" * 64
+                elif kind == "expectation": stages[0]["expectation"] = {"status": 403}
+                elif kind == "presence": stages[0]["expectation_present"] = True
+                elif kind == "duplicate": value["files"].append(value["files"][0])
+                return value
+            for kind in ("test_order", "stage_order", "identity", "expectation", "presence", "duplicate"):
+                manifest.write_text(json.dumps(changed(kind)))
+                with self.subTest(kind=kind), self.assertRaises(SourceError):
+                    module.InventorySnapshot(manifest, root,
+                        hashlib.sha256(manifest.read_bytes()).hexdigest())
+
+    def test_exact_quarantine_and_dependent_stage_order_are_preserved(self):
+        import original_stage_pair as module
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = root / "fixture.yaml"
+            fixture.write_text(
+                "tests:\n  - test_id: first\n    stages:\n"
+                "      - input: {uri: /one}\n      - input: {uri: /dependent}\n"
+                "  - test_id: sibling\n    stages:\n      - input: {uri: /sibling}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            source_digest = hashlib.sha256(fixture.read_bytes()).hexdigest()
+            quarantine_bytes = json.dumps({"identities": [{"path": "fixture.yaml",
+                "ordinal": 0, "sha256": source_digest, "stage_ordinal": 1}]}).encode()
+            real_read = Path.read_bytes
+            quarantine_path = Path(module.__file__).with_name("disputed_inventory_identities.json")
+            def read(path):
+                return quarantine_bytes if path == quarantine_path else real_read(path)
+            with (patch.object(Path, "read_bytes", read),
+                  patch.object(module, "DISPUTED_IDENTITIES_SHA256",
+                               hashlib.sha256(quarantine_bytes).hexdigest())):
+                snapshot = module.InventorySnapshot(manifest, root,
+                    hashlib.sha256(manifest.read_bytes()).hexdigest())
+                with self.assertRaisesRegex(SourceError, "quarantined.*stage 1"):
+                    snapshot.select(root, "fixture.yaml", 0)
+                inventory, sibling = snapshot.select(root, "fixture.yaml", 1)
+                self.assertEqual(sibling["test_id"], "sibling")
+                # The blocked stage and its predecessor remain in the inventory,
+                # not removed or counted as completed observations.
+                self.assertEqual(len(inventory["files"][0]["tests"][0]["stages"]), 2)
+                self.assertEqual(inventory["stage_input_count"], 3)
+
     @unittest.skipUnless(Path("/opt/modsecurity-3.0.17").is_dir(),
                          "requires pinned local ModSecurity 3.0.17")
     def test_synthetic_receipt_dispatch_uses_real_rust_and_native_clients(self):
