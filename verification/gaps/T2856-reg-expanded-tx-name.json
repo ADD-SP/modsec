@@ -22,9 +22,16 @@
   },
   "remaining": [
     "Native-compatible debug rendering remains separate",
-    "Arbitrary-byte/non-ASCII destination names and dynamic deletion excluded",
-    "Independent integrated confirmation required"
+    "Malformed UTF-8 dynamic destination parity is not established",
+    "Independent integrated/native revalidation of the control-byte correction required"
   ],
+  "pr_1584_author_update": {
+    "sha": "933143bc8849660c7e38696e4e0125078af0da28",
+    "change": "Accept control characters in valid-UTF-8 macro-expanded TX destination names; retain typed InvalidName for malformed UTF-8 and preserve static validation.",
+    "native_evidence": "Driver message event 1803778 reports paired v3.0.17 probe at integrated 168183b0: UTF-8, DEL, TAB, SOH, US, LF agreed 9/9; prior PR head still rejected controls.",
+    "regression": "crates/modsec/tests/ordinary_macro_setvars/setvar_macros/expanded_destination.rs",
+    "independent_retest": "pending; gap remains open"
+  },
   "related_gaps": [
     "T2856-reg-incomplete-followup"
   ],
