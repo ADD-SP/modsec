@@ -4472,6 +4472,14 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecXMLExternalEntity") => {
+                        // The XML body parser does not resolve external entities. Accept
+                        // the native configuration switch while retaining that safe default.
+                        if !matches!(directive.body.trim(), value if value.eq_ignore_ascii_case("On") || value.eq_ignore_ascii_case("Off")) {
+                            return Err(LoadError::new(line, "invalid SecXMLExternalEntity value"));
+                        }
+                        continue;
+                    }
                     name if name.eq_ignore_ascii_case("SecPcreMatchLimit") => {
                         let value = directive.body.trim();
                         // The native scanner admits decimal digits only, not
@@ -12294,6 +12302,16 @@ mod body_declaration_case_tests {
                 .expect_err("v3.0.17 rejects enabled and malformed forms");
             assert_eq!(error.line(), 1);
         }
+    }
+
+    #[test]
+    fn xml_external_entity_directive_loads_both_native_boolean_values() {
+        for value in ["On", "Off"] {
+            Engine
+                .load(&format!("SecRuleEngine On\nSecRequestBodyAccess On\nSecXMLExternalEntity {value}\n"))
+                .unwrap();
+        }
+        assert!(Engine.load("SecXMLExternalEntity maybe\n").is_err());
     }
 }
 
