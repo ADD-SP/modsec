@@ -91,14 +91,19 @@ class OriginalStagePairTests(unittest.TestCase):
                     setattr(snapshot, field, replacement)
 
             snapshot = fresh()
-            snapshot.current_rows["fixture.yaml"]["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
-            with self.assertRaisesRegex(SourceError, "contents changed"):
-                read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
-
-            snapshot = fresh()
-            snapshot.inventory["files"][0]["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
-            with self.assertRaisesRegex(SourceError, "contents changed"):
-                snapshot.select(root, "fixture.yaml", 0)
+            for tree in (snapshot.current_rows["fixture.yaml"], snapshot.inventory["files"][0]):
+                with self.assertRaises(TypeError):
+                    tree["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
+                with self.assertRaises(TypeError):
+                    tree["tests"][0]["stages"][0]["identity"]["ordinal"] = 9
+                with self.assertRaises(TypeError):
+                    tree["tests"][0]["stages"][0] = {}
+            with self.assertRaises(AttributeError):
+                del snapshot._sealed
+            _, selected = read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
+            selected["stages"][0]["input"]["uri"] = "/local-copy"
+            _, selected_again = read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
+            self.assertEqual(selected_again["stages"][0]["input"]["uri"], "/one")
 
 
     @unittest.skipUnless(Path("/opt/modsecurity-3.0.17").is_dir(),
@@ -378,7 +383,7 @@ class OriginalStagePairTests(unittest.TestCase):
             manifest.write_text(json.dumps(inventory, ensure_ascii=False, indent=2) + "\n")
             loaded, selected = read_inventory(manifest, root, "fixture.yaml", 0,
                                                hashlib.sha256(manifest.read_bytes()).hexdigest())
-            self.assertEqual(loaded, inventory)
+            self.assertEqual(__import__("original_stage_pair")._thaw(loaded), inventory)
             self.assertEqual(selected["identity"]["ordinal"], 0)
             manifest.write_text(json.dumps({**inventory, "files": []}))
             with self.assertRaisesRegex(SourceError, "inventory SHA-256 mismatch"):
@@ -409,7 +414,7 @@ class OriginalStagePairTests(unittest.TestCase):
             loaded, selected = read_inventory(
                 manifest, root, "fixture.yaml", 0,
                 hashlib.sha256(encoded).hexdigest())
-            self.assertEqual(loaded, original_semantics)
+            self.assertEqual(__import__("original_stage_pair")._thaw(loaded), original_semantics)
             self.assertEqual(selected["stages"][0]["input"]["data"],
                              "first\n\nsecond\n")
 

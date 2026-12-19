@@ -77,12 +77,14 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         receipt_digest = hashlib.sha256(receipt_raw).hexdigest()
     raw=manifest.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
     # Validate the complete pinned tree exactly once for this bounded batch.
-    # Child processes receive only the already-validated immutable manifest;
-    # their per-record source and identity checks remain enabled.
+    # In-process workers reuse detached immutable rows; selected-byte and
+    # identity checks remain enabled. Archive the manifest only once per batch.
     from original_stage_pair import InventorySnapshot, INVENTORY_SHA256, run as run_pair
     snapshot = None
     if digest == INVENTORY_SHA256:
         snapshot = InventorySnapshot(manifest, source_root, INVENTORY_SHA256)
+        output.mkdir(parents=True, exist_ok=True)
+        (output / "source-inventory.json").write_bytes(raw)
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
     inventory=json.loads(raw)
     # Provenance and exact source identity are separate facts: the former
@@ -100,8 +102,11 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                              "note": "fixture identity is checked per selected source file"}
     if len(set(selections)) != len(selections): raise ValueError('duplicate source selection')
     rows=[]
+    file_index = {}
+    for file_row in inventory.get('files', []):
+        file_index.setdefault(file_row.get('path'), []).append(file_row)
     for path, ordinal in selections:
-        matches=[f for f in inventory.get('files',[]) if f.get('path')==path]
+        matches=file_index.get(path, [])
         if len(matches)!=1 or matches[0].get('status')!='parsed':
             rows.append({'source_path':path,'ordinal':ordinal,'status':'failed','failure':'source absent/ambiguous/unparsed'}); continue
         tests=matches[0].get('tests',[])

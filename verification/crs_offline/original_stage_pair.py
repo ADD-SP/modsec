@@ -13,7 +13,8 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import unquote_plus
 
@@ -51,33 +52,68 @@ class SourceError(ValueError):
 _SNAPSHOT_ATTESTATION = object()
 
 
-class InventorySnapshot:
-    """Validated immutable inventory for one manifest/tree version.
+def _freeze(value: Any) -> Any:
+    """Detach JSON trees once; no mutable backing references escape."""
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze(item) for item in value)
+    return value
 
-    Snapshot construction performs the expensive whole-tree parser pass once;
-    `select` still rechecks selected source bytes and record identity on every use.
-    Callers must construct a new snapshot for a new batch (never persist globally).
+
+def _thaw(value: Any) -> Any:
+    """Materialize only the selected test for existing execution interfaces."""
+    if isinstance(value, Mapping):
+        return {key: _thaw(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return [_thaw(item) for item in value]
+    return value
+
+
+def _file_version(path: Path) -> tuple[int, ...]:
+    stat = path.stat()
+    return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+
+class InventorySnapshot:
+    """One immutable, detached inventory version for a bounded local batch.
+
+    Whole-tree parse/validation and freezing happen once. Selection uses an
+    indexed file lookup and checks only selected source bytes/identities, plus
+    constant-size manifest/quarantine version guards. New batches (including
+    separately invoked shards) must construct a new snapshot. This is an
+    in-process data boundary, not a sandbox against Python reflection or an
+    actor able to forge filesystem metadata. Unselected disk changes cannot
+    alter frozen rows; they are rejected when selected or at the next batch.
+    Profiles/receipts remain independently byte-validated by run/run_batch.
     """
-    __slots__ = ("inventory", "current_rows", "manifest_sha256", "root", "_attestation",
-                 "_content_digest", "_sealed")
+    __slots__ = ("inventory", "current_rows", "manifest_sha256", "manifest_bytes",
+                 "root", "_attestation", "_sealed", "_files", "_manifest_path",
+                 "_manifest_version", "_quarantine_path", "_quarantine_version",
+                 "_quarantined")
 
     def __setattr__(self, name: str, value: Any) -> None:
         if getattr(self, "_sealed", False):
             raise AttributeError("InventorySnapshot is immutable")
         object.__setattr__(self, name, value)
 
-    def _verify_contents(self) -> None:
-        """Detect nested mutations before trusting snapshot-derived records."""
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError("InventorySnapshot is immutable")
+
+    def _check_version(self, path: Path | None = None) -> None:
+        if getattr(self, "_attestation", None) is not _SNAPSHOT_ATTESTATION:
+            raise SourceError("inventory snapshot is not validated")
         try:
-            content = json.dumps([self.inventory, self.current_rows], sort_keys=True,
-                                 separators=(",", ":"), ensure_ascii=False).encode()
-        except (TypeError, ValueError, AttributeError) as error:
-            raise SourceError("inventory snapshot contents are invalid") from error
-        if hashlib.sha256(content).hexdigest() != self._content_digest:
-            raise SourceError("inventory snapshot contents changed after validation")
+            if ((path is not None and path.absolute() != self._manifest_path)
+                    or _file_version(self._manifest_path) != self._manifest_version
+                    or _file_version(self._quarantine_path) != self._quarantine_version):
+                raise SourceError("inventory snapshot is stale for manifest/quarantine")
+        except OSError as error:
+            raise SourceError("inventory snapshot version input unavailable") from error
 
     def __init__(self, path: Path, source_root: Path,
                  expected_sha256: str = INVENTORY_SHA256):
+        version = _file_version(path)
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         if digest != expected_sha256:
@@ -115,18 +151,28 @@ class InventorySnapshot:
                             x.get("expectation_present") != y.get("expectation_present") or
                             x.get("expectation") != y.get("expectation")):
                         raise SourceError(f"stage identity/expectation changed since pinned inventory: {name}")
-        self.inventory, self.current_rows = inventory, fresh
+        quarantine_path = Path(__file__).with_name("disputed_inventory_identities.json")
+        quarantine_version = _file_version(quarantine_path)
+        quarantine_bytes = quarantine_path.read_bytes()
+        if hashlib.sha256(quarantine_bytes).hexdigest() != DISPUTED_IDENTITIES_SHA256:
+            raise SourceError("disputed identity quarantine manifest digest mismatch")
+        quarantine = json.loads(quarantine_bytes)
+        self._quarantined = frozenset(
+            (item["path"], item["ordinal"], item["sha256"], item["stage_ordinal"])
+            for item in quarantine["identities"])
+        self.inventory, self.current_rows = _freeze(inventory), _freeze(fresh)
+        self._files = MappingProxyType({row["path"]: row for row in self.inventory["files"]})
         self.manifest_sha256, self.root = digest, source_root
+        self.manifest_bytes = raw
+        self._manifest_path, self._manifest_version = path.absolute(), version
+        self._quarantine_path = quarantine_path
+        self._quarantine_version = quarantine_version
         self._attestation = _SNAPSHOT_ATTESTATION
-        content = json.dumps([inventory, fresh], sort_keys=True, separators=(",", ":"),
-                             ensure_ascii=False).encode()
-        self._content_digest = hashlib.sha256(content).hexdigest()
+        self._check_version(path)
         self._sealed = True
 
-    def select(self, source_root: Path, source_path: str, ordinal: int) -> tuple[dict[str, Any], dict[str, Any]]:
-        if getattr(self, "_attestation", None) is not _SNAPSHOT_ATTESTATION:
-            raise SourceError("inventory snapshot is not validated")
-        self._verify_contents()
+    def select(self, source_root: Path, source_path: str, ordinal: int) -> tuple[Mapping[str, Any], dict[str, Any]]:
+        self._check_version()
         if source_root != self.root:
             raise SourceError("inventory snapshot source root changed")
         return _select_snapshot(self, source_root, source_path, ordinal)
@@ -148,11 +194,10 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
     if snapshot is None:
         snapshot = InventorySnapshot(path, source_root, expected_sha256)
     elif (getattr(snapshot, "_attestation", None) is not _SNAPSHOT_ATTESTATION
-          or snapshot.manifest_sha256 != hashlib.sha256(path.read_bytes()).hexdigest()
           or snapshot.root != source_root):
         raise SourceError("inventory snapshot is stale for manifest/root")
     else:
-        snapshot._verify_contents()
+        snapshot._check_version(path)
     return snapshot.select(source_root, source_path, ordinal)
 
 
@@ -164,11 +209,9 @@ def _select_snapshot(snapshot: InventorySnapshot, source_root: Path, source_path
     # parser's current output may differ from the pinned original inventory;
     # compare identities and expectations globally, but allow execution only
     # for selected stages whose original input is byte-for-byte unchanged.
-    matches = [row for row in inventory.get("files", [])
-               if isinstance(row, dict) and row.get("path") == source_path]
-    if len(matches) != 1 or matches[0].get("status") != "parsed":
+    file_row = snapshot._files.get(source_path)
+    if file_row is None or file_row.get("status") != "parsed":
         raise SourceError("source path is absent, ambiguous, or not parsed in inventory")
-    file_row = matches[0]
     root = source_root.resolve(strict=True)
     fixture = (root / source_path).resolve(strict=True)
     if root not in fixture.parents or not fixture.is_file():
@@ -177,52 +220,32 @@ def _select_snapshot(snapshot: InventorySnapshot, source_root: Path, source_path
     if actual_source_sha != file_row.get("sha256"):
         raise SourceError("original source bytes do not match inventory SHA-256")
     tests = file_row.get("tests")
-    if not isinstance(tests, list) or type(ordinal) is not int or ordinal < 0 or ordinal >= len(tests):
+    if not isinstance(tests, tuple) or type(ordinal) is not int or ordinal < 0 or ordinal >= len(tests):
         raise SourceError("test ordinal is outside the source inventory")
     test = tests[ordinal]
-    identity = test.get("identity") if isinstance(test, dict) else None
-    if (not isinstance(identity, dict) or identity.get("path") != source_path or
+    identity = test.get("identity") if isinstance(test, Mapping) else None
+    if (not isinstance(identity, Mapping) or identity.get("path") != source_path or
             identity.get("sha256") != actual_source_sha or identity.get("ordinal") != ordinal):
         raise SourceError("test identity does not bind to source path/hash/ordinal")
     stages = test.get("stages")
-    if not isinstance(stages, list) or not stages:
+    if not isinstance(stages, tuple) or not stages:
         raise SourceError("test has no ordered stages")
     for index, stage in enumerate(stages):
-        stage_identity = stage.get("identity") if isinstance(stage, dict) else None
-        if (not isinstance(stage_identity, dict) or stage_identity.get("path") != source_path or
+        stage_identity = stage.get("identity") if isinstance(stage, Mapping) else None
+        if (not isinstance(stage_identity, Mapping) or stage_identity.get("path") != source_path or
                 stage_identity.get("sha256") != actual_source_sha or
                 stage_identity.get("ordinal") != ordinal or
                 stage_identity.get("stage_ordinal") != index or stage.get("ordinal") != index):
             raise SourceError("stage identity/order mismatch")
-        quarantine_path = Path(__file__).with_name("disputed_inventory_identities.json")
-        quarantine_bytes = quarantine_path.read_bytes()
-        if hashlib.sha256(quarantine_bytes).hexdigest() != DISPUTED_IDENTITIES_SHA256:
-            raise SourceError("disputed identity quarantine manifest digest mismatch")
-        quarantine = json.loads(quarantine_bytes)
-        quarantined = {
-            (item["path"], item["ordinal"], item["sha256"], item["stage_ordinal"])
-            for item in quarantine["identities"]
-        }
-        if (source_path, ordinal, actual_source_sha, index) in quarantined:
+        if (source_path, ordinal, actual_source_sha, index) in snapshot._quarantined:
             raise SourceError(f"historically disputed input remains quarantined: {source_path} test {ordinal} stage {index}")
         fresh_file = current_rows.get(source_path)
         if fresh_file is None:
-            # A prevalidated batch carries the pinned inventory but deliberately
-            # does not duplicate the regenerated whole-tree inventory into
-            # each child. Re-parse only this selected, byte-bound record.
-            from adapter import parse_fixture
-            raw = fixture.read_bytes()
-            try:
-                cases = parse_fixture(raw, source_path)
-            except ValueError as error:
-                raise SourceError("selected source no longer parses as inventoried") from error
-            fresh_case = cases[ordinal]
-            fresh_stage = {"input": dict(fresh_case.stages[index].input)}
-        else:
-            fresh_stage = fresh_file["tests"][ordinal]["stages"][index]
+            raise SourceError("selected source absent from validated current inventory")
+        fresh_stage = fresh_file["tests"][ordinal]["stages"][index]
         if stage.get("input") != fresh_stage.get("input"):
             raise SourceError(f"stage input differs from current parser output; quarantined: {source_path} test {ordinal} stage {index}")
-    return inventory, test
+    return inventory, _thaw(test)
 
 
 def _header_pairs(values: dict[str, Any]) -> list[tuple[str, str]]:
@@ -483,9 +506,14 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal,
                                      snapshot=_validated_snapshot)
     output.mkdir(parents=True, exist_ok=False)
-    manifest_bytes = manifest_path.read_bytes()
+    manifest_bytes = (_validated_snapshot.manifest_bytes if _validated_snapshot is not None
+                      else manifest_path.read_bytes())
+    manifest_digest = (_validated_snapshot.manifest_sha256 if _validated_snapshot is not None
+                       else hashlib.sha256(manifest_bytes).hexdigest())
     source_bytes = (source_root.resolve(strict=True) / source_path).read_bytes()
-    (output / "source-inventory.json").write_bytes(manifest_bytes)
+    if _validated_snapshot is None:
+        (output / "source-inventory.json").write_bytes(manifest_bytes)
+    # Batch records reference the batch-level archive, never duplicate the inventory.
     (output / "original-source.yaml").write_bytes(source_bytes)
     records, details, stage_wire, bridge_case = materialize_test(test)
     # The inventory is rooted at CRS tests/regression/tests, whereas archive
@@ -502,7 +530,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     if len(records) != len(details) or not records:
         held = {"schema": "crs-original-stage-pair/1",
             "manifest": {"path": str(manifest_path),
-                         "sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+                         "sha256": manifest_digest,
                          "expected_sha256": INVENTORY_SHA256},
             "source": {"root": str(source_root), "path": source_path,
                        "sha256": test["identity"]["sha256"], "ordinal": ordinal,
@@ -661,7 +689,7 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                         for detail in details]
     crs_root = source_root.parents[2] if source_root.parts[-3:] == ("tests", "regression", "tests") else source_root
     result = {"schema": "crs-original-stage-pair/1",
-        "manifest": {"path": str(manifest_path), "sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "manifest": {"path": str(manifest_path), "sha256": manifest_digest,
                      "expected_sha256": INVENTORY_SHA256},
         "source": {"root": str(source_root), "path": source_path,
                    "sha256": test["identity"]["sha256"], "ordinal": ordinal,
