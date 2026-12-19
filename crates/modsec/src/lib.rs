@@ -176,11 +176,11 @@ fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) ->
     }
 }
 mod audit_message;
-mod serial_audit;
 pub mod clock;
 pub mod concurrent_audit;
 mod geo;
 mod geo_selector;
+mod serial_audit;
 pub use geo::{GeoDatabase, GeoError};
 pub use serial_audit::{SerialAuditError, SerialAuditSink};
 mod transformations;
