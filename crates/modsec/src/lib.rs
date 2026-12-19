@@ -10969,11 +10969,10 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     #[test]
     fn ip_macro_in_own_message_precedes_zero_expiry_runtime_action() {
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9520,phase:1,initcol:ip='127.0.0.1',setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9521,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
-        let mut tx = rules.transaction(Request::new("GET"));
+        let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
         tx.process_request_headers().unwrap();
-        // The native v3.0.17 callback reports an empty own-message here: the
-        // unbound IP collection is not initialized before this SecAction's
-        // setvar action. The subsequent zero expiry removes that member.
+        // The two-rule oracle control reports label= because initcol and
+        // setvar share a SecAction; this is distinct from the seeded control.
         assert!(tx.messages().iter().any(|message| message.message.as_deref() == Some("label=")));
         assert_eq!(rules.collections().get(Collection::Ip, "127.0.0.1:label").unwrap(), None);
     }
@@ -10981,7 +10980,7 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     #[test]
     fn ip_macro_in_own_message_reads_previously_bound_value_before_expiry() {
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9523,phase:1,initcol:ip='127.0.0.1',pass,nolog\"\nSecAction \"id:9524,phase:1,setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9525,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
-        let mut tx = rules.transaction(Request::new("GET"));
+        let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
         tx.process_request_headers().unwrap();
         assert!(tx.messages().iter().any(|message| message.message.as_deref() == Some("label=apple")));
         assert_eq!(rules.collections().get(Collection::Ip, "127.0.0.1:label").unwrap(), None);
