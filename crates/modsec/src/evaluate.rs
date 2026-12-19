@@ -185,6 +185,7 @@ fn observe_variable_failure(
 
 /// Preserve the typed operator failure while reporting the exact invocation context.
 /// Observer panics are contained and are never recursively reported.
+#[allow(clippy::too_many_arguments)]
 fn invoke_custom_operator(
     operator: &dyn crate::Operator,
     value: &[u8],
