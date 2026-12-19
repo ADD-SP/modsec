@@ -12,6 +12,7 @@ import json
 import os
 import subprocess
 import sys
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,10 @@ def command_identity(command: list[str]) -> dict[str, Any]:
     if not command:
         raise ValueError('command must not be empty')
     executable = Path(command[0])
-    resolved = executable.resolve() if executable.exists() else None
+    # Match subprocess executable lookup: a bare name is resolved against
+    # PATH, while an explicit relative/absolute path is resolved as given.
+    found = str(executable) if os.path.dirname(command[0]) else shutil.which(command[0])
+    resolved = Path(found).resolve() if found else None
     files = {}
     for arg in command:
         candidate = Path(arg)
@@ -94,7 +98,10 @@ def run_job(*, plan: Path, state_dir: Path, revision: str, batch_size: int,
             validated = {}
             for item in shard:
                 k=identity(item); row=by_key.get(k)
-                if row is None or row.get('status') != 'complete': raise ValueError(f'incomplete identity {k}')
+                # actual_batch uses report.status='complete' and row.status=
+                # 'observed'. Do not confuse this producer contract with the
+                # wrapper's completion checkpoint state.
+                if row is None or row.get('status') != 'observed': raise ValueError(f'incomplete identity {k}')
                 validated[k[0]+'#'+str(k[1])] = {'report':str(report), 'row':row}
             # Commit completion only after the entire shard validates.
             done.update(validated)
