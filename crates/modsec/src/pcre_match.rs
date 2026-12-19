@@ -69,7 +69,7 @@ impl Matcher {
         };
         NonNull::new(ptr)
             .map(Self)
-            .ok_or(MatchError::Compile { code, offset })
+            .ok_or_else(|| compile_error(code, offset))
     }
 
     /// Match a byte subject and return capture ranges, or `None` when unmatched.
@@ -144,6 +144,14 @@ impl Matcher {
     }
 }
 
+fn compile_error(code: i32, offset: usize) -> MatchError {
+    if code == pcre2_sys::PCRE2_ERROR_NOMEMORY {
+        MatchError::Allocation
+    } else {
+        MatchError::Compile { code, offset }
+    }
+}
+
 impl Drop for Matcher {
     fn drop(&mut self) {
         // SAFETY: this pointer is uniquely owned and originates from compile_8.
@@ -168,6 +176,21 @@ impl Drop for MatchData {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn compile_oom_is_classified_as_allocation_failure() {
+        assert_eq!(
+            compile_error(pcre2_sys::PCRE2_ERROR_NOMEMORY, 0),
+            MatchError::Allocation
+        );
+        assert_eq!(
+            compile_error(-123, 7),
+            MatchError::Compile {
+                code: -123,
+                offset: 7
+            }
+        );
+    }
     #[test]
     fn captures_and_nonmatch() {
         let m = Matcher::new(b"(rust)(x)?").unwrap();
