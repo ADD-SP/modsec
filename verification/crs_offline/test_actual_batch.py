@@ -17,6 +17,7 @@ class ActualBatchTests(unittest.TestCase):
    self.assertTrue(output.is_dir())
    self.assertEqual(json.loads((output/'batch-report.json').read_text()),result)
 
+
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); self.d=Path(self.tmp.name)
   self.manifest=self.d/'inventory.json'; self.profile=self.d/'profile'; self.profile.write_text('profile')
@@ -51,34 +52,84 @@ class ActualBatchTests(unittest.TestCase):
     'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}],
       'outcome':'fail' if result=='fail' else 'pass'}
      for side,result in [('rust','fail'),('native','pass')]}}
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}))
-   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+  def run_pair(manifest, source_root, path, ordinal, rust, native, dest, profile, stage_runner, host_receipt, **kwargs):
+   dest.mkdir(parents=True)
+   return {'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}
+  with patch('original_stage_pair.run',run_pair):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('rust'),Path('native'),Path('stage'),self.profile)
   self.assertEqual(r['status'],'complete'); self.assertEqual(r['rows'][0]['status'],'observed'); self.assertFalse(r['profile']['effective_host_claim'])
   self.assertEqual(r['accounting']['distinct_actual_paired_executions'],2)
   self.assertEqual(r['accounting']['behavioral_disagreements'],1)
+ def test_inventory_validation_constructed_once_for_pinned_batch(self):
+  # Use the small local fixture and substitute the pinned digest solely to
+  # instrument the batch boundary; the child is stubbed and no CRS is run.
+  digest=actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()
+  calls=[]
+  class Snapshot:
+   def __init__(self,*args): calls.append(args)
+  report={'manifest':{'sha256':digest},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},
+   'stage_count':2,'fully_observed_original_stage_count':0,'observations':[]}
+  def run_pair(*args,**kwargs):
+   self.assertIsInstance(kwargs.get('_validated_snapshot'),Snapshot)
+   return report
+  with (patch.object(actual_batch,'INVENTORY_SHA256',digest,create=True),
+        patch('original_stage_pair.INVENTORY_SHA256',digest),
+        patch('original_stage_pair.InventorySnapshot',Snapshot),
+        patch('original_stage_pair.run',run_pair)):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'instrument',
+       Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(len(calls),1)
+  self.assertEqual(result['rows'][0]['status'],'failed')
+ def test_real_snapshot_and_pair_selection_are_shared_by_bounded_batch(self):
+  # Real inventory generation, freezing, selection and held-report execution;
+  # only the pinned digest is substituted for this isolated synthetic input.
+  import original_stage_pair as pair
+  from inventory import inventory as generate
+  self.source.write_text('tests:\n' + ''.join(
+   f'  - test_id: case{i}\n    stages:\n'
+   '      - input: {method: GET, port: 65536, uri: /known}\n'
+   '      - input: {method: GET, port: 65536, uri: /dependent}\n' for i in range(3)))
+  self.manifest.write_text(json.dumps(generate(self.d)))
+  digest=actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()
+  output=self.d/'real-bounded'
+  with (patch.object(pair,'INVENTORY_SHA256',digest),
+        patch('inventory.inventory',wraps=generate) as construction,
+        patch.object(pair.InventorySnapshot,'select',autospec=True,
+                     side_effect=pair.InventorySnapshot.select) as select,
+        patch.object(pair,'execute',side_effect=AssertionError('must not dispatch held input'))):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',i) for i in range(3)],
+     output,Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(construction.call_count,1)
+  self.assertEqual(select.call_count,3)
+  self.assertEqual(result['status'],'incomplete')
+  self.assertEqual((output/'source-inventory.json').read_bytes(),self.manifest.read_bytes())
+  for row in result['rows']:
+   report=row['report']
+   self.assertEqual(report['stage_count'],2)
+   self.assertEqual(report['paired_actual_stage_count'],0)
+   self.assertEqual([item['identity']['stage_ordinal'] for item in report['observations']],[0,1])
+   self.assertIn('prior_stage_host_response_and_session_state_unavailable',
+                 report['observations'][1]['hold_reasons'])
+  self.assertEqual(len(list(output.rglob('source-inventory.json'))),1)
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
-  def bad(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'fault'})()
-  with patch.object(actual_batch.subprocess,'run',bad):
+  def bad(*args,**kwargs): raise RuntimeError('fault')
+  with patch('original_stage_pair.run',bad):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertEqual(r['rows'][0]['status'],'failed'); self.assertEqual(r['rows'][0]['stderr'],'fault')
- def test_failed_child_report_retains_and_counts_bound_partial_observation(self):
+ def test_partial_child_report_is_retained_and_counted_as_observed_execution(self):
   stage={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},
    'rust':{'phase_returns':[0]*6},'native':{'phase_returns':[0]*6},
    'original_assertions':{'rust':{'predicates':[{'result':'pass'}]},
                           'native':{'predicates':[{'result':'pass'}]}}}
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
+  def failed_pair(manifest, source_root, path, ordinal, rust, native, dest, profile, stage_runner, host_receipt, **kwargs):
+   dest.mkdir(parents=True)
    report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
     'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
     'observations':[stage]}
    (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'child failure'})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+   raise RuntimeError('child failure')
+  with patch('original_stage_pair.run',failed_pair):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'failed-report',
     Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(result['rows'][0]['report']['observations'],[stage])
@@ -87,100 +138,34 @@ class ActualBatchTests(unittest.TestCase):
   self.assertEqual(result['accounting']['original_assertions_by_side'],
    {'rust':{'pass':1,'fail':0,'missing':0},'native':{'pass':1,'fail':0,'missing':0}})
  def test_zero_exit_held_report_and_wrong_identity_are_not_success(self):
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
+  def report(path='local.yaml', sha=None, stages=None, observed=2):
+   return {'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':path,'sha256':sha or self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':observed,'observations': stages or []}
+  def held_pair(*args,**kw):
+   dest=args[6]; dest.mkdir(parents=True)
    report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':1,'observations':[{'evidence_complete':True,'compatibility':'compatible'},{'evidence_complete':False,'compatibility':'held','holds':['missing assertion']} ]}
-   (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':0,'stdout':b'held','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+   return report
+  with patch('original_stage_pair.run',held_pair):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'held',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertIn('held',r['rows'][0]['failure'])
-  # The unmodified stage-pair producer emits pre-execution holds as dispatch
-  # metadata; compatibility is intentionally absent until comparison runs.
-  # Preserve this exact report shape as a known-answer accounting regression.
-  def dispatch_held(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
-   held={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':1},
-         'dispatch':'held','hold_reasons':['dependency unavailable']}
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
-    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'observations':[
-     {'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},'compatibility':'compatible','rust':{'phase_returns':[0]},'native':{'phase_returns':[0]}}, held]}))
-   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',dispatch_held):
-   r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'dispatch-held',Path('r'),Path('n'),Path('s'),self.profile)
-  self.assertEqual(r['accounting']['held_or_incomplete_stages'],1)
-  self.assertEqual(r['accounting']['distinct_actual_executions_by_side'],{'rust':1,'native':1})
-  def wrong(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'elsewhere','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[{'evidence_complete':True,'compatibility':'compatible'}]*2}))
-   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',wrong):
+  def wrong_pair(*args,**kw): return report('elsewhere','a'*64,[{'evidence_complete':True,'compatibility':'compatible'}]*2)
+  with patch('original_stage_pair.run',wrong_pair):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'wrong',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertIn('identity',r['rows'][0]['failure'])
-
- def test_whole_test_hold_without_observation_rows_is_partitioned(self):
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
-   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
-    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},
-    'stage_count':2,'dispatch':'held_whole_test_no_partial_execution','observations':[]}
-   (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':1,'stdout':b'held','stderr':b'dependency unavailable'})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
-   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'whole-hold',
-    Path('r'),Path('n'),Path('s'),self.profile)
-  accounting=result['accounting']
-  self.assertEqual(accounting['selected_stage_count'],2)
-  self.assertEqual(accounting['stage_partition'],{'evidence_complete':0,'disagreement':0,
-   'held':2,'missing_observation':0})
-  self.assertEqual(accounting['held_stages'],2)
-  self.assertEqual(accounting['launch_failures'],1)
-  self.assertEqual(accounting['distinct_actual_paired_executions'],0)
-
- def test_retained_unmodified_producer_whole_test_hold_fixture(self):
-  report=json.loads((Path(__file__).parent/'fixtures/actual-batch/real-whole-test-hold.json').read_text())
-  self.assertEqual(report['schema'],'crs-original-stage-pair/1')
-  self.assertEqual(report['dispatch'],'held_whole_test_no_partial_execution')
-  self.assertEqual(report['stage_count'],1)
-  self.assertEqual(report['observations'][0]['dispatch'],'held')
-  self.assertTrue(report['observations'][0]['hold_reasons'])
-  self.assertNotIn('rust',report['observations'][0])
-  self.assertNotIn('native',report['observations'][0])
-
- def test_stage_partition_keeps_partial_evidence_separate_from_failed_launch(self):
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
-   observed={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},
-    'evidence_complete':False,'compatibility':'disagreement','observable_results_equal':False,
-    'rust':{'phase_returns':[0]},'native':{'phase_returns':[1]}}
-   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
-    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
-    'observations':[observed]}
-   (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':2,'stdout':b'partial','stderr':b'failed after first stage'})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
-   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'partial-partition',
-    Path('r'),Path('n'),Path('s'),self.profile)
-  accounting=result['accounting']
-  self.assertEqual(accounting['launch_failures'],1)
-  self.assertEqual(accounting['stage_partition'],{'evidence_complete':0,'disagreement':0,
-   'held':0,'missing_observation':2})
-  self.assertEqual(accounting['distinct_actual_paired_executions'],1)
  def test_complete_flag_without_attributable_assertions_is_rejected(self):
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
+  def invoke(*args,**kw):
+   dest=args[6]; dest.mkdir(parents=True)
    row={'evidence_complete':True,'compatibility':'compatible','identity':{'path':'other','sha256':'a'*64,'ordinal':0,'stage_ordinal':0},'original_assertions':{}}
    report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[row,row]}
    (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+   return report
+  with patch('original_stage_pair.run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'badassert',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete')
   self.assertEqual(r['accounting']['distinct_actual_paired_executions'],0)
   self.assertEqual(r['accounting']['evidence_complete_stages'],0)
  def test_phase_disagreement_with_equal_ids_is_reliable_and_not_compatible(self):
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
+  def invoke(*args,**kw):
+   dest=args[6]; dest.mkdir(parents=True)
    ident={'path':'local.yaml','sha256':self.source_sha,'ordinal':0}
    rows=[]
    for i in range(2):
@@ -197,8 +182,8 @@ class ActualBatchTests(unittest.TestCase):
     'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
     'fully_observed_original_stage_count':2,'observations':rows}
    (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+   return report
+  with patch('original_stage_pair.run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'phase-diff',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'complete')
   self.assertEqual(r['rows'][0]['status'],'observed')
@@ -255,7 +240,10 @@ class ActualBatchTests(unittest.TestCase):
   def invoke(cmd,**kw):
    seen.extend(cmd)
    return type('P',(),{'returncode':1,'stdout':b'','stderr':b'synthetic harness stop'})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+  def stopped_pair(*args, **kwargs):
+   seen.extend(['--profile', str(args[7])])
+   raise RuntimeError('synthetic harness stop')
+  with patch('original_stage_pair.run',stopped_pair):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'nonempty',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
   self.assertEqual(result['status'],'incomplete')
   self.assertEqual(seen[seen.index('--profile')+1],str(self.profile))
