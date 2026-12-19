@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecAction "id:459010,phase:1,pass,nolog,initcol:ip=orchard"
+SecAction "id:459011,phase:1,pass,nolog,setvar:ip.label=pear"
+SecRule REQUEST_METHOD "@streq GET" "id:459012,phase:1,pass,log,msg:'ip=%{IP.label};tx=%{TX.fruit};match=%{MATCHED_VAR}',logdata:'ip=%{IP.label};tx=%{TX.fruit}',expirevar:ip.label=0,setvar:TX.fruit=plum"
+SecRule REQUEST_METHOD "@streq GET" "id:459013,phase:1,pass,log,msg:'gone=%{IP.label};tx=%{TX.fruit}'"
