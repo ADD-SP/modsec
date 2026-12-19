@@ -180,9 +180,7 @@ pub mod clock;
 pub mod concurrent_audit;
 mod geo;
 mod geo_selector;
-mod serial_audit;
 pub use geo::{GeoDatabase, GeoError};
-pub use serial_audit::{SerialAuditError, SerialAuditSink};
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::{
