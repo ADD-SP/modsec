@@ -15,3 +15,21 @@ fn zero_match_limit_is_a_typed_public_transaction_error_for_rx_and_rxglobal() {
         );
     }
 }
+
+#[test]
+fn rxglobal_reports_limit_exhaustion_after_an_earlier_capture() {
+    // The first alternative matches immediately; the later search position
+    // exercises the bounded global iteration on a short, deterministic input.
+    let subject = format!("a{}o{}", "w".repeat(18), "w".repeat(10));
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecPcreMatchLimit 2\n",
+        "SecRule REQUEST_METHOD \"@rxGlobal (?:a|(w+)+$)\" \"id:342302,phase:1,pass,log\"\n"
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut transaction = rules.transaction(Request::new(&subject));
+    assert!(matches!(
+        transaction.process_request_headers(),
+        Err(modsec::TransactionError::Regex(_))
+    ));
+}

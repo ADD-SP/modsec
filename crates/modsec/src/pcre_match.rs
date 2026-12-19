@@ -104,6 +104,11 @@ impl Matcher {
     }
 
     /// Match starting at a byte offset while retaining the original subject.
+    ///
+    /// `start_offset` is a byte index (not a character index). Offsets greater
+    /// than `subject.len()` return `Ok(None)` without calling PCRE2; the end
+    /// offset is valid and can match an empty expression. Returned ranges
+    /// always index the original `subject`.
     pub fn captures_from(
         &self,
         subject: &[u8],
