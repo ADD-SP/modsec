@@ -5690,6 +5690,11 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
+                // Standalone rule metadata is projected before any rule actions.
+                // Keep this frozen record: later actions (notably expirevar) may
+                // mutate a collection referenced by the rule's own metadata.
+                let pre_action_metadata =
+                    (!rule.chain && !rule.multi_match).then(|| message_record.clone());
                 // Keep the selected collection projection available while ordinary
                 // slash-selected request-header actions copy plural macros into TX.
                 // Other selector routes retain their existing replay-specific context.
@@ -7143,7 +7148,11 @@ pub(super) fn request_headers(
                 let mut retained_message_bytes = None;
                 let mut retained_tags_bytes = None;
                 let retained_message = if let Some(message) = message_record {
-                    let mut message = if let Some(template) = rule
+                    let mut message = if let Some(Some(frozen)) = pre_action_metadata.as_ref() {
+                        // Keep the ordinary standalone record's own metadata frozen at
+                        // the native pre-action projection point.
+                        frozen.clone()
+                    } else if let Some(template) = rule
                         .message
                         .as_ref()
                         .or(rule.action_update_message.as_ref())
