@@ -2811,6 +2811,7 @@ impl RuleSet {
             configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
+            transaction_errors: Vec::new(),
             host_state_event_count: 0,
             processed: false,
             replay_request_headers_after_logging: false,
@@ -5822,6 +5823,8 @@ pub struct Transaction<'s, 'r> {
     configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
+    /// Failed public phase calls, retained in invocation order.
+    transaction_errors: Vec<TransactionErrorEvent>,
     host_state_event_count: u64,
     processed: bool,
     /// One-shot permission for an explicit host-triggered late phase-1 replay.
@@ -7278,6 +7281,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 }
             })
             .collect()
+    }
+
+    /// Failed public phase calls in invocation order. Existing observer callbacks
+    /// are delivered synchronously; this owned copy remains available afterward.
+    pub fn transaction_errors(&self) -> &[TransactionErrorEvent] {
+        &self.transaction_errors
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
@@ -9712,18 +9721,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.response_headers_call_count = self.response_headers_call_count.saturating_add(1);
         let result = self.process_phase_once(3);
         if let Some(observer) = &self.ruleset.phase_observer {
-            if let Err(error) = &result {
-                let event = TransactionErrorEvent {
-                    phase: 3,
-                    transaction_id: self.observer_transaction_id(),
-                    error_kind: std::any::type_name_of_val(error),
-                    message: error.to_string(),
-                    source: std::error::Error::source(error).map(ToString::to_string),
-                };
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_transaction_error(event);
-                }));
-            }
             let classification = match &result {
                 Ok(Outcome::Continue) => PhaseCallResult::Continue,
                 Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
@@ -10285,6 +10282,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_phase_once_with_request_inner(phase, request)
         };
         self.query_arguments = owned_query_arguments;
+        if let Err(error) = &result {
+            let event = TransactionErrorEvent {
+                phase,
+                transaction_id: self.observer_transaction_id,
+                error_kind: std::any::type_name_of_val(error),
+                message: error.to_string(),
+                source: std::error::Error::source(error).map(ToString::to_string),
+            };
+            self.transaction_errors.push(event.clone());
+            if let Some(observer) = &self.ruleset.phase_observer {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_transaction_error(event);
+                }));
+            }
+        }
         result
     }
 
