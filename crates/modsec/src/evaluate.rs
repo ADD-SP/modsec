@@ -5701,6 +5701,11 @@ pub(super) fn request_headers(
                 // mutate a collection referenced by the rule's own metadata.
                 let pre_action_metadata =
                     (!rule.chain && !rule.multi_match).then(|| message_record.clone());
+                // Retained logdata is expanded after rule actions are applied, but
+                // v3.0.17 observes the collection values as they stood when the
+                // rule matched. Keep that projection alongside the metadata snapshot
+                // so destructive actions (for example expirevar) cannot erase the
+                // value used by this rule's own log record.
                 // Keep the selected collection projection available while ordinary
                 // slash-selected request-header actions copy plural macros into TX.
                 // Other selector routes retain their existing replay-specific context.

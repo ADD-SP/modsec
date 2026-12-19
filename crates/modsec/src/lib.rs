@@ -11084,11 +11084,21 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9530,phase:1,initcol:ip='127.0.0.1',pass,nolog\"\nSecAction \"id:9531,phase:1,setvar:ip.label=pear,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9532,phase:1,pass,log,msg:'m=%{IP.label}',logdata:'d=%{IP.label}',expirevar:ip.label=0,tag:fruit-expiry\"\n").unwrap();
         let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
         tx.process_request_headers().unwrap();
-        let message = tx.messages().iter().find(|message| message.rule_id == 9532).unwrap();
+        let message = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 9532)
+            .unwrap();
         assert_eq!(message.message.as_deref(), Some("m=pear"));
         assert_eq!(message.logdata.as_deref(), Some("d=pear"));
         assert_eq!(message.tags, ["fruit-expiry"]);
-        assert_eq!(rules.collections().get(Collection::Ip, "127.0.0.1:label").unwrap(), None);
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
+        );
     }
 
     #[test]
