@@ -16,7 +16,9 @@
 //! bounded by PCRE2's match-data capacity and only `rc` pairs are read. PCRE2
 //! `PCRE2_UNSET` is translated to `None`. The three private Drop impls free
 //! only non-null pointers returned by their corresponding allocator APIs.
-//! There are no unsafe public functions or unsafe trait implementations.
+//! There are no unsafe public functions. The `Send` and `Sync` unsafe impls
+//! for `Matcher` are justified next to each impl: the code pointer is immutable,
+//! and every concurrent call owns distinct match data and context.
 
 use std::{fmt, ops::Range, ptr::NonNull};
 
@@ -272,6 +274,28 @@ mod tests {
                 Some(0..1)
             ]))
         );
+    }
+
+    #[test]
+    fn shared_matcher_supports_concurrent_captures() {
+        let matcher = std::sync::Arc::new(Matcher::new(b"(a+)(b)?").unwrap());
+        let workers: Vec<_> = (0..8)
+            .map(|i| {
+                let matcher = std::sync::Arc::clone(&matcher);
+                std::thread::spawn(move || {
+                    let subject: &[u8] = if i % 2 == 0 { b"aaab" } else { b"aaa" };
+                    matcher.captures(subject, 10_000, 1_000).unwrap()
+                })
+            })
+            .collect();
+        for (i, worker) in workers.into_iter().enumerate() {
+            let expected = if i % 2 == 0 {
+                Some(vec![Some(0..4), Some(0..3), Some(3..4)])
+            } else {
+                Some(vec![Some(0..3), Some(0..3)])
+            };
+            assert_eq!(worker.join().unwrap(), expected);
+        }
     }
 
     #[test]
