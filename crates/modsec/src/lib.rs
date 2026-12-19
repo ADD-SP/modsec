@@ -10269,6 +10269,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_phase_once_with_request_inner(phase, request)
         };
         self.query_arguments = owned_query_arguments;
+        if let Err(error) = &result {
+            self.transaction_errors.push(TransactionErrorEvent {
+                phase,
+                transaction_id: self.observer_transaction_id,
+                error_kind: std::any::type_name_of_val(error),
+                message: error.to_string(),
+                source: std::error::Error::source(error).map(ToString::to_string),
+            });
+        }
         result
     }
 
