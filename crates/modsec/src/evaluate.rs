@@ -306,6 +306,9 @@ fn match_regex_operand(
             Ok(found) => found,
             Err(TransactionError::Regex(error)) => {
                 if let Some(class) = error.failure_class() {
+                    if class == crate::state::PcreFailure::Limit {
+                        return Err(TransactionError::Regex(error));
+                    }
                     state.record_pcre_failure(class);
                     return Ok(None);
                 }
@@ -329,6 +332,9 @@ fn match_regex_operand(
             Ok(found) => found,
             Err(TransactionError::Regex(error)) => {
                 if let Some(class) = error.failure_class() {
+                    if class == crate::state::PcreFailure::Limit {
+                        return Err(TransactionError::Regex(error));
+                    }
                     state.record_pcre_failure(class);
                     return Ok(None);
                 }

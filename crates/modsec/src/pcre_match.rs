@@ -50,6 +50,7 @@ impl fmt::Display for MatchError {
 impl std::error::Error for MatchError {}
 
 /// Immutable compiled byte pattern. Each invocation uses an isolated context.
+#[derive(Debug)]
 pub struct Matcher(NonNull<pcre2_sys::pcre2_code_8>);
 
 // SAFETY: PCRE2 compiled code is immutable after compilation. PCRE2 permits
@@ -99,6 +100,37 @@ impl Matcher {
         match_limit: u32,
         depth_limit: u32,
     ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
+        self.captures_from(subject, 0, match_limit, depth_limit)
+    }
+
+    /// Match starting at a byte offset while retaining the original subject.
+    ///
+    /// `start_offset` is a byte index (not a character index). Offsets greater
+    /// than `subject.len()` return `Ok(None)` without calling PCRE2; the end
+    /// offset is valid and can match an empty expression. Returned ranges
+    /// always index the original `subject`.
+    pub fn captures_from(
+        &self,
+        subject: &[u8],
+        start_offset: usize,
+        match_limit: u32,
+        depth_limit: u32,
+    ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
+        self.captures_from_with_options(subject, start_offset, match_limit, depth_limit, 0)
+    }
+
+    /// Match at an offset with PCRE2 execution options used by global retry.
+    pub(crate) fn captures_from_with_options(
+        &self,
+        subject: &[u8],
+        start_offset: usize,
+        match_limit: u32,
+        depth_limit: u32,
+        options: u32,
+    ) -> Result<Option<Vec<Option<Range<usize>>>>, MatchError> {
+        if start_offset > subject.len() {
+            return Ok(None);
+        }
         // SAFETY: null requests PCRE2's default general allocator.
         let context =
             NonNull::new(unsafe { pcre2_sys::pcre2_match_context_create_8(std::ptr::null_mut()) })
@@ -128,8 +160,8 @@ impl Matcher {
                 self.0.as_ptr(),
                 subject.as_ptr(),
                 subject.len(),
-                0,
-                0,
+                start_offset,
+                options,
                 data.as_ptr(),
                 context.as_ptr(),
             )
@@ -232,6 +264,24 @@ mod tests {
     }
 
     #[test]
+    fn each_global_capture_operation_can_enforce_its_own_budget() {
+        let matcher = Matcher::new(b"(?:a|(a|aa)+$)").unwrap();
+        let subject = format!("{}c", "a".repeat(80));
+        assert!(
+            matcher
+                .captures_from(subject.as_bytes(), 0, 10_000, 1_000)
+                .unwrap()
+                .is_some()
+        );
+        assert!(
+            matcher
+                .captures_from(subject.as_bytes(), 1, 10, 1_000)
+                .unwrap()
+                .is_some()
+        );
+    }
+
+    #[test]
     fn malformed_pattern_reports_byte_offset() {
         assert!(matches!(
             Matcher::new(b"("),
@@ -253,6 +303,23 @@ mod tests {
             m.captures(b"b", 10_000, 1_000).unwrap(),
             Some(vec![Some(0..1), None, Some(0..1)])
         );
+    }
+
+    #[test]
+    fn anchored_notempty_retry_finds_nonempty_match_at_empty_match_offset() {
+        let matcher = Matcher::new(b"(?:|a)").unwrap();
+        let empty = matcher.captures(b"a", 10_000, 1_000).unwrap().unwrap();
+        assert_eq!(empty[0], Some(0..0));
+        let retry = matcher
+            .captures_from_with_options(
+                b"a",
+                0,
+                10_000,
+                1_000,
+                pcre2_sys::PCRE2_ANCHORED | pcre2_sys::PCRE2_NOTEMPTY_ATSTART,
+            )
+            .unwrap();
+        assert_eq!(retry.unwrap()[0], Some(0..1));
     }
 
     #[test]

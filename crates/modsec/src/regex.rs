@@ -18,36 +18,60 @@ use std::{error::Error as StdError, fmt, ops::Range};
 
 /// Error compiling or executing a PCRE2 expression.
 #[derive(Debug)]
-pub struct RegexError(pcre2::Error);
+pub enum RegexError {
+    /// Error returned by the safe `pcre2` crate backend.
+    Pcre2(pcre2::Error),
+    /// Error returned by the explicit-context PCRE2 matcher.
+    Matcher(super::pcre_match::MatchError),
+}
 
 impl fmt::Display for RegexError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fmt(f)
+        match self {
+            Self::Pcre2(e) => e.fmt(f),
+            Self::Matcher(e) => e.fmt(f),
+        }
     }
 }
 
 impl StdError for RegexError {
     fn source(&self) -> Option<&(dyn StdError + 'static)> {
-        Some(&self.0)
+        match self {
+            Self::Pcre2(e) => Some(e),
+            Self::Matcher(e) => Some(e),
+        }
     }
 }
 
 impl RegexError {
     /// Returns the PCRE2 execution classification without exposing its backend type.
     pub(crate) fn failure_class(&self) -> Option<super::state::PcreFailure> {
-        if !matches!(self.0.kind(), pcre2::ErrorKind::Match) {
+        let Self::Pcre2(error) = self else {
+            return match self {
+                Self::Matcher(super::pcre_match::MatchError::LimitExceeded) => {
+                    Some(super::state::PcreFailure::Limit)
+                }
+                Self::Matcher(_) => Some(super::state::PcreFailure::Error),
+                _ => None,
+            };
+        };
+        if !matches!(error.kind(), pcre2::ErrorKind::Match) {
             return None;
         }
         // PCRE2's negative match-limit and depth-limit results are stable API
         // codes; retain all other match failures as generic execution errors.
-        match self.0.code() {
+        match error.code() {
             -47 | -53 => Some(super::state::PcreFailure::Limit),
             _ => Some(super::state::PcreFailure::Error),
         }
     }
 
     pub(crate) fn is_compile_error(&self) -> bool {
-        matches!(self.0.kind(), pcre2::ErrorKind::Compile)
+        match self {
+            Self::Pcre2(error) => matches!(error.kind(), pcre2::ErrorKind::Compile),
+            Self::Matcher(super::pcre_match::MatchError::Compile { .. }) => true,
+            _ => false,
+        }
     }
 }
 
@@ -56,6 +80,7 @@ impl RegexError {
 pub struct Regex {
     inner: Result<pcre2::bytes::Regex, pcre2::Error>,
     match_limit: Option<u32>,
+    matcher: Option<std::sync::Arc<super::pcre_match::Matcher>>,
     verification: Option<Verification>,
 }
 
@@ -78,9 +103,10 @@ impl Regex {
             .map(|inner| Self {
                 inner: Ok(inner),
                 match_limit: None,
+                matcher: None,
                 verification: None,
             })
-            .map_err(RegexError)
+            .map_err(RegexError::Pcre2)
     }
 
     pub(super) fn new_with_match_limit(pattern: &str, limit: u32) -> Result<Self, RegexError> {
@@ -101,15 +127,18 @@ impl Regex {
         } else {
             format!("(*LIMIT_MATCH={pattern_limit}){pattern}")
         };
+        let matcher =
+            super::pcre_match::Matcher::new(pattern.as_bytes()).map_err(RegexError::Matcher)?;
         pcre2::bytes::RegexBuilder::new()
             .jit_if_available(true)
             .build(&budgeted)
             .map(|inner| Self {
                 inner: Ok(inner),
                 match_limit: Some(limit),
+                matcher: Some(std::sync::Arc::new(matcher)),
                 verification: None,
             })
-            .map_err(RegexError)
+            .map_err(RegexError::Pcre2)
     }
 
     /// Compile the fixed verifyCC operand. Upstream uses DOTALL/MULTILINE,
@@ -122,10 +151,11 @@ impl Regex {
             .multi_line(true)
             .jit_if_available(true)
             .build(pattern)
-            .map_err(RegexError)?;
+            .map_err(RegexError::Pcre2)?;
         Ok(Self {
             inner: Ok(inner),
             match_limit: None,
+            matcher: None,
             verification: Some(Verification::Cc),
         })
     }
@@ -145,6 +175,7 @@ impl Regex {
         Self {
             inner,
             match_limit: None,
+            matcher: None,
             verification: Some(kind),
         }
     }
@@ -249,7 +280,7 @@ impl Regex {
     /// The subject may contain arbitrary bytes. PCRE2 execution errors, including
     /// configured match/depth limits, are returned rather than treated as `false`.
     pub fn is_match(&self, subject: &[u8]) -> Result<bool, RegexError> {
-        self.is_match_raw(subject).map_err(RegexError)
+        self.is_match_raw(subject).map_err(RegexError::Pcre2)
     }
 
     pub(super) fn is_match_raw(&self, subject: &[u8]) -> Result<bool, pcre2::Error> {
@@ -271,14 +302,19 @@ impl Regex {
         if self.verification.is_some() {
             return Ok(self
                 .verification_capture(subject)
-                .map_err(RegexError)?
+                .map_err(RegexError::Pcre2)?
                 .map(|range| vec![Some(range)]));
+        }
+        if let Some(matcher) = &self.matcher {
+            return matcher
+                .captures(subject, self.match_limit.unwrap_or(1000), 1000)
+                .map_err(RegexError::Matcher);
         }
         Ok(self
             .compiled()
-            .map_err(RegexError)?
+            .map_err(RegexError::Pcre2)?
             .captures(subject)
-            .map_err(RegexError)?
+            .map_err(RegexError::Pcre2)?
             .map(|captures| {
                 (0..captures.len())
                     .map(|index| {
@@ -299,8 +335,63 @@ impl Regex {
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
         let mut slots = Vec::new();
         let mut stored = 0;
-        for result in self.compiled().map_err(RegexError)?.captures_iter(subject) {
-            let captures = result.map_err(RegexError)?;
+        if let Some(matcher) = &self.matcher {
+            let mut offset = 0;
+            let mut retry_nonempty = false;
+            while offset <= subject.len() {
+                let Some(captures) = matcher
+                    .captures_from_with_options(
+                        subject,
+                        offset,
+                        self.match_limit.unwrap_or(1000),
+                        1000,
+                        if retry_nonempty {
+                            pcre2_sys::PCRE2_ANCHORED | pcre2_sys::PCRE2_NOTEMPTY_ATSTART
+                        } else {
+                            0
+                        },
+                    )
+                    .map_err(RegexError::Matcher)?
+                else {
+                    if retry_nonempty {
+                        offset = offset.saturating_add(1);
+                        retry_nonempty = false;
+                        continue;
+                    }
+                    break;
+                };
+                let whole = captures
+                    .first()
+                    .and_then(|capture| capture.as_ref())
+                    .cloned();
+                let base = stored;
+                for (index, capture) in captures.into_iter().enumerate() {
+                    if let Some(range) = capture {
+                        let slot = base + index;
+                        if slots.len() <= slot {
+                            slots.resize(slot + 1, None);
+                        }
+                        slots[slot] = Some(range);
+                        stored += 1;
+                    }
+                }
+                let Some(range) = whole else { break };
+                if range.start == range.end {
+                    offset = range.end;
+                    retry_nonempty = true;
+                } else {
+                    offset = range.end;
+                    retry_nonempty = false;
+                }
+            }
+            return Ok((!slots.is_empty()).then_some(slots));
+        }
+        for result in self
+            .compiled()
+            .map_err(RegexError::Pcre2)?
+            .captures_iter(subject)
+        {
+            let captures = result.map_err(RegexError::Pcre2)?;
             // Native global numbering starts each match at the number of
             // participating captures already stored, not the group count.
             let base = stored;
@@ -331,10 +422,10 @@ impl Regex {
         subject: &[u8],
     ) -> Result<Vec<Vec<Option<Range<usize>>>>, RegexError> {
         self.compiled()
-            .map_err(RegexError)?
+            .map_err(RegexError::Pcre2)?
             .captures_iter(subject)
             .map(|result| {
-                let captures = result.map_err(RegexError)?;
+                let captures = result.map_err(RegexError::Pcre2)?;
                 Ok((0..captures.len())
                     .map(|index| {
                         captures
