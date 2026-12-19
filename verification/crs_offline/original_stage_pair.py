@@ -206,6 +206,7 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         # Generated/normalized response headers and wire framing may change the
         # inputs observed by RESPONSE_HEADERS/RESPONSE_BODY, so they must gate
         # paired execution rather than merely decorate the report.
+        response_prefix = bool(response.status is None or response.unsupported or response.errors)
         holds.extend(f"response_materialization_unsupported:{name}"
                      for name in response.unsupported)
         if response.status is None:
@@ -214,16 +215,9 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             holds.append("go_ftw_encoded_or_redirect_semantics_unavailable")
         if "data" in original and "body" in original:
             holds.append("request_data_and_body_both_present")
-        if response.status is None:
-            # Hold the source stage without fabricating a response payload.
-            detail.append({"identity": stage["identity"], "source_input": original,
-                           "expectation_present": stage.get("expectation_present", False),
-                           "expectation": stage.get("expectation"), "dispatch": "held",
-                           "hold_reasons": holds, "setup_metadata": setup_metadata,
-                           "host_plan": {"response": None,
-                               "phases": list(plan.phases), "faults": list(plan.faults),
-                               "unsupported": list(plan.unsupported)}})
-            continue
+        # A request prefix is a real engine transaction through request phases.
+        # It deliberately carries no response fields and cannot satisfy a full
+        # stage/host-response assertion.
         try:
             request = map_request(original)
             method, uri, version, body = (request.method.encode(), request.uri.encode(),
@@ -273,7 +267,9 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             "response_body": response.body,
         }
         blocking_holds = holds
-        if blocking_holds:
+        request_prefix = response_prefix
+        execution_holds = [h for h in blocking_holds if h.startswith(("unsupported_input:", "host_unsupported:", "host_fault:", "response_error:", "go_ftw_", "request_data_", "materialization_error:", "destination_", "non_http_"))]
+        if execution_holds:
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),
                            "expectation": stage.get("expectation"), "dispatch": "held",
@@ -287,7 +283,8 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         encoded = {key: [[_byte_text(a, key).hex(), _byte_text(b, key).hex()]
                           for a, b in value] if key in {"headers", "response_headers"}
                    else value if key == "response_status" else value.hex()
-                   for key, value in fields.items()}
+                   for key, value in fields.items() if not request_prefix or key not in
+                   {"response_status", "response_protocol", "response_headers", "response_body"}}
         bridge_input = {
             "method": method.decode("utf-8"), "uri": uri.decode("utf-8"),
             "version": version.decode("utf-8"),
@@ -296,14 +293,15 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             "response_headers": [list(pair) for pair in (response.headers or ())],
             "response_body": (response.body or b"").decode("utf-8"),
         }
-        bridge_stages.append(SimpleNamespace(index=len(bridge_stages), input=bridge_input,
+        if not request_prefix:
+            bridge_stages.append(SimpleNamespace(index=len(bridge_stages), input=bridge_input,
             predictions=stage.get("expectation"),
             predictions_present=stage.get("expectation_present", False)))
-        records.append({"identity": stage["identity"], "input": encoded,
+        records.append({"identity": stage["identity"], "input": encoded, "request_prefix": request_prefix,
                         "expectations": stage.get("expectation")})
         detail.append({"identity": stage["identity"], "source_input": original,
                        "expectation_present": stage.get("expectation_present", False),
-                       "expectation": stage.get("expectation"), "dispatch": "ready",
+                       "expectation": stage.get("expectation"), "dispatch": "partial_request_prefix" if request_prefix else "ready",
                        "setup_metadata": setup_metadata,
                        "request_derivation": {"source_fields_present": sorted(request.present),
                            "header_sources": list(request.header_sources),
@@ -447,6 +445,8 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     execute(raw, pair_dir, rust, native, profile)
     pair = json.loads((pair_dir / "report.json").read_text())
     try:
+        if not bridge_case:
+            raise ValueError("request-prefix records do not fabricate response phases for engine-stage replay")
         stage_process = subprocess.run([str(stage_runner.resolve()), "--stage", "--file-profile",
                                         str(profile.resolve()), "--ftw-host"], input=stage_wire,
                                        capture_output=True, timeout=180, check=False)
