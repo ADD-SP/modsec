@@ -11,11 +11,9 @@ fn libinjection_fingerprint_capture_reaches_later_tx_rule() {
         .with_request_body(b"param1=ascii(substring(version() from 1 for 1))&param2=value2");
     let mut tx = rules.transaction(request);
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(
-        tx.process_request_body().unwrap(),
-        Outcome::Deny {
-            status: 403,
-            rule_id: 1202
-        }
-    );
+    let body_outcome = tx.process_request_body().unwrap();
+    eprintln!("body outcome: {body_outcome:?}");
+    eprintln!("capture TX:0: {:?}", tx.tx_get("0").unwrap());
+    eprintln!("first rule TX:sqli_hit: {:?}", tx.tx_get("sqli_hit").unwrap());
+    assert_eq!(body_outcome, Outcome::Deny { status: 403, rule_id: 1202 });
 }
