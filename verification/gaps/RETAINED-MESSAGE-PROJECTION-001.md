@@ -77,3 +77,37 @@ Safe owned-byte capture/substitution only. No new dependency, unsafe/FFI object,
 contract, ownership/lifetime, thread-transfer or resource teardown change.
 Existing operator/FFI call paths and inputs are unchanged; no indirectly affected
 unsafe object identified by author screening. Independent review remains required.
+
+## Audit counterexample: stale interpolation assumption, not byte loss repair
+
+Author retested the **original** 279507 rule and `X-Fruit: ff0a` bytes against
+unmodified v3.0.17; permanent fixture/probe:
+`verification/evidence/retained-message-bytes/{rules.conf,native.cpp}`.
+
+```
+g++ -std=c++17 verification/evidence/retained-message-bytes/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t3443-byte-native
+/tmp/t3443-byte-native verification/evidence/retained-message-bytes/rules.conf /tmp/t3443-bytes
+```
+
+Native callback and retained record both contain `ff0a`. Native Serial H contains
+`[msg "\xff\x0a"]`, not `[msg "\xef\xbf\xbd\x0a"]`. Native JSON contains the
+literal invalid UTF-8 octet `ff` followed by the JSON escape `\n`; it does not
+replace it. Raw artifacts: probe stdout `01deea3a-cc8e-44bb-bb99-48e232eaab41`,
+empty stderr `f915db08-41a8-4cf4-b70c-c168467689f7`, JSON
+`3aa7374e-66b8-4a33-9b5d-42c845de15b9`, Serial
+`8923c60e-c049-4a2b-9c38-95f8a525bcdc`. Runtime/pkg-config 3.0.17; archive
+hash as above. No instrumentation. Timestamps, server ID and unique ID are
+nondeterministic; the reported message byte fragments are not normalized.
+
+Rust's deliberately bounded JSON API returns typed `InvalidContext` for invalid
+UTF-8 (see `audit_message::quote` and the existing invalid-response-header test).
+The public `RuleMessage.message` String view is lossy; `message_text_bytes` and
+Serial rendering are not. The project test's claim that interpolation must first
+replace bytes was therefore false. Correct that **project-only** expectation,
+retaining the original rule/input and test selector, and add separate exact raw,
+lossy String, occurrence-boundary, JSON error, and Serial positive/negative byte
+assertions. No official input/expectation changed. Audit target now 94/94 passes.
+
+Bounded API limitation remains explicit: native can emit invalid-UTF-8 JSON;
+Rust's strict serializer rejects it instead. This repair does not extend JSON's
+supported domain, hide the difference, or claim full native JSON compatibility.

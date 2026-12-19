@@ -217,8 +217,14 @@ fn unselected_h_stays_absent_and_other_sections_still_error() {
 }
 
 #[test]
+// Historical test name retained for external selectors; native evidence disproves
+// its former expectation that both serializers receive lossy UTF-8.
 fn json_h_invalid_utf8_message_is_lossy_in_both_audit_formats() {
-    let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AHZ\nSecRule REQUEST_METHOD \"@streq PUT\" \"id:279507,phase:1,pass,log,msg:'%{REQUEST_HEADERS:X-Fruit}'\"\n").unwrap();
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/evidence/retained-message-bytes/rules.conf"
+        ))
+        .unwrap();
     let headers = [
         modsec::Header {
             name: b"Host",
@@ -232,20 +238,24 @@ fn json_h_invalid_utf8_message_is_lossy_in_both_audit_formats() {
     let mut tx = rules.transaction(request(b"h-pear").with_headers(&headers));
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
-    let json =
-        String::from_utf8(tx.serialize_audit_json(text_context()).unwrap().unwrap()).unwrap();
-    // Message interpolation produces valid UTF-8 replacement text before either
-    // audit serializer sees it. The original request bytes remain available in
-    // the transaction, but are not the message's serialized bytes.
-    assert!(json.contains("\u{fffd}\\u000a"), "{json}");
+    // Native callback and retained message both contain ff0a, not efbfbd0a.
+    // The public String view is lossy; serializers must use the original octets.
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("\u{fffd}\n"));
+    assert_eq!(tx.message_text_bytes(0), Some(b"\xff\n".as_slice()));
+    assert_eq!(tx.message_text_bytes(1), None);
+    // The bounded Rust JSON API rejects invalid UTF-8 rather than emitting the
+    // native serializer's invalid-UTF-8 JSON or silently replacing message bytes.
+    assert_eq!(
+        tx.serialize_audit_json(text_context()).unwrap_err(),
+        modsec::AuditTextError::InvalidContext
+    );
     let native = String::from_utf8(
         tx.serialize_audit_serial(serial_context())
             .unwrap()
             .unwrap(),
     )
     .unwrap();
-    assert!(
-        native.contains("[msg \"\\xef\\xbf\\xbd\\x0a\"]"),
-        "{native}"
-    );
+    assert!(native.contains("[msg \"\\xff\\x0a\"]"), "{native}");
+    assert!(!native.contains("\\xef\\xbf\\xbd"), "{native}");
 }
