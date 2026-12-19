@@ -101,7 +101,8 @@ fn missing_empty_and_typed_error_controls_remain_distinct() {
     assert_eq!(tx.tx_get("marker").unwrap(), Some(b"yes".as_slice()));
     // Native accepts control bytes in a dynamically expanded destination;
     // malformed UTF-8 cannot become a Rust string/key and retains its typed error.
-    for label in [b"bad\xfflabel".as_slice()] {
+    {
+        let label = b"bad\xfflabel".as_slice();
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:81402,phase:1,pass,nolog,setvar:TX.%{REQUEST_HEADERS:X-Label}=plum\"\n").unwrap();
         let headers = [Header {
             name: b"X-Label",
