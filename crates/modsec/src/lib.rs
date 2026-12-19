@@ -788,8 +788,18 @@ pub struct PhaseObservation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ExtensionFailureKind {
+    /// A registered operator failed while evaluating a rule condition.
+    Operator,
+    /// A registered transformation failed while preparing an operator input.
+    Transformation,
+    /// A registered action failed while applying a matched rule.
     /// A registered variable provider failed while resolving a rule target.
     Variable,
+    /// An observer callback failed. Observer failures are currently isolated
+    /// and are not recursively reported through this callback.
+    Observer,
+    /// A custom action failed while applying a matched rule.
+    Action,
 }
 
 /// A synchronous diagnostic for one actual failed extension call.
@@ -808,10 +818,19 @@ pub struct ExtensionFailureObservation<'a> {
     pub rule_id: RuleId,
     /// Failed extension category.
     pub kind: ExtensionFailureKind,
+    /// Extension-specific invocation context. Selector is present only for variable providers.
+    pub context: ExtensionFailureContext<'a>,
     /// Complete target selector passed to the provider, borrowed for this call.
     pub selector: &'a [u8],
     /// Original transaction error returned to the caller after this callback.
     pub error: &'a TransactionError,
+}
+
+/// Stable call-site context for an extension failure.
+#[derive(Debug, Clone, Copy)]
+pub struct ExtensionFailureContext<'a> {
+    /// Variable selector, or None for non-variable extensions.
+    pub selector: Option<&'a [u8]>,
 }
 
 /// Supported host debug stream thresholds, independent of the file destination.
