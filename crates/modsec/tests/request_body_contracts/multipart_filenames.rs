@@ -123,7 +123,7 @@ fn official_charset_case_one_accepts_plain_filename_without_charset() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule &MULTIPART_FILENAME_CHARSET \"@gt 0\" \"id:1,phase:2,deny,t:none,chain\"\n",
+            "SecRule &MULTIPART_FILENAME_CHARSET \"@gt 0\"\"id:1,phase:2,deny,t:none,chain\"\n",
             "SecRule MULTIPART_FILENAME_CHARSET \"!@within utf-8,iso-8859-1,us-ascii\" \"t:lowercase\"\n",
         ))
         .unwrap();
@@ -288,3 +288,4 @@ fn malformed_extended_filename_does_not_fall_back_to_ordinary_filename_metadata(
         );
     }
 }
+
