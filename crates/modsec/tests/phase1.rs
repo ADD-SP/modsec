@@ -2973,6 +2973,30 @@ SecRule REQUEST_METHOD "@streq POST" "id:7022,phase:1,pass,log,msg:'sibling'"
 }
 
 #[test]
+fn native_target_removal_rules_accept_quoted_apostrophe_targets() {
+    let by_id = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_FILENAME "@unconditionalMatch" "id:9002100,phase:1,pass,ctl:ruleRemoveTargetById=1;ARGS:foo'bar"
+SecRule ARGS "@contains attack" "id:1,phase:1,status:403,block,deny"
+"#);
+    assert!(by_id.is_ok(), "by-ID target selector rejected: {by_id:?}");
+    let rules = by_id.unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/index.html?foo'bar=attack"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let by_tag = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_FILENAME "@unconditionalMatch" "id:9002100,phase:1,pass,ctl:ruleRemoveTargetByTag=CRS;ARGS:foo'bar"
+SecRule ARGS "@contains attack" "id:1,phase:1,status:403,block,deny,tag:'CRS'"
+"#);
+    assert!(
+        by_tag.is_ok(),
+        "by-tag target selector rejected: {by_tag:?}"
+    );
+    let rules = by_tag.unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/index.html?foo'bar=attack"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn ctl_remove_target_by_tag_miss_ordering_and_invalid_syntax() {
     // A non-matching control rule must not install a control. When two matching
     // controls target the same later rule, retaining the exclusion is idempotent.

@@ -1,0 +1,5 @@
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later="

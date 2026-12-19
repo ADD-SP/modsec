@@ -49,3 +49,7 @@ path = "../../verification/legacy-body-submission/baseline.rs"
 [[example]]
 name = "audit_missing_facts"
 path = "../../verification/audit-missing-facts/client.rs"
+
+[[example]]
+name = "own_rule_expiry_probe"
+path = "../../verification/own-rule-expiry/rust.rs"

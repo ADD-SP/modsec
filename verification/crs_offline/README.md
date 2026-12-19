@@ -82,9 +82,14 @@ YAML runtime dependency, then verifies both the inventory digest and the exact
 selected original YAML bytes before using source path, test ordinal and stage
 ordinal. It preserves the original input and expectation mappings, applies only
 the documented go-ftw defaults, and uses `host_response.plan_stages` for the
-Albedo response. It executes the complete ordered test case (never a partial
-subset) through the fixed full CRS startup profile on both local clients.
-Unsupported request/response semantics are explicit holds.
+Albedo response. Complete request inputs remain executable when response
+materialization is unavailable: both local clients run a request-prefix
+transaction through CONNECTION, REQUEST_HEADERS, and REQUEST_BODY, with no
+response fields supplied. Such records and observations are explicitly
+`partial_request_prefix`, all original assertions remain held, and they never
+increment complete/reliable stage counts. Unsupported request semantics still
+hold execution; subsequent stages in a multi-stage case additionally record
+that prior host-response/session state is unavailable.
 
 The explicit clients emit a `STORED` record after every phase: Rust reads the
 public transaction-owned stored message view; the reference client snapshots
@@ -92,7 +97,9 @@ the unmodified v3.0.17 transaction's stored ordered rule messages. `CALLBACK`
 records remain a separate channel and cannot fill or replace an absent stored
 snapshot. `stored_observations.py` validates transaction and phase ordering,
 message order, count, IDs, and complete empty snapshots before original
-ID-predicate evaluation. Other expectation families remain held. Run a bounded
+ID-predicate evaluation. A distinct three-request-phase `PREFIX_END` boundary
+is accepted but is never treated as a complete six-phase transaction; all
+original assertions for a prefix remain held. Other expectation families remain held. Run a bounded
 source-bound case with the already parsed inventory artifact:
 
 ```sh

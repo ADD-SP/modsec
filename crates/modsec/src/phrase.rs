@@ -111,15 +111,14 @@ impl PhraseMatcher {
     }
 
     /// Load a phrase file, resolving a relative pattern path against the
-    /// directory containing the rule source file. Absolute pattern paths are
-    /// used unchanged; the process working directory is never consulted for
-    /// relative pattern paths.
+    /// directory containing the rule source file, unless the relative path
+    /// exists in the process working directory (the v3.0.17 precedence).
     pub fn from_file_relative_to(
         path: impl AsRef<Path>,
         rule_source: impl AsRef<Path>,
     ) -> Result<Self, PhraseError> {
         let path = path.as_ref();
-        let resolved = if path.is_absolute() {
+        let resolved = if path.is_absolute() || path.is_file() {
             path.to_owned()
         } else {
             rule_source
@@ -138,7 +137,7 @@ impl PhraseMatcher {
         rule_source: impl AsRef<Path>,
     ) -> Result<(Self, PhraseResourceReceipt), PhraseError> {
         let path = path.as_ref();
-        let resolved = if path.is_absolute() {
+        let resolved = if path.is_absolute() || path.is_file() {
             path.to_owned()
         } else {
             rule_source

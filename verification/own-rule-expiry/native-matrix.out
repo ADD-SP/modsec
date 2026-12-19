@@ -1,0 +1,54 @@
+==== verification/own-rule-expiry/ip-0.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later="
+==== verification/own-rule-expiry/ip-60.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later=pear"
+==== verification/own-rule-expiry/ip-none.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later=pear"
+==== verification/own-rule-expiry/global-0.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later="
+==== verification/own-rule-expiry/global-60.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later=pear"
+==== verification/own-rule-expiry/global-none.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later=pear"
+==== verification/own-rule-expiry/resource-0.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later="
+==== verification/own-rule-expiry/resource-60.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later=pear"
+==== verification/own-rule-expiry/resource-none.conf
+ModSecurity v3.0.17 (Linux)
+load=4
+phase1=1
+9642 msg="" data="pear|pear|plum|GET" tag="matrix"
+9643 msg="" data="later=pear"

@@ -48,19 +48,27 @@ def field(raw):
 
 def encode(record):
     """Encode without defaults. Unsupported/absent fields become held, not omitted."""
-    if not isinstance(record, dict) or set(record) - {'identity', 'input', 'expectations'}:
+    if not isinstance(record, dict) or set(record) - {'identity', 'input', 'expectations', 'request_prefix'}:
         raise ValueError('record requires identity/input; unknown record fields')
     if not isinstance(record.get('identity'), dict) or not record['identity']:
         raise ValueError('explicit nonempty source identity required')
     values = record.get('input')
-    if not isinstance(values, dict) or set(values) != FIELDS:
+    request_prefix = record.get('request_prefix', False)
+    if not isinstance(request_prefix, bool):
+        raise ValueError('request_prefix must be boolean')
+    required_fields = FIELDS - ({'response_status', 'response_protocol', 'response_headers', 'response_body'}
+                                if request_prefix else set())
+    if not isinstance(values, dict) or set(values) != required_fields:
         raise ValueError('input fields must be explicit, including response; missing/extra: ' +
-                         str(sorted(FIELDS.symmetric_difference(values if isinstance(values, dict) else {}))))
-    decoded = {k: decode(values[k]) for k in FIELDS - {'headers', 'response_headers', 'response_status'}}
-    for key in ('method', 'uri', 'protocol', 'remote_addr', 'server_addr', 'remote_port', 'server_port', 'response_protocol'):
+                         str(sorted(required_fields.symmetric_difference(values if isinstance(values, dict) else {}))))
+    decoded = {k: decode(values[k]) for k in required_fields - {'headers', 'response_headers', 'response_status'}}
+    required_nul_fields = ('method', 'uri', 'protocol', 'remote_addr', 'server_addr', 'remote_port', 'server_port')
+    if not request_prefix:
+        required_nul_fields += ('response_protocol',)
+    for key in required_nul_fields:
         if b'\0' in decoded[key]:
             raise ValueError(key + ' cannot be represented by native NUL-terminated API')
-    for key in ('protocol', 'response_protocol'):
+    for key in (('protocol',) if request_prefix else ('protocol', 'response_protocol')):
         if not re.fullmatch(rb'HTTP/[0-9]+\.[0-9]+', decoded[key]):
             raise ValueError(key + ' must be explicit HTTP/numeric-version')
     for key in ('remote_addr', 'server_addr'):
@@ -72,9 +80,10 @@ def encode(record):
     for key in ('remote_port', 'server_port'):
         if not re.fullmatch(rb'[0-9]{1,5}', decoded[key]) or int(decoded[key]) > 65535:
             raise ValueError(key + ': invalid port')
-    status = values['response_status']
-    if isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599:
-        raise ValueError('explicit integer response_status 100..599 required')
+    if not request_prefix:
+        status = values['response_status']
+        if isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599:
+            raise ValueError('explicit integer response_status 100..599 required')
     def headers(key):
         pairs = values[key]
         if not isinstance(pairs, list) or len(pairs) > 10000:
@@ -85,10 +94,12 @@ def encode(record):
                 raise ValueError(key + ': each pair must contain name/value hex')
             out += field(decode(pair[0])) + field(decode(pair[1]))
         return out
-    return (b''.join(field(decoded[k]) for k in
+    request = (b''.join(field(decoded[k]) for k in
                     ('method', 'uri', 'protocol', 'remote_addr', 'remote_port', 'server_addr', 'server_port')) +
-            headers('headers') + field(decoded['body']) + struct.pack('>I', status) +
-            field(decoded['response_protocol']) + headers('response_headers') + field(decoded['response_body']))
+            headers('headers') + field(decoded['body']))
+    if request_prefix:
+        return request
+    return request + struct.pack('>I', status) + field(decoded['response_protocol']) + headers('response_headers') + field(decoded['response_body'])
 
 
 def observe(raw, count):
@@ -306,34 +317,70 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
     if not isinstance(document, list) or len(document) > 10000:
         raise ValueError('record document must be a list, max 10000')
     frames, records = [], []
+    prefix_frames, response_frames = [], []
     for ordinal, record in enumerate(document):
         try:
             frame = encode(record)
+            prefix = record.get('request_prefix', False)
             records.append({'source_ordinal': ordinal, 'identity': record['identity'],
-                            'execution_ordinal': len(frames), 'dispatch': 'ready',
-                            'expectations': 'held', 'compatibility': 'held'})
-            frames.append(frame)
+                            'execution_ordinal': None, 'dispatch': 'ready',
+                            'request_prefix': prefix, 'expectations': 'held', 'compatibility': 'held'})
+            (prefix_frames if prefix else response_frames).append((ordinal, frame))
         except ValueError as error:
             records.append({'source_ordinal': ordinal, 'dispatch': 'held', 'reason': str(error),
                             'expectations': 'held', 'compatibility': 'held'})
-    frame = b'MEX1' + struct.pack('>I', len(frames)) + b''.join(frames)
-    (output / 'input.mex1').write_bytes(frame)
+    execution_frames = sorted(prefix_frames + response_frames)
+    frames = [item[1] for item in execution_frames]
+    for execution_ordinal, (source_ordinal, _) in enumerate(execution_frames):
+        records[source_ordinal]['execution_ordinal'] = execution_ordinal
+    # Public wire protocols are batch-wide. Run each representability class
+    # separately, then restore observations to stable source/execution indices.
+    batches = [('request_prefix', prefix_frames, b'MEX2'),
+               ('full_response', response_frames, b'MEX1')]
+    transport = b''.join(
+        magic + struct.pack('>I', len(items)) + b''.join(item[1] for item in items)
+        for _, items, magic in batches if items)
+    (output / 'input.mex1').write_bytes(transport)
     clients = {}
     for name, client in [('rust', rust), ('native', native)]:
         argv = [str(Path(client).resolve()), str(profile.resolve())]
         if not frames:
             clients[name] = {'dispatch': 'held', 'reason': 'no representable explicit records'}
             continue
-        try:
-            process = subprocess.run(argv, input=frame, capture_output=True, timeout=180, cwd=ROOT, check=False)
-            stdout, stderr, code = process.stdout, process.stderr, process.returncode
-            state = 'observed'
-        except subprocess.TimeoutExpired as error:
-            stdout, stderr, code = error.stdout or b'', error.stderr or b'', None
-            state = 'held_timeout'
-        except OSError as error:
-            stdout, stderr, code = b'', str(error).encode(), None
-            state = 'held_launch_error'
+        stdout_parts, stderr_parts, code, state = [], [], 0, 'observed'
+        offsets = {}
+        for mode, items, magic in batches:
+            if not items:
+                continue
+            batch_frame = magic + struct.pack('>I', len(items)) + b''.join(item[1] for item in items)
+            offsets[mode] = [source for source, _ in items]
+            try:
+                process = subprocess.run(argv, input=batch_frame, capture_output=True, timeout=180, cwd=ROOT, check=False)
+                stdout_parts.append((mode, process.stdout)); stderr_parts.append(process.stderr)
+                code = max(code, process.returncode)
+            except subprocess.TimeoutExpired as error:
+                stdout_parts.append((mode, error.stdout or b'')); stderr_parts.append(error.stderr or b'')
+                code, state = None, 'held_timeout'
+            except OSError as error:
+                stdout_parts.append((mode, b'')); stderr_parts.append(str(error).encode())
+                code, state = None, 'held_launch_error'
+        stdout_lines = []
+        for mode, data in stdout_parts:
+            source_rows = offsets.get(mode, [])
+            for line in data.splitlines(keepends=True):
+                fields = line.split(b'\t')
+                if len(fields) > 1 and fields[1].isdigit():
+                    local = int(fields[1])
+                    if local < len(source_rows):
+                        # Client output indices are local to each protocol
+                        # batch. Rebase through source identity, not by
+                        # assuming prefix and full-response groups align.
+                        source = source_rows[local]
+                        fields[1] = str(records[source]['execution_ordinal']).encode()
+                        line = b'\t'.join(fields)
+                stdout_lines.append(line)
+        stdout = b''.join(stdout_lines)
+        stderr = b''.join(stderr_parts)
         (output / (name + '.stdout')).write_bytes(stdout)
         (output / (name + '.stderr')).write_bytes(stderr)
         clients[name] = {'dispatch': state, 'argv': argv, 'returncode': code,
@@ -360,7 +407,7 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
               'environment': environment,
               'binaries': [{'producer': name, 'sha256': digest(Path(client).read_bytes()) if Path(client).is_file() else None}
                            for name, client in [('rust', rust), ('native', native)]],
-              'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
+              'input': blob(raw), 'transport': blob(transport), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
               'full_crs_graph_selected': full_crs,
               'host_profile_receipt': host_profile,

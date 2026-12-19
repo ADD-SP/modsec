@@ -336,8 +336,11 @@ pub(super) fn load_memory_root_with_receipt_diagnostic(
                         .map_err(|error| context.containing(error, path, index + 1))?;
                     }
                 } else {
+                    let from_cwd = Path::new(".").join(child);
                     let target = if child.is_absolute() {
                         child.to_owned()
+                    } else if from_cwd.is_file() {
+                        from_cwd
                     } else {
                         base.join(child)
                     };

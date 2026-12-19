@@ -2,6 +2,10 @@
 
 use std::ffi::{c_char, c_int};
 
+// The pinned state stores fingerprints in char[8]; the token vector is bounded
+// to five entries, so this includes room for the terminator.
+const SQLI_FINGERPRINT_CAPACITY: usize = 8;
+
 const RESULT_FALSE: c_int = 0;
 const RESULT_TRUE: c_int = 1;
 // The ABI bridge maps native ERROR (-1) and any other unexpected value here.
@@ -12,28 +16,34 @@ unsafe extern "C" {
     /// Calls libinjection's length-delimited SQLi detector.
     ///
     /// # Safety
-    /// `input` must point to `input_len` readable bytes. The project bridge
-    /// owns the native fingerprint storage, so no output pointer crosses this
-    /// declaration. The pinned public header documents
-    /// length-delimited input (which need not be NUL-terminated) and a
-    /// writable fingerprint of "8+ characters"; the bridge's nine-byte
-    /// buffer accommodates the pinned implementation's eight-byte value and
-    /// terminator without exposing it to Rust.
+    /// `input` must point to `input_len` readable bytes and `fingerprint`
+    /// must point to `fingerprint_capacity` writable bytes, and the capacity
+    /// must be at least 8. The project bridge uses an eight-byte local buffer
+    /// when calling upstream and copies to the caller only after checking the
+    /// explicit capacity. The pinned state declares `fingerprint[8]`; its
+    /// folding path is bounded by `LIBINJECTION_SQLI_MAX_TOKENS` (5), plus NUL.
     ///
     /// The pinned simple entry point uses local SQLi state and returns no
     /// handle. This supports call-duration borrowing, but the public header
     /// does not explicitly promise pointer non-retention on every path.
     ///
     /// Project-owned caller obligations: provide a non-null readable region
-    /// of `input_len` bytes (the wrapper substitutes a live one-byte region
-    /// when logical length is zero) and keep it alive through this call. The
-    /// project C bridge invokes synchronously, owns its fingerprint array,
+    /// of `input_len` bytes and a non-null writable output region of at least
+    /// eight bytes;
+    /// keep both alive through this call. The wrapper substitutes a live
+    /// one-byte input region when logical length is zero. The project C bridge invokes synchronously,
     /// retains no Rust pointer, creates no handle, and returns only an int.
     /// The inspected pinned entry path uses invocation-local state and returns
     /// synchronously; maintaining that behavior for the pinned sources is a
     /// project obligation, not an upstream blanket warranty. No upstream
     /// concurrency/reentrancy guarantee is claimed.
-    fn modsec_detect_sqli(input: *const c_char, input_len: usize) -> c_int;
+    // SAFETY: contract documented above.
+    fn modsec_detect_sqli(
+        input: *const c_char,
+        input_len: usize,
+        fingerprint: *mut c_char,
+        fingerprint_capacity: usize,
+    ) -> c_int;
 
     /// Calls libinjection's length-delimited XSS detector.
     ///
@@ -66,6 +76,12 @@ fn classify_result(result: c_int, operator: &'static str) -> Result<bool, crate:
 
 /// Evaluate a byte slice using the standalone SQLi detector.
 pub(crate) fn detect_sqli(input: &[u8]) -> Result<bool, crate::TransactionError> {
+    detect_sqli_with_fingerprint(input).map(|(matched, _)| matched)
+}
+
+pub(crate) fn detect_sqli_with_fingerprint(
+    input: &[u8],
+) -> Result<(bool, Vec<u8>), crate::TransactionError> {
     let empty = [0u8];
     let bytes = if input.is_empty() { &empty[..] } else { input };
     // SAFETY: `bytes` is a live initialized slice of the exact advertised
@@ -73,8 +89,25 @@ pub(crate) fn detect_sqli(input: &[u8]) -> Result<bool, crate::TransactionError>
     // The bridge owns fingerprint storage locally; Rust lends only the
     // initialized input extent for the synchronous call. The pinned source
     // assumptions and their maintenance boundary are documented above.
-    let result = unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len()) };
-    classify_result(result, "@detectSQLi")
+    let mut fingerprint = [0i8; SQLI_FINGERPRINT_CAPACITY];
+    let result = unsafe {
+        modsec_detect_sqli(
+            bytes.as_ptr().cast(),
+            input.len(),
+            fingerprint.as_mut_ptr(),
+            fingerprint.len(),
+        )
+    };
+    let matched = classify_result(result, "@detectSQLi")?;
+    // SAFETY: the bridge initializes every output byte before calling the
+    // pinned library. Search is bounded by the Rust-owned output extent; a
+    // missing terminator cannot cause an out-of-bounds read.
+    let end = fingerprint
+        .iter()
+        .position(|byte| *byte == 0)
+        .unwrap_or(fingerprint.len());
+    let fingerprint = fingerprint[..end].iter().map(|byte| *byte as u8).collect();
+    Ok((matched, fingerprint))
 }
 
 /// Evaluate a byte slice using the standalone XSS detector.
