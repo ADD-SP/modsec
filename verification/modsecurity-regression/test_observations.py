@@ -4,6 +4,23 @@ import observations
 
 
 class ObservationContractTests(unittest.TestCase):
+    def test_common_ordinary_predicate_scores_native_and_rust_records(self):
+        for side in ('native', 'rust'):
+            for records, pattern, expected in [
+                ([dict(message='actual pear', data=None)], 'pear', 'passed'),
+                ([dict(message='actual pear', data=None)], 'apple', 'failed'),
+                ([], 'pear', 'failed')]:
+                actual = dict(kind='execution', http_code=200, debug=None, error=None,
+                              ordinary_log_records=records)
+                check = observations.assertions({'debug_log':pattern}, actual, side,
+                                                lambda p,s:p in s)['debug_log']
+                self.assertEqual(check['outcome'], expected)
+                self.assertEqual(check['subject_contract'], 'actual_public_ordinary_record_fields')
+                self.assertFalse(check['compatibility_claim'])
+        # Missing channel stays unavailable; captured empty is a negative match.
+        missing = dict(kind='execution', debug=None, error=None)
+        self.assertIsNone(observations.ordinary_log_predicate('pear', missing, lambda p,s:p in s)[0])
+
     def test_public_debug_success_failure_and_empty_are_real_predicates(self):
         actual = dict(kind='acceptance', http_code=200, debug='actual pear', error=None)
         for pattern, verdict in [('pear', 'passed'), ('apple', 'failed'), ('', 'passed')]:

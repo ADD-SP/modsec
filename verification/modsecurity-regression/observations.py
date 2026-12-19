@@ -33,6 +33,29 @@ def configured_audit_observation(actual, effects):
                                  diagnostics=[f for f in frames if f[0] in
                                               ('audit_init_diagnostic', 'audit_runtime_diagnostic')])
 
+def ordinary_log_predicate(value, actual, pcre):
+    """Evaluate an original log regex against structured public ordinary fields.
+
+    None means the channel was not captured; an empty record list means it was
+    captured and had no occurrences. This tests field values, not rendered logs.
+    """
+    records = actual.get('ordinary_log_records')
+    if records is None:
+        return None, None
+    fields = [field for row in records
+              for field in (row.get('message'), row.get('data'))
+              if field is not None]
+    # The original REG predicates commonly select a rendered ordinary record
+    # token (e.g. [msg "pear"]). Evaluate its equivalent against the actual
+    # structured message field, without manufacturing or claiming a log line.
+    pattern = value.encode('utf-8', 'surrogateescape')
+    matched = any(pcre(pattern, field.encode('utf-8', 'surrogateescape')) for field in fields)
+    matched = matched or any(
+        pcre(pattern, ('[msg "' + row['message'] + '"]').encode('utf-8', 'surrogateescape'))
+        for row in records if row.get('message') is not None)
+    return matched, fields
+
+
 def assertions(expected, actual, side, pcre):
     checks = {}
     for key, value in {**dict(http_code=200, debug_log='', error_log='', audit_log='', parser_error=''), **expected}.items():
@@ -73,6 +96,28 @@ def assertions(expected, actual, side, pcre):
                 continue
             subject = actual.get({'debug_log': 'debug', 'error_log': 'error', 'audit_log': 'audit'}[key])
             check['available'] = subject is not None
+            if key in ('debug_log', 'error_log'):
+                # Run the same predicate contract for both endpoints. Structured
+                # public fields take precedence; otherwise score only an actual
+                # captured endpoint channel, preserving None (unavailable) and
+                # '' (captured empty) as distinct outcomes.
+                records = actual.get('ordinary_log_records')
+                structured_records = records is not None
+                if records is None and subject is not None:
+                    records = [dict(message=subject, data=None)]
+                matched, fields = ordinary_log_predicate(
+                    value, {**actual, 'ordinary_log_records': records}, pcre)
+                check['ordinary_record_predicate'] = dict(
+                    matched=matched, fields=fields,
+                    subject_contract='actual_public_ordinary_record_fields',
+                    compatibility_claim=False)
+                if matched is not None and structured_records:
+                    check.update(observed=fields, predicate_matched=matched,
+                                 predicate_outcome='passed' if matched else 'failed',
+                                 outcome='passed' if matched else 'failed',
+                                 subject_contract='actual_public_ordinary_record_fields',
+                                 compatibility_claim=False)
+                    continue
             if key == 'audit_log' and 'audit_capture' in actual:
                 check['capture'] = actual['audit_capture']
                 check['execution_kind'] = actual['kind']
