@@ -407,7 +407,7 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
               'environment': environment,
               'binaries': [{'producer': name, 'sha256': digest(Path(client).read_bytes()) if Path(client).is_file() else None}
                            for name, client in [('rust', rust), ('native', native)]],
-              'input': blob(raw), 'transport': blob(frame), 'sources_before': before,
+              'input': blob(raw), 'transport': blob(transport), 'sources_before': before,
               'sources_after': after, 'source_snapshot_unchanged': unchanged,
               'full_crs_graph_selected': full_crs,
               'host_profile_receipt': host_profile,

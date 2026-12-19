@@ -107,12 +107,29 @@ class ExecutionTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def run_records(self, records, profile=None):
-        out = Path(self.tmp.name) / self.id().split('.')[-1]
+    def run_records(self, records, profile=None, suffix=''):
+        out = Path(self.tmp.name) / (self.id().split('.')[-1] + suffix)
         raw = json.dumps(records).encode()
         result = execute(raw, out, self.rust, self.native, profile)
         self.assertEqual((out / 'records.json').read_bytes(), raw)
         return result, out
+
+    def test_report_transport_is_exact_concatenation_and_empty_safe(self):
+        first = copy.deepcopy(ordinary())
+        second = copy.deepcopy(ordinary())
+        second['identity'] = {'source': 'second'}
+        second['request_prefix'] = True
+        for field in ('response_status', 'response_protocol', 'response_headers', 'response_body'):
+            second['input'].pop(field)
+        result, out = self.run_records([first, second], FIXTURE / 'control.conf')
+        expected = (b'MEX2' + struct.pack('>I', 1) + encode(second) +
+                    b'MEX1' + struct.pack('>I', 1) + encode(first))
+        self.assertEqual(base64.b64decode(result['transport']['base64']), expected)
+        self.assertEqual((out / 'input.mex1').read_bytes(), expected)
+
+        result, out = self.run_records([], FIXTURE / 'control.conf', '-empty')
+        self.assertEqual(base64.b64decode(result['transport']['base64']), b'')
+        self.assertEqual((out / 'input.mex1').read_bytes(), b'')
 
     def test_known_answer_reused_rules_independent_get_post_get(self):
         records = [copy.deepcopy(ordinary()) for _ in range(3)]
