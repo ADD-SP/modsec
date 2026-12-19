@@ -55,10 +55,14 @@ _SNAPSHOT_ATTESTATION = object()
 def _freeze(value: Any) -> Any:
     """Detach JSON trees once; no mutable backing references escape."""
     if isinstance(value, dict):
-        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+        return MappingProxyType({_freeze(key): _freeze(item) for key, item in value.items()})
     if isinstance(value, list):
         return tuple(_freeze(item) for item in value)
-    return value
+    if type(value) in (str, int, float, bool, type(None)):
+        return value
+    # The current parser tree is not JSON-decoded. Fail closed rather than
+    # retaining a mutable YAML-specific value (e.g. a tagged set) by reference.
+    raise SourceError(f"non-JSON value in inventory snapshot: {type(value).__name__}")
 
 
 def _thaw(value: Any) -> Any:

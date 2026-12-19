@@ -146,6 +146,50 @@ class OriginalStagePairTests(unittest.TestCase):
                 self.assertEqual(reads[baseline[4]:], [root / f"f{i:02}.yaml"
                     for i in (*range(0, 12, 2), *range(1, 12, 2))])
 
+    def test_snapshot_detaches_parser_aliases_and_rejects_non_json_values(self):
+        import original_stage_pair as module
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "fixture.yaml").write_text(
+                "tests:\n  - test_id: first\n    stages:\n      - input: {uri: /one}\n")
+            current = generate_inventory(root)
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(current))
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            with patch("inventory.inventory", return_value=current):
+                snapshot = module.InventorySnapshot(manifest, root, digest)
+            # A caller retaining the parser result cannot change frozen rows.
+            current["files"][0]["tests"][0]["stages"][0]["input"]["uri"] = "/changed"
+            _, selected = snapshot.select(root, "fixture.yaml", 0)
+            self.assertEqual(selected["stages"][0]["input"]["uri"], "/one")
+            # Do not silently preserve mutable values from non-JSON YAML tags.
+            current["files"][0]["tests"][0]["stages"][0]["input"]["uri"] = {"mutable"}
+            with (patch("inventory.inventory", return_value=current),
+                  self.assertRaisesRegex(SourceError, "non-JSON value.*set")):
+                module.InventorySnapshot(manifest, root, digest)
+
+    def test_new_batch_revalidates_file_set_and_missing_manifest_fails_closed(self):
+        import original_stage_pair as module
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = root / "fixture.yaml"
+            fixture.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {uri: /one}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            snapshot = module.InventorySnapshot(manifest, root, digest)
+            extra = root / "extra.yaml"
+            extra.write_bytes(fixture.read_bytes())
+            with self.assertRaisesRegex(SourceError, "file set"):
+                module.InventorySnapshot(manifest, root, digest)
+            extra.unlink()
+            fixture.unlink()
+            with self.assertRaisesRegex(SourceError, "file set"):
+                module.InventorySnapshot(manifest, root, digest)
+            manifest.unlink()
+            with self.assertRaisesRegex(SourceError, "version input unavailable"):
+                snapshot.select(root, "fixture.yaml", 0)
+
     def test_snapshot_version_guards_fail_closed(self):
         import original_stage_pair as module
         with tempfile.TemporaryDirectory() as directory:

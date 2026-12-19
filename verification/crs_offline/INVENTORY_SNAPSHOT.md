@@ -7,7 +7,9 @@ CLI switch that asserts prior validation.
 
 The validated JSON trees are detached recursively into read-only mapping proxies,
 tuples and immutable scalars. No mutable backing dictionary/list escapes. Fields
-cannot be reassigned or deleted. A path index and a frozen exact-identity quarantine
+cannot be reassigned or deleted. Non-JSON parser values are rejected rather than
+retained as mutable aliases; retained parser-result references cannot alter the
+snapshot. A path index and a frozen exact-identity quarantine
 set are built once. Every selection checks the selected file's bytes, test identity,
 ordered stage identities and original parser inputs. Only the selected test is
 materialized into mutable execution dictionaries; edits to that copy cannot change
