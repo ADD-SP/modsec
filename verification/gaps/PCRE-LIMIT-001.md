@@ -31,3 +31,20 @@
 - **Runtime boundary remains explicit:** the safe dependency exposes pattern options, not a match-context setter. These can lower but cannot raise the default context ceiling. The decimal pattern parser additionally rejects the very top of `u32`; an `i32::MAX` representable option is used above that threshold, retaining exact requested policy in metadata/readback. This does not lower the already-dominant backend default ceiling. Admission and ordinary outcomes are fixed; full high-limit runtime enforcement is NOT claimed. No complexity, stress, forced execution errors, status variables, stale phase1 regression, or recursion directive changes are included.
 - **Permanent regression:** shared `label_semantics::pcre_limits` tests cover public configuration, precedence, clones/isolation, malformed/out-of-range syntax and eager/expanded `@rx`/`@rxGlobal` matching, nonmatching and captures at zero, the prior ceiling and adjacent value, and the unsigned maximum. Existing separate interpreter-path regressions are unchanged, not reclassified as native parity.
 - **Independent confirmation:** pending. This record does not close other PCRE-LIMIT-001 residuals.
+
+## T-3350: current integrated-main recheck
+
+- **Investigated base:** `3cb466752ea054b33c1f8bca92124994db54e017`.
+- **Fresh evidence:** `evidence/pcre-limit-t3350/` reproduces native v3.0.17
+  and Rust public-API probes for static and dynamically expanded `@rx` and
+  `@rxGlobal`, configured values 0, 1000, 10,000,000, 10,000,001 and
+  `u32::MAX`, ordinary matching/nonmatching subjects, and load syntax edges.
+  Native accepts and reads back all tested in-range values; all nine selected
+  Rust regressions pass. Ordinary matches, denials/status and captures agree.
+- **Remaining:** this confirms current admission and ordinary dynamic
+  propagation, not runtime enforcement for high-complexity patterns or raising
+  the backend default match-context limit. The existing safe `pcre2` 0.2.11 API
+  has no match-context limit setter; inline `(*LIMIT_MATCH=...)` cannot raise
+  that context ceiling. No unsafe/FFI workaround is introduced. Gap remains
+  open pending a compatible safe mechanism or required independently reviewed
+  FFI/unsafe work and its §6.4 evidence.
