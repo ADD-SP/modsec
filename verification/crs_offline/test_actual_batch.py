@@ -47,6 +47,22 @@ class ActualBatchTests(unittest.TestCase):
   self.assertEqual(r['status'],'complete'); self.assertEqual(r['rows'][0]['status'],'observed'); self.assertFalse(r['profile']['effective_host_claim'])
   self.assertEqual(r['accounting']['distinct_actual_paired_executions'],2)
   self.assertEqual(r['accounting']['behavioral_disagreements'],1)
+ def test_inventory_validation_constructed_once_for_pinned_batch(self):
+  # Use the small local fixture and substitute the pinned digest solely to
+  # instrument the batch boundary; the child is stubbed and no CRS is run.
+  digest=actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()
+  calls=[]
+  class Snapshot:
+   def __init__(self,*args): calls.append(args)
+  def invoke(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'','stderr':b'stopped'})()
+  with (patch.object(actual_batch,'INVENTORY_SHA256',digest,create=True),
+        patch('original_stage_pair.INVENTORY_SHA256',digest),
+        patch('original_stage_pair.InventorySnapshot',Snapshot),
+        patch.object(actual_batch.subprocess,'run',invoke)):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'instrument',
+       Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(len(calls),1)
+  self.assertIn('--inventory-prevalidated',result['rows'][0]['command'])
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   def bad(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'fault'})()

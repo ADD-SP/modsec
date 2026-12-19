@@ -22,6 +22,30 @@ def stage(index, source_input, expectation=None, expectation_present=True):
 
 
 class OriginalStagePairTests(unittest.TestCase):
+    def test_snapshot_rejects_stale_inputs_and_ordered_record_changes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            fixture = root / "fixture.yaml"
+            fixture.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
+            manifest = root / "inventory.json"
+            original = generate_inventory(root)
+            manifest.write_text(json.dumps(original))
+            snapshot = __import__("original_stage_pair").InventorySnapshot(
+                manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
+            snapshot.select(root, "fixture.yaml", 0)
+            fixture.write_text(fixture.read_text() + "# changed\n")
+            with self.assertRaisesRegex(SourceError, "changed"):
+                __import__("original_stage_pair").InventorySnapshot(
+                    manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
+
+            fixture.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
+            changed = generate_inventory(root)
+            changed["files"][0]["tests"][0]["stages"][0]["expectation"] = {"status": 403}
+            manifest.write_text(json.dumps(changed))
+            with self.assertRaises(SourceError):
+                __import__("original_stage_pair").InventorySnapshot(
+                    manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
+
     @unittest.skipUnless(Path("/opt/modsecurity-3.0.17").is_dir(),
                          "requires pinned local ModSecurity 3.0.17")
     def test_synthetic_receipt_dispatch_uses_real_rust_and_native_clients(self):
