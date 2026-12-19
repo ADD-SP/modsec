@@ -788,8 +788,18 @@ pub struct PhaseObservation {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ExtensionFailureKind {
+    /// A registered operator failed while evaluating a rule condition.
+    Operator,
+    /// A registered transformation failed while preparing an operator input.
+    Transformation,
+    /// A registered action failed while applying a matched rule.
     /// A registered variable provider failed while resolving a rule target.
     Variable,
+    /// An observer callback failed. Observer failures are currently isolated
+    /// and are not recursively reported through this callback.
+    Observer,
+    /// A custom action failed while applying a matched rule.
+    Action,
 }
 
 /// A synchronous diagnostic for one actual failed extension call.
