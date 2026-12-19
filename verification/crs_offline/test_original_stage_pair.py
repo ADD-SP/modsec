@@ -45,11 +45,10 @@ class OriginalStagePairTests(unittest.TestCase):
                 __import__("original_stage_pair").InventorySnapshot(
                     manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
 
-    def test_prevalidated_snapshot_selects_real_source_without_mocking_selection(self):
+    def test_fabricated_snapshot_cannot_bypass_full_tree_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            source = root / "fixture.yaml"
-            source.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
+            (root / "fixture.yaml").write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
             manifest = root / "inventory.json"
             manifest.write_text(json.dumps(generate_inventory(root)))
             module = __import__("original_stage_pair")
@@ -58,8 +57,18 @@ class OriginalStagePairTests(unittest.TestCase):
             snapshot.current_rows = {}
             snapshot.manifest_sha256 = hashlib.sha256(manifest.read_bytes()).hexdigest()
             snapshot.root = root
-            _inventory, selected = read_inventory(manifest, root, "fixture.yaml", 0,
-                                                   snapshot=snapshot)
+            with self.assertRaisesRegex(SourceError, "snapshot is stale"):
+                read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
+
+    def test_valid_snapshot_reuses_full_tree_validation_and_selected_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "fixture.yaml").write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            snapshot = __import__("original_stage_pair").InventorySnapshot(
+                manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
+            _, selected = read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
             self.assertEqual(selected["stages"][0]["input"], {"method": "GET", "uri": "/one"})
 
 

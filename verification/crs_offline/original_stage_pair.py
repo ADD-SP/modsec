@@ -48,6 +48,9 @@ class SourceError(ValueError):
     """Invalid inventory, source binding, or stage input."""
 
 
+_SNAPSHOT_ATTESTATION = object()
+
+
 class InventorySnapshot:
     """Validated immutable inventory for one manifest/tree version.
 
@@ -55,7 +58,7 @@ class InventorySnapshot:
     `select` still rechecks selected source bytes and record identity on every use.
     Callers must construct a new snapshot for a new batch (never persist globally).
     """
-    __slots__ = ("inventory", "current_rows", "manifest_sha256", "root")
+    __slots__ = ("inventory", "current_rows", "manifest_sha256", "root", "_attestation")
 
     def __init__(self, path: Path, source_root: Path,
                  expected_sha256: str = INVENTORY_SHA256):
@@ -98,6 +101,7 @@ class InventorySnapshot:
                         raise SourceError(f"stage identity/expectation changed since pinned inventory: {name}")
         self.inventory, self.current_rows = inventory, fresh
         self.manifest_sha256, self.root = digest, source_root
+        self._attestation = _SNAPSHOT_ATTESTATION
 
     def select(self, source_root: Path, source_path: str, ordinal: int) -> tuple[dict[str, Any], dict[str, Any]]:
         if source_root != self.root:
@@ -120,7 +124,8 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
     """Bind one test by path/hash/ordinal and verify the original YAML bytes."""
     if snapshot is None:
         snapshot = InventorySnapshot(path, source_root, expected_sha256)
-    elif (snapshot.manifest_sha256 != hashlib.sha256(path.read_bytes()).hexdigest()
+    elif (getattr(snapshot, "_attestation", None) is not _SNAPSHOT_ATTESTATION
+          or snapshot.manifest_sha256 != hashlib.sha256(path.read_bytes()).hexdigest()
           or snapshot.root != source_root):
         raise SourceError("inventory snapshot is stale for manifest/root")
     return snapshot.select(source_root, source_path, ordinal)
