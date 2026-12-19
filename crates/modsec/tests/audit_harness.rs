@@ -21,3 +21,5 @@ mod text;
 
 #[path = "audit_harness/intervened.rs"]
 mod intervened;
+#[path = "audit_harness/serial_file.rs"]
+mod serial_file;
