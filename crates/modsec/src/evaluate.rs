@@ -5696,16 +5696,12 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
-                // Standalone rule metadata is projected before any rule actions.
-                // Keep this frozen record: later actions (notably expirevar) may
-                // mutate a collection referenced by the rule's own metadata.
-                let pre_action_metadata =
-                    (!rule.chain && !rule.multi_match).then(|| message_record.clone());
                 // Runtime-post actions can destroy collection values before the
                 // retained record is assembled. Freeze only the affected tokens at
                 // that boundary; TX, match contexts and extension macros keep their
                 // existing projection schedule. Stored bytes are never re-tokenized.
                 let mut captured_logdata = std::collections::BTreeMap::new();
+                let mut captured_message = std::collections::BTreeMap::new();
                 // Keep the selected collection projection available while ordinary
                 // slash-selected request-header actions copy plural macros into TX.
                 // Other selector routes retain their existing replay-specific context.
@@ -6923,6 +6919,49 @@ pub(super) fn request_headers(
                                         captured_logdata.insert(token.to_vec(), bytes);
                                     }
                                 }
+                                if message_record.is_some()
+                                    && let Some(template) = rule
+                                        .action_update_message
+                                        .as_ref()
+                                        .or(rule.message.as_ref())
+                                {
+                                    for part in crate::retained_text::parts(template.as_bytes()) {
+                                        let part = part.map_err(|message| {
+                                            StateError::InvalidMacro(message.to_owned())
+                                        })?;
+                                        let crate::retained_text::Part::Macro(token) = part else {
+                                            continue;
+                                        };
+                                        let selector = &token[2..token.len() - 1];
+                                        let Some(separator) = selector
+                                            .iter()
+                                            .position(|byte| matches!(byte, b'.' | b':'))
+                                        else {
+                                            continue;
+                                        };
+                                        if !selector[..separator].eq_ignore_ascii_case(namespace)
+                                            || !selector[separator + 1..].eq_ignore_ascii_case(name)
+                                            || captured_message.contains_key(token)
+                                        {
+                                            continue;
+                                        }
+                                        let bytes = state.expand_message_with_global(
+                                            token,
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                            global_binding,
+                                            global_collection_key.as_deref().unwrap_or(""),
+                                            Some((
+                                                collections,
+                                                resources,
+                                                ip_collection_key.as_deref(),
+                                                resource_collection_key.as_deref(),
+                                            )),
+                                        )?;
+                                        captured_message.insert(token.to_vec(), bytes);
+                                    }
+                                }
                                 let now = std::time::SystemTime::now();
                                 let member = String::from_utf8_lossy(name).to_ascii_lowercase();
                                 let ttl = std::time::Duration::from_secs(seconds);
@@ -7204,11 +7243,7 @@ pub(super) fn request_headers(
                 let mut retained_message_bytes = None;
                 let mut retained_tags_bytes = None;
                 let retained_message = if let Some(message) = message_record {
-                    let mut message = if let Some(Some(frozen)) = pre_action_metadata.as_ref() {
-                        // Keep the ordinary standalone record's own metadata frozen at
-                        // the native pre-action projection point.
-                        frozen.clone()
-                    } else if let Some(template) = rule
+                    let mut message = if let Some(template) = rule
                         .message
                         .as_ref()
                         .or(rule.action_update_message.as_ref())
@@ -7233,23 +7268,27 @@ pub(super) fn request_headers(
                             request,
                             extension_context,
                             |chunk| {
-                                state.expand_message_with_global(
-                                    chunk,
-                                    retained_metadata_match
-                                        .as_ref()
-                                        .or(matched.as_ref())
-                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                                    Some(request.method()),
-                                    request,
-                                    global_binding,
-                                    global_collection_key.as_deref().unwrap_or(""),
-                                    Some((
-                                        collections,
-                                        resources,
-                                        ip_collection_key.as_deref(),
-                                        resource_collection_key.as_deref(),
-                                    )),
-                                )
+                                crate::retained_text::expand(chunk, |token| {
+                                    if let Some(bytes) = captured_message.get(token) {
+                                        return Ok(bytes.clone());
+                                    }
+                                    state.expand_message_with_global(
+                                        token,
+                                        retained_metadata_match.as_ref().or(matched.as_ref()).map(
+                                            |(value, name)| (value.as_slice(), name.as_slice()),
+                                        ),
+                                        Some(request.method()),
+                                        request,
+                                        global_binding,
+                                        global_collection_key.as_deref().unwrap_or(""),
+                                        Some((
+                                            collections,
+                                            resources,
+                                            ip_collection_key.as_deref(),
+                                            resource_collection_key.as_deref(),
+                                        )),
+                                    )
+                                })
                             },
                         )?;
                         retained_message_bytes = Some(expanded.clone());
