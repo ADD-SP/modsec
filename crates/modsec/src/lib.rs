@@ -9696,18 +9696,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.response_headers_call_count = self.response_headers_call_count.saturating_add(1);
         let result = self.process_phase_once(3);
         if let Some(observer) = &self.ruleset.phase_observer {
-            if let Err(error) = &result {
-                let event = TransactionErrorEvent {
-                    phase: 3,
-                    transaction_id: self.observer_transaction_id(),
-                    error_kind: std::any::type_name_of_val(error),
-                    message: error.to_string(),
-                    source: std::error::Error::source(error).map(ToString::to_string),
-                };
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    observer.on_transaction_error(event);
-                }));
-            }
             let classification = match &result {
                 Ok(Outcome::Continue) => PhaseCallResult::Continue,
                 Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
@@ -10270,13 +10258,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         self.query_arguments = owned_query_arguments;
         if let Err(error) = &result {
-            self.transaction_errors.push(TransactionErrorEvent {
+            let event = TransactionErrorEvent {
                 phase,
                 transaction_id: self.observer_transaction_id,
                 error_kind: std::any::type_name_of_val(error),
                 message: error.to_string(),
                 source: std::error::Error::source(error).map(ToString::to_string),
-            });
+            };
+            self.transaction_errors.push(event.clone());
+            if let Some(observer) = &self.ruleset.phase_observer {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_transaction_error(event);
+                }));
+            }
         }
         result
     }
