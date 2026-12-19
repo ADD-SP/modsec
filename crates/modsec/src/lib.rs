@@ -280,6 +280,7 @@ mod detector;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod pcre_match;
 pub mod phrase;
 pub mod process_clock;
 pub mod regex;
