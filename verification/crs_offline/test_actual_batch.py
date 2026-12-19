@@ -62,7 +62,7 @@ class ActualBatchTests(unittest.TestCase):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'instrument',
        Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(len(calls),1)
-  self.assertIn('--inventory-prevalidated',result['rows'][0]['command'])
+  self.assertNotIn('--inventory-prevalidated',result['rows'][0]['command'])
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   def bad(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'fault'})()

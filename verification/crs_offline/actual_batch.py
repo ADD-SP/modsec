@@ -82,9 +82,6 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     from original_stage_pair import InventorySnapshot, INVENTORY_SHA256
     if digest == INVENTORY_SHA256:
         InventorySnapshot(manifest, source_root, INVENTORY_SHA256)
-        inventory_prevalidated = True
-    else:
-        inventory_prevalidated = False
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
     inventory=json.loads(raw)
     # Provenance and exact source identity are separate facts: the former
@@ -130,8 +127,6 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         cmd=['python3',str(Path(__file__).with_name('original_stage_pair.py')),str(manifest),str(source_root),path,str(ordinal),str(dest),'--rust',str(rust),'--native',str(native),'--stage-runner',str(stage_runner),'--profile',str(profile)]
         if host_receipt is not None:
             cmd += ['--host-receipt', str(host_receipt)]
-        if inventory_prevalidated:
-            cmd += ['--inventory-prevalidated']
         proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
         report_path=dest/'original-stage-pair.json'; report=None; error=None
         if report_path.exists():

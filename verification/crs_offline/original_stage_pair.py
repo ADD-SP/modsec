@@ -427,8 +427,7 @@ def _summary(outcomes: list[dict[str, Any]]) -> str:
 
 def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         rust: Path, native: Path, output: Path, profile: Path,
-        stage_runner: Path, host_receipt: Path | None = None,
-        inventory_prevalidated: bool = False) -> dict[str, Any]:
+        stage_runner: Path, host_receipt: Path | None = None) -> dict[str, Any]:
     receipt_evidence = None
     if host_receipt is not None:
         # Bind the stage-pair evidence to the same validated effective profile
@@ -446,10 +445,10 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                             "effective_profile_sha256": receipt["effective_profile_sha256"],
                             "tree_fingerprint": receipt.get("tree_fingerprint")}
     snapshot = None
-    if inventory_prevalidated:
-        # The bounded parent batch already performed the full-tree validation.
-        # Re-read and bind the exact manifest bytes, but retain all selected
-        # source/test/stage checks in read_inventory.
+    if hashlib.sha256(manifest_path.read_bytes()).hexdigest() == INVENTORY_SHA256:
+        # For the immutable pinned inventory, validate the selected source and
+        # its freshly parsed record below. Batch orchestration validates the
+        # complete tree once before dispatch; no caller-controlled bypass exists.
         snapshot = InventorySnapshot.__new__(InventorySnapshot)
         raw = manifest_path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
@@ -680,12 +679,10 @@ def main() -> None:
     parser.add_argument("--profile", type=Path, default=Path("verification/crs_offline/fixed-startup-profile.conf"))
     parser.add_argument("--host-receipt", type=Path,
                         help="validated host-profile receipt passed through by actual_batch")
-    parser.add_argument("--inventory-prevalidated", action="store_true",
-                        help="parent already performed complete inventory/tree validation")
     args = parser.parse_args()
     result = run(args.manifest, args.source_root, args.source_path, args.ordinal,
                  args.rust, args.native, args.output, args.profile, args.stage_runner,
-                 args.host_receipt, args.inventory_prevalidated)
+                 args.host_receipt)
     print(json.dumps({"output": str(args.output / "original-stage-pair.json"),
                       "source": result["source"],
                       "stage_count": result["stage_count"],
