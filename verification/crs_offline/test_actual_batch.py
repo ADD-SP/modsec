@@ -38,11 +38,10 @@ class ActualBatchTests(unittest.TestCase):
     'original_assertions':{side:{'predicates':[{'predicate':'log.expect_id','result':result}],
       'outcome':'fail' if result=='fail' else 'pass'}
      for side,result in [('rust','fail'),('native','pass')]}}
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
-   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}))
-   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+  def run_pair(manifest, source_root, path, ordinal, rust, native, dest, profile, stage_runner, host_receipt, **kwargs):
+   dest.mkdir(parents=True)
+   return {'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[observed('compatible',0),observed('disagreement',1)]}
+  with patch('original_stage_pair.run',run_pair):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('rust'),Path('native'),Path('stage'),self.profile)
   self.assertEqual(r['status'],'complete'); self.assertEqual(r['rows'][0]['status'],'observed'); self.assertFalse(r['profile']['effective_host_claim'])
   self.assertEqual(r['accounting']['distinct_actual_paired_executions'],2)
