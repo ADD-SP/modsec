@@ -48,8 +48,8 @@ class AdmissionTests(unittest.TestCase):
         captured_empty = dict(kind='execution', http_code=200, error=None,
                               ordinary_log_records=[])
         unavailable = dict(kind='execution', http_code=200, error=None)
-        self.assertEqual(paired.assertions({'debug_log': 'missing'}, captured_empty,
-                                           'rust', pcre)['debug_log']['outcome'], 'failed')
+        self.assertEqual(paired.assertions({'error_log': 'missing'}, captured_empty,
+                                           'rust', pcre)['error_log']['outcome'], 'failed')
         check = paired.assertions({'error_log': 'missing'}, unavailable,
                                   'rust', pcre)['error_log']
         self.assertEqual(check['outcome'], 'held')
@@ -297,10 +297,47 @@ class PublicPairTests(unittest.TestCase):
             self.assertEqual(result['sides'], {})
 
     def test_ordinary_message_payload_and_tags_are_actually_compared(self):
-        r=self.run_case(fixture(['SecRuleEngine On', 'SecRule REQUEST_METHOD "@streq GET" "id:52,phase:1,pass,log,msg:\'pear\',logdata:\'apple\',tag:\'apple\',tag:\'fruit\'"']))
+        case = fixture(['SecRuleEngine On', 'SecRule REQUEST_METHOD "@streq GET" "id:52,phase:1,pass,log,msg:\'pear\',logdata:\'apple\',tag:\'apple\',tag:\'fruit\'"'])
+        original = record(case)
+        r = paired.replay(original, BINARY, self.native, ordinary_observations=True)
+        self.assertEqual([r['sides'][side]['assertion'] for side in ('native', 'rust')],
+                         ['passed', 'passed'])
         self.assertEqual(r['comparison']['ordinary_retained_message_phase_ids_and_payloads'],'same',r)
         self.assertTrue(r['sides']['native']['actual']['messages'])
         self.assertIn('70656172',r['sides']['native']['actual']['messages'][0])
+        # End-to-end channel KAT: retain the original fixture assertion and
+        # score independent positive/negative predicates on the measured records.
+        for side in ('native', 'rust'):
+            actual = r['sides'][side]['actual']
+            original_checks = paired.assertions(case['expected'], actual, side,
+                                                lambda pattern, subject: pattern in subject)
+            self.assertEqual(original_checks['http_code']['outcome'], 'passed')
+            positive = paired.assertions({'error_log': 'pear'}, actual, side,
+                                         lambda pattern, subject: pattern in subject)['error_log']
+            negative = paired.assertions({'error_log': 'ABSENT_KAT_93481'}, actual, side,
+                                         lambda pattern, subject: pattern in subject)['error_log']
+            self.assertEqual(positive['outcome'], 'passed', (side, positive, actual))
+            self.assertEqual(negative['outcome'], 'failed', (side, negative, actual))
+            self.assertFalse(positive['compatibility_claim'])
+        # Empty and unavailable are different states: this transaction's
+        # captured ordinary-record list is empty; a stripped observation is unavailable.
+        no_log = paired.replay(record(fixture()), BINARY, self.native,
+                               ordinary_observations=True)
+        for side in ('native', 'rust'):
+            actual = no_log['sides'][side]['actual']
+            # Native exposes its captured empty rendered stream; Rust exposes
+            # an empty structured occurrence list. Both are actual captures.
+            self.assertTrue(actual.get('ordinary_log_records') == [] or
+                            actual.get('error') == '')
+            empty = paired.assertions({'error_log': 'ABSENT_KAT_93481'}, actual, side,
+                                      lambda pattern, subject: pattern in subject)['error_log']
+            self.assertEqual(empty['outcome'], 'failed')
+            unavailable = dict(actual)
+            unavailable.pop('ordinary_log_records', None)
+            unavailable['error'] = None
+            missing = paired.assertions({'error_log': 'ABSENT_KAT_93481'}, unavailable, side,
+                                        lambda pattern, subject: pattern in subject)['error_log']
+            self.assertEqual(missing['outcome'], 'held')
         wrong=copy.deepcopy(r['sides']['rust']['actual']);wrong['messages']=[];wrong['message_classifications']=[]
         self.assertEqual(paired.comparison(r['sides']['native']['actual'],wrong)['ordinary_retained_message_phase_ids_and_payloads'],'different')
 
@@ -386,9 +423,28 @@ class PublicPairTests(unittest.TestCase):
     def test_original_method_record_really_runs_both_apis(self):
         root=Path('/opt/modsecurity-3.0.17/test/test-cases/regression')
         _, records=paired.adapt.stage(root/'variable-REMOTE_ADDR.json',root)
-        r=paired.replay(records[0],BINARY,self.native,lambda p,s:True)
+        r=paired.replay(records[0],BINARY,self.native,ordinary_observations=True)
         self.assertEqual(set(r['sides']),{'native','rust'})
         self.assertTrue(all('raw' in s for s in r['sides'].values()))
         self.assertEqual(r['source_sha256'],paired.execute.digest(root/'variable-REMOTE_ADDR.json'))
+        # Original, unchanged REG debug_log predicate is evaluated as part of
+        # replay; independently discriminate its actual channel on each side.
+        for side in ('native', 'rust'):
+            actual = r['sides'][side]['actual']
+            original = paired.assertions(records[0]['expected'], actual, side,
+                                          paired.execute.matcher.pcre_search)
+            # Preserve the unchanged original REG verdict. The Rust public
+            # debug projection is known to miss this original message.
+            self.assertEqual(original['debug_log']['outcome'],
+                             'passed' if side == 'native' else 'failed',
+                             (side, original['debug_log']))
+            debug_actual = dict(actual)
+            debug_actual.pop('ordinary_log_records', None)
+            positive = paired.assertions({'debug_log': actual['debug'].splitlines()[0]}, debug_actual, side,
+                                         lambda p,s:p in s)['debug_log']
+            negative = paired.assertions({'debug_log': 'ABSENT_KAT_93481'}, debug_actual, side,
+                                         lambda p,s:p in s)['debug_log']
+            self.assertEqual((positive['outcome'], negative['outcome']),
+                             ('passed', 'failed'), (side, positive, negative))
 
 if __name__=='__main__':unittest.main()

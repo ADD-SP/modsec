@@ -85,6 +85,6 @@
     "mapping": "error_log PCRE predicates are additionally evaluated against actual public ordinary-record message/data fields, without claiming rendered server-log compatibility. Empty observed record sets are negative; unavailable channels stay held.",
     "result": "Six screened originals executed against native v3.0.17 and Rust; individual paired results and raw output are retained in evidence/T3380/results.jsonl. Five misc escaped-logdata originals passed predicates against Rust ordinary-record fields. The empty REQUEST_METHOD predicate is an empty-predicate no-op, not a positive ordinary-record match. No T-3341 hold count is claimed resolved.",
     "evidence": "verification/modsecurity-regression/evidence/T3380",
-    "remaining": "No full T-3341 inventory or hold-family resolution count."
+    "remaining": "No full T-3341 inventory or hold-family resolution count. Real paired-harness KATs are covered by test_paired.py on unchanged variable-REMOTE_ADDR.json#1 and real paired ordinary-message fixtures; these prove predicate plumbing and captured-empty versus unavailable handling only. They do not establish server-log rendering compatibility, replace the original six-pair artifact, or resolve any T-3341 hold."
   }
 }

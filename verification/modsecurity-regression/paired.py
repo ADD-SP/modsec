@@ -240,7 +240,8 @@ def comparison(native, rust):
             'coverage': 'partial', 'uncompared': ['complete debug/error/audit semantics', 'captures and collections not exposed to later rules or host', 'severity/version/revision metadata and disruptive message records', 'connection/URI separate return values']}
 
 
-def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search, *, full=None):
+def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search, *, full=None,
+           ordinary_observations=False):
     # Pin relative executable arguments before changing child cwd.
     rust_binary = Path(rust_binary).resolve()
     native_binary = Path(native_binary).resolve()
@@ -274,7 +275,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
     result['actual'] = {'status': 'paired_partial'}
     result['execution'] = dict(frames=frames, rules_source=execute.bridge.engine_rule_source(case['rules']), prelude=execute.PRELUDE)
     for side, command in [('native', [str(native_binary)]), ('rust', [str(rust_binary), '--regression-observation-contract'])]:
-        if full is not None:
+        if full is not None or ordinary_observations:
             command.append('--full-observations' if side == 'native' else '--regression-full-observations')
             if side == 'rust':
                 command.extend(['--regression-source-name', Path(record['source']).name])
@@ -300,7 +301,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                 if len(lines) != 1:
                     raise ValueError('rust_response_cardinality')
                 fields = lines[0].split('\t')
-                if full is not None:
+                if full is not None or ordinary_observations:
                     if len(fields) != 6:
                         raise ValueError('rust_full_observation_frame')
                     host_observation = bytes.fromhex(fields.pop()).decode('utf-8', 'surrogateescape')
@@ -310,7 +311,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                     raise ValueError('rust_frame_error')
                 actual = parsers[status](observation)
                 actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
-                if full is not None:
+                if full is not None or ordinary_observations:
                     actual['public_host_observations'] = [line.split('\t') for line in host_observation.splitlines()]
                     # Keep each actual occurrence and its optional byte fields;
                     # do not flatten missing fields into empty strings.

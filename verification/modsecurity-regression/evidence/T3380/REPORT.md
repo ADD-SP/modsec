@@ -14,6 +14,25 @@ The harness exited 1 because original Rust assertions failed; this is a scored t
 
 This is actual evidence from `/opt/modsecurity-3.0.17` and the built Rust binary, not a statement that all 62 adapter holds were resolved. It records only what the ordinary-log-screened run exercised. The raw manifest includes runtime `whoAmI()` version, linkage, build/environment metadata and hashes; no modified native build is used. Unavailable channels remain unavailable, not fabricated empty logs.
 
-## Limits / required KAT follow-up
+## End-to-end channel controls
 
-The existing `test_paired.py` controls exercise positive, negative, empty and unavailable observations but use injected observations and a Python substring matcher. They are not real-harness channel KATs. The original run above has genuine endpoint outcomes but is not an independent harness-level KAT for both positive and negative channel predicates, and the six results remain partial. No such KAT or broader claims are made here. The channel-level required test still needs a source-driven original REG harness execution with unchanged source inputs/assertions and discriminating positive/negative plus empty/unavailable outcomes.
+`test_original_method_record_really_runs_both_apis` now invokes the real paired
+replay with `ordinary_observations=True` on unchanged
+`variable-REMOTE_ADDR.json#1` from the pinned v3.0.17 regression tree. The
+original expected object is scored unchanged on both endpoints. The test then
+scores a positive predicate (the first line actually captured by that endpoint)
+and a deliberately absent negative predicate on each real channel. The same
+test preserves the measured original mismatch: native's original debug
+predicate passes while the bounded Rust debug channel fails it. The adjacent
+ordinary-message test runs both real APIs, uses captured empty versus removed
+channel observations to check negative versus held, and never treats either KAT
+as a compatibility or Gap-closure claim.
+
+Reproduce the integration controls with
+`python3 -m unittest discover -s verification/modsecurity-regression -p test_paired.py`.
+These controls establish real-harness predicate plumbing and unavailable versus
+empty behavior; they are not a new six-original full rerun, do not change any
+original input/expectation, and resolve zero of the 62 T-3341 holds. The five
+Rust original failures and the one Rust pass remain as recorded above. Existing
+paired raw artifacts are historical run outputs and are not retroactively
+relabelled as current-head evidence.
