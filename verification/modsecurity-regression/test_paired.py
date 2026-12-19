@@ -318,7 +318,7 @@ class PublicPairTests(unittest.TestCase):
                                          lambda pattern, subject: pattern in subject)['error_log']
             self.assertEqual(positive['outcome'], 'passed', (side, positive, actual))
             self.assertEqual(negative['outcome'], 'failed', (side, negative, actual))
-            self.assertFalse(positive['compatibility_claim'])
+            self.assertFalse(positive['ordinary_record_predicate']['compatibility_claim'])
         # Empty and unavailable are different states: this transaction's
         # captured ordinary-record list is empty; a stripped observation is unavailable.
         no_log = paired.replay(record(fixture()), BINARY, self.native,
