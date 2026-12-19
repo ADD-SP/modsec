@@ -228,7 +228,7 @@ peg::parser! {
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
             "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / audit_log_format_keyword() /
-            "SecTmpSaveUploadedFiles" / "SecUploadKeepFiles" / "SecUploadDir" / "SecXMLExternalEntity" / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
+            "SecTmpSaveUploadedFiles" / "SecUploadKeepFiles" / "SecUploadDir" / sec_xml_external_entity_keyword() / "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             pcre_match_limit_keyword() / "SecRequestBodyLimit" / "SecAuditEngine" /
             "SecCookieFormat" / "SecDefaultAction" / "SecRuleEngine" /
@@ -238,6 +238,11 @@ peg::parser! {
             ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['P' | 'p'] ['C' | 'c'] ['R' | 'r'] ['E' | 'e']
             ['M' | 'm'] ['A' | 'a'] ['T' | 't'] ['C' | 'c'] ['H' | 'h']
             ['L' | 'l'] ['I' | 'i'] ['M' | 'm'] ['I' | 'i'] ['T' | 't']
+        rule sec_xml_external_entity_keyword() =
+            ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['X' | 'x'] ['M' | 'm']
+            ['L' | 'l'] ['E' | 'e'] ['X' | 'x'] ['T' | 't'] ['E' | 'e']
+            ['R' | 'r'] ['N' | 'n'] ['A' | 'a'] ['L' | 'l'] ['E' | 'e']
+            ['N' | 'n'] ['T' | 't'] ['I' | 'i'] ['T' | 't'] ['Y' | 'y']
         rule sec_disable_backend_compression_keyword() =
             ['S' | 's'] ['E' | 'e'] ['C' | 'c'] ['D' | 'd'] ['I' | 'i']
             ['S' | 's'] ['A' | 'a'] ['B' | 'b'] ['L' | 'l'] ['E' | 'e']
@@ -465,6 +470,7 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         "SecUploadKeepFiles",
         "SecUploadFileMode",
         "SecUploadDir",
+        "SecXMLExternalEntity",
         "SecRequestBodyAccess",
         "SecRequestBodyLimit",
         "SecRequestBodyNoFilesLimit",

@@ -11040,6 +11040,46 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
     }
 
     #[test]
+    fn ip_macro_in_own_message_precedes_zero_expiry_runtime_action() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9520,phase:1,initcol:ip='127.0.0.1',setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9521,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
+        tx.process_request_headers().unwrap();
+        // The two-rule oracle control reports label= because initcol and
+        // setvar share a SecAction; this is distinct from the seeded control.
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("label="))
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn ip_macro_in_own_message_reads_previously_bound_value_before_expiry() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9523,phase:1,initcol:ip='127.0.0.1',pass,nolog\"\nSecAction \"id:9524,phase:1,setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9525,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
+        tx.process_request_headers().unwrap();
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("label=apple"))
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
     fn expirevar_expires_bound_global_and_resource_members_across_transactions() {
         let global_store = crate::collections::GlobalCollection::new();
         let global = Engine.load("SecRuleEngine On\nSecAction \"id:900080,phase:1,setvar:GLOBAL.color=green,setvar:GLOBAL.shape=round,pass,nolog\"\nSecAction \"id:900082,phase:1,expirevar:global.color=0,pass,nolog\"\n").unwrap().with_global_state(&global_store);
@@ -12378,6 +12418,13 @@ mod body_declaration_case_tests {
                 ))
                 .unwrap();
             assert_eq!(rules.xml_external_entity_enabled(), expected);
+        }
+        for (source, expected) in [
+            ("  sEcXmLeXtErNaLeNtItY   oN  \n", true),
+            ("\tSECXMLExternalEntity\tOff  \n", false),
+        ] {
+            let result = Engine.load(source);
+            assert_eq!(result.unwrap().xml_external_entity_enabled(), expected);
         }
         let repeated = Engine
             .load("SecXMLExternalEntity On\nSecXMLExternalEntity Off\n")
