@@ -43,7 +43,8 @@
 - Separate observed exclusion: native accepts `%{global:label}` in logdata;
   current Rust phase 1 returns `State(InvalidMacro("global:label"))` even without
   the capture fix. `global-colon-out-of-scope.conf` and both raw outputs retain
-  this distinct existing macro-admission issue; the GLOBAL expiry matrix uses
+  this distinct existing macro-admission issue, tracked separately as
+  `GLOBAL-COLON-LOGDATA-001.md`; the GLOBAL expiry matrix uses
   the supported dot spelling. This record does not close that issue.
 - §6.4 screening: no unsafe/FFI contracts, types, dependencies, resource lifetimes
   or thread guarantees change. Capture calls only existing persistent-member
