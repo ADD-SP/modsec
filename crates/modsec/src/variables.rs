@@ -94,6 +94,9 @@ fn hex(byte: u8) -> Option<u8> {
 pub(crate) fn supports_name(name: &str) -> bool {
     const NAMES: &[&str] = &[
         "GEO",
+        // Transaction-local identities selected by setuid/setsid.
+        "USERID",
+        "SESSIONID",
         "MSC_PCRE_ERROR",
         "MSC_PCRE_LIMITS_EXCEEDED",
         "INBOUND_DATA_ERROR",
