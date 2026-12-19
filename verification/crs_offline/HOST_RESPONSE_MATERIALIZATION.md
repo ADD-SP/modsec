@@ -28,10 +28,11 @@ Run its focused self-test offline:
 python3 -m unittest discover -s verification/crs_offline -p 'test_host_response_materialization.py' -v
 ```
 
-Three cases prove the known default, explicit response fault boundary, and
-absence of fabricated headers. This is not an original FTW-stage tally and is
-not integrated with the bridge; the bridge owner runs the official-stage
-checks after integration. Exact remaining information needed for full header
+Six focused cases prove the known application default bytes, byte-preserving
+explicit fixtures, malformed-response rejection, and refusal to fabricate
+headers, generated values, or wire framing. This is not an original FTW-stage
+tally and is not integrated with the bridge; the original CRS pairs therefore
+remain held and no engine execution is claimed. Exact remaining information needed for full header
 fidelity: paired response observations from the pinned running stack for the
 relevant FTW cases, including ordered raw header fields, body/framing, protocol
 and timing, plus mapping of each FTW response predicate to those observations.
