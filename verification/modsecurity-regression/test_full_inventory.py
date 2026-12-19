@@ -201,7 +201,15 @@ int main() {
                 result = paired.replay(record(case), BINARY.resolve(), self.native, pcre=lambda p,s:p in s, full=runner)
                 self.assertEqual(result['sides']['native']['checks']['error_log']['outcome'], 'passed')
                 self.assertIsNone(result['sides']['rust']['actual']['error'])
-                self.assertEqual(result['sides']['rust']['checks']['error_log']['outcome'], 'held')
+                rust_check = result['sides']['rust']['checks']['error_log']
+                # The structured field channel is available even where no rendered
+                # server-error string exists; a captured empty record list is a
+                # negative actual, not an unavailable observation.
+                self.assertEqual(rust_check['outcome'],
+                                 'passed' if action == 'pass' else 'failed', rust_check)
+                self.assertEqual(rust_check['ordinary_record_predicate']['matched'],
+                                 action == 'pass')
+                self.assertFalse(rust_check['ordinary_record_predicate']['compatibility_claim'])
         finally:
             runner.close()
 
