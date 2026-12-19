@@ -37,7 +37,6 @@ class OriginalStagePairTests(unittest.TestCase):
             with self.assertRaisesRegex(SourceError, "changed"):
                 __import__("original_stage_pair").InventorySnapshot(
                     manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
-
             fixture.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
             changed = generate_inventory(root)
             changed["files"][0]["tests"][0]["stages"][0]["expectation"] = {"status": 403}
@@ -45,6 +44,24 @@ class OriginalStagePairTests(unittest.TestCase):
             with self.assertRaises(SourceError):
                 __import__("original_stage_pair").InventorySnapshot(
                     manifest, root, hashlib.sha256(manifest.read_bytes()).hexdigest())
+
+    def test_prevalidated_snapshot_selects_real_source_without_mocking_selection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "fixture.yaml"
+            source.write_text("tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            module = __import__("original_stage_pair")
+            snapshot = module.InventorySnapshot.__new__(module.InventorySnapshot)
+            snapshot.inventory = json.loads(manifest.read_text())
+            snapshot.current_rows = {}
+            snapshot.manifest_sha256 = hashlib.sha256(manifest.read_bytes()).hexdigest()
+            snapshot.root = root
+            _inventory, selected = read_inventory(manifest, root, "fixture.yaml", 0,
+                                                   snapshot=snapshot)
+            self.assertEqual(selected["stages"][0]["input"], {"method": "GET", "uri": "/one"})
+
 
     @unittest.skipUnless(Path("/opt/modsecurity-3.0.17").is_dir(),
                          "requires pinned local ModSecurity 3.0.17")

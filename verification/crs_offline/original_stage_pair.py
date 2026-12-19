@@ -175,7 +175,21 @@ def _select_snapshot(snapshot: InventorySnapshot, source_root: Path, source_path
         }
         if (source_path, ordinal, actual_source_sha, index) in quarantined:
             raise SourceError(f"historically disputed input remains quarantined: {source_path} test {ordinal} stage {index}")
-        fresh_stage = current_rows[source_path]["tests"][ordinal]["stages"][index]
+        fresh_file = current_rows.get(source_path)
+        if fresh_file is None:
+            # A prevalidated batch carries the pinned inventory but deliberately
+            # does not duplicate the regenerated whole-tree inventory into
+            # each child. Re-parse only this selected, byte-bound record.
+            from adapter import parse_fixture
+            raw = fixture.read_bytes()
+            try:
+                cases = parse_fixture(raw, source_path)
+            except ValueError as error:
+                raise SourceError("selected source no longer parses as inventoried") from error
+            fresh_case = cases[ordinal]
+            fresh_stage = {"input": dict(fresh_case.stages[index].input)}
+        else:
+            fresh_stage = fresh_file["tests"][ordinal]["stages"][index]
         if stage.get("input") != fresh_stage.get("input"):
             raise SourceError(f"stage input differs from current parser output; quarantined: {source_path} test {ordinal} stage {index}")
     return inventory, test
