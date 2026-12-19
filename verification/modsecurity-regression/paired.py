@@ -315,14 +315,7 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                     # Keep each actual occurrence and its optional byte fields;
                     # do not flatten missing fields into empty strings.
                     ordinary = [f for f in actual['public_host_observations'] if f[0] == 'ordinary_log_record']
-                    if any(len(f) != 7 for f in ordinary):
-                        raise ValueError('rust_ordinary_log_record_frame')
-                    actual['ordinary_log_records'] = [dict(
-                        transaction_id=int(f[1]), phase=int(f[2]), rule_id=int(f[3]),
-                        origin=bytes.fromhex(f[4]).decode('utf-8', 'surrogateescape'),
-                        message=None if f[5] == '-' else bytes.fromhex(f[5][1:]),
-                        data=None if f[6] == '-' else bytes.fromhex(f[6][1:]))
-                        for f in ordinary]
+                    actual['ordinary_log_records'] = parse_ordinary_log_records(ordinary)
                     server = [f for f in actual['public_host_observations'] if f[0] == 'server_error']
                     if len(server) > 1 or any(len(f) != 2 for f in server):
                         raise ValueError('rust_server_error_frame')
@@ -355,6 +348,28 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
             result['comparison']['public_host_channels'] = compare_host_channels(result['sides']['native']['actual'], result['sides']['rust']['actual'])
     result['held_reasons'].append('partial_observables_not_full_compatibility')
     return result
+
+
+def parse_ordinary_log_records(frames):
+    """Decode actual framed public occurrences, retaining absent vs empty bytes."""
+    records = []
+    for frame in frames:
+        if len(frame) != 7 or frame[0] != 'ordinary_log_record':
+            raise ValueError('rust_ordinary_log_record_frame')
+        try:
+            message = None if frame[5] == '-' else bytes.fromhex(frame[5][1:]).decode('utf-8', 'surrogateescape')
+            data = None if frame[6] == '-' else bytes.fromhex(frame[6][1:]).decode('utf-8', 'surrogateescape')
+            if frame[5] != '-' and not frame[5].startswith('+'):
+                raise ValueError('message_presence_tag')
+            if frame[6] != '-' and not frame[6].startswith('+'):
+                raise ValueError('data_presence_tag')
+            records.append(dict(transaction_id=int(frame[1]), phase=int(frame[2]),
+                                rule_id=int(frame[3]),
+                                origin=bytes.fromhex(frame[4]).decode('utf-8', 'surrogateescape'),
+                                message=message, data=data))
+        except (ValueError, IndexError) as error:
+            raise ValueError('rust_ordinary_log_record_frame') from error
+    return records
 
 
 # Manually inspected ordinary local fixtures only. No regex-limit, malformed body,

@@ -12,6 +12,37 @@ from test_execute import fixture, record, BINARY, ROOT
 
 
 class AdmissionTests(unittest.TestCase):
+    def test_ordinary_log_record_frames_preserve_occurrences_and_presence(self):
+        frames = [
+            ['ordinary_log_record', '8', '2', '41', '72756c65', '+', '-'],
+            ['ordinary_log_record', '8', '2', '42', '72756c65', '+70656172', '+'],
+        ]
+        records = paired.parse_ordinary_log_records(frames)
+        self.assertEqual([r['rule_id'] for r in records], [41, 42])
+        self.assertEqual(records[0]['message'], '')
+        self.assertIsNone(records[0]['data'])
+        self.assertEqual(records[1]['message'], 'pear')
+        self.assertEqual(records[1]['data'], '')
+        for malformed in (frames[:1] + [frames[1][:-1]],
+                          [frames[0][:5] + ['?'] + frames[0][6:]],
+                          [frames[0][:1] + ['not-an-int'] + frames[0][2:]]):
+            with self.subTest(malformed=malformed), self.assertRaisesRegex(ValueError, 'ordinary_log_record_frame'):
+                paired.parse_ordinary_log_records(malformed)
+
+    def test_ordinary_record_predicate_known_answers_do_not_claim_rendering(self):
+        actual = dict(kind='execution', http_code=200, error=None,
+                      ordinary_log_records=[dict(message='fruit pear', data=None)])
+        pcre = lambda pattern, subject: pattern in subject
+        positive = paired.assertions({'error_log': 'pear'}, actual, 'rust', pcre)['error_log']
+        negative = paired.assertions({'error_log': 'apple'}, actual, 'rust', pcre)['error_log']
+        self.assertEqual(positive['outcome'], 'passed')
+        self.assertEqual(negative['outcome'], 'failed')
+        self.assertFalse(positive['compatibility_claim'])
+        unavailable = dict(kind='execution', http_code=200, error=None)
+        held = paired.assertions({'error_log': 'pear'}, unavailable, 'rust', pcre)['error_log']
+        self.assertEqual(held['outcome'], 'held')
+        self.assertEqual(held['reason'], 'server_log_rendering_unavailable')
+
     def test_in_memory_include_map_kats_and_receipt_order(self):
         expand = paired.expand_include_source_map
         rules, receipts = expand(['SecRuleEngine On', 'Include rules/main.conf'], {

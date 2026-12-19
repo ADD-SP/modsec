@@ -77,5 +77,14 @@
     "main_sha": "8dc3adb58cf80f21294495814787e83016c6e4a9",
     "evidence": "verification/modsecurity-regression/evidence/T2895/main1417",
     "result": "Clean locked offline affected build, message_logging314, default_action_groups81 (2 existing ignored), replay12, Python69, workspace including section2.1/doctests, Clippy and nightly fmt pass. Server native6/Rust5+1 existing debug failure; audit native8/Rust8. All comparisons partial/held; no closure."
+  },
+  "T-3380_adapter_evidence": {
+    "status": "partial_predicate_observation_only",
+    "revision": "pending-checkpoint",
+    "command": "python3 verification/modsecurity-regression/paired.py /opt/modsecurity-3.0.17/test/test-cases/regression --ordinary-server-logs --rust target/debug/modsec-reference-regression-replay --output /tmp/t3380-paired2",
+    "mapping": "error_log PCRE predicates are additionally evaluated against actual public ordinary-record message/data fields, without claiming rendered server-log compatibility. Empty observed record sets are negative; unavailable channels stay held.",
+    "result": "Six screened originals executed against native v3.0.17 and Rust. Five misc escaped-logdata originals passed predicates and Rust ordinary-record fields; the empty REQUEST_METHOD predicate passed. No T-3341 hold count is claimed resolved.",
+    "evidence": "verification/modsecurity-regression/evidence/T3380",
+    "remaining": "No full T-3341 inventory or hold-family resolution count."
   }
 }
