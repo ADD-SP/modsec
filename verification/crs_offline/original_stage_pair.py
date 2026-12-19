@@ -427,7 +427,8 @@ def _summary(outcomes: list[dict[str, Any]]) -> str:
 
 def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         rust: Path, native: Path, output: Path, profile: Path,
-        stage_runner: Path, host_receipt: Path | None = None) -> dict[str, Any]:
+        stage_runner: Path, host_receipt: Path | None = None, *,
+        _validated_snapshot: InventorySnapshot | None = None) -> dict[str, Any]:
     receipt_evidence = None
     if host_receipt is not None:
         # Bind the stage-pair evidence to the same validated effective profile
@@ -446,7 +447,8 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                             "tree_fingerprint": receipt.get("tree_fingerprint")}
     # A standalone invocation has no authority to assume batch validation has
     # happened. Always validate the complete fixture tree here.
-    inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal)
+    inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal,
+                                     snapshot=_validated_snapshot)
     output.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest_path.read_bytes()
     source_bytes = (source_root.resolve(strict=True) / source_path).read_bytes()

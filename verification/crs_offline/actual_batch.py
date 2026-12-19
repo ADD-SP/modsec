@@ -79,9 +79,10 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     # Validate the complete pinned tree exactly once for this bounded batch.
     # Child processes receive only the already-validated immutable manifest;
     # their per-record source and identity checks remain enabled.
-    from original_stage_pair import InventorySnapshot, INVENTORY_SHA256
+    from original_stage_pair import InventorySnapshot, INVENTORY_SHA256, run as run_pair
+    snapshot = None
     if digest == INVENTORY_SHA256:
-        InventorySnapshot(manifest, source_root, INVENTORY_SHA256)
+        snapshot = InventorySnapshot(manifest, source_root, INVENTORY_SHA256)
     if limit < 1 or len(selections)>limit: raise ValueError('selection exceeds positive batch limit')
     inventory=json.loads(raw)
     # Provenance and exact source identity are separate facts: the former
@@ -127,9 +128,19 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         cmd=['python3',str(Path(__file__).with_name('original_stage_pair.py')),str(manifest),str(source_root),path,str(ordinal),str(dest),'--rust',str(rust),'--native',str(native),'--stage-runner',str(stage_runner),'--profile',str(profile)]
         if host_receipt is not None:
             cmd += ['--host-receipt', str(host_receipt)]
-        proc=subprocess.run(cmd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
-        report_path=dest/'original-stage-pair.json'; report=None; error=None
-        if report_path.exists():
+        # In-process only: the validated object never crosses an untrusted CLI
+        # boundary. Standalone run() continues to construct its own snapshot.
+        try:
+            report = run_pair(manifest, source_root, path, ordinal, rust, native,
+                              dest, profile, stage_runner, host_receipt,
+                              _validated_snapshot=snapshot)
+            returncode, stdout, stderr = 0, b"", b""
+        except (OSError, ValueError, RuntimeError) as error:
+            returncode, stdout, stderr, report = 1, b"", str(error).encode(), None
+        report_path=dest/'original-stage-pair.json'; error=None
+        if report is not None:
+            pass
+        elif report_path.exists():
             try: report=json.loads(report_path.read_text())
             except (OSError,json.JSONDecodeError) as e: error=f'invalid report: {e}'
         else: error='runner produced no report'
@@ -202,16 +213,16 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                                  and attributable_assertions(row,index)
                                  for index,row in enumerate(stage_rows))
                          and report.get('fully_observed_original_stage_count')==len(stage_rows))
-        status='observed' if valid and proc.returncode==0 and stages_complete else 'failed'
+        status='observed' if valid and returncode==0 and stages_complete else 'failed'
         failure=error or (None if status=='observed' else
-            ('child exited nonzero' if proc.returncode!=0 else
+            ('child exited nonzero' if returncode!=0 else
              'report identity/completeness mismatch' if not valid else 'report contains held/incomplete stages'))
         rows.append({'source_path':path,'source_sha256':matches[0]['sha256'],'source_identity':
                      {'path':path,'sha256':source_sha,'status':'verified_exact_file_bytes'},
                      'source_provenance':source_provenance,
                      'producer_source_provenance':(report.get('source_provenance')
                          if isinstance(report,dict) else None),
-                     'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':proc.returncode,'stdout':proc.stdout.decode('utf-8','replace'),'stderr':proc.stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
+                     'ordinal':ordinal,'test_id':tests[ordinal].get('test_id'),'inventory_sha256':digest,'command':cmd,'returncode':returncode,'stdout':stdout.decode('utf-8','replace'),'stderr':stderr.decode('utf-8','replace'),'report_path':str(report_path),'report':report,'status':status,'failure':failure})
     expected={(p,o) for p,o in selections}; seen=[(r['source_path'],r['ordinal']) for r in rows]
     completeness={'expected':len(expected),'reported':len(seen),'duplicates':len(seen)-len(set(seen)),'missing':sorted(expected-set(seen)),'unexpected':sorted(set(seen)-expected)}
     status='complete' if expected and len(rows)==len(expected) and not completeness['duplicates'] and not completeness['missing'] and not completeness['unexpected'] and all(r['status']=='observed' for r in rows) else 'incomplete'
