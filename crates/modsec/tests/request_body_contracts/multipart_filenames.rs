@@ -114,6 +114,32 @@ fn filename_charset_variable_projects_real_fields_and_omits_missing_parameters()
 }
 
 #[test]
+fn official_charset_case_one_accepts_plain_filename_without_charset() {
+    // Exact request body and target behavior from the official v3.0.17
+    // variable-MULTIPART_FILENAME_CHARSET.json#1 fixture. A plain filename
+    // does not produce MULTIPART_FILENAME_CHARSET; the first chain member
+    // therefore prevents the deny rule from firing.
+    let body = b"----------------------------756b6d74fa1a8ee2\r\nContent-Disposition: form-data; name=\"name\"\r\n\r\ntest\r\n----------------------------756b6d74fa1a8ee2\r\nContent-Disposition: form-data; name=\"filedata\"; filename=\"03CB1664.txt\"\r\nContent-Type: text/plain\r\n\r\nThis is a very small test file..\r\n----------------------------756b6d74fa1a8ee2--\r\n";
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &MULTIPART_FILENAME_CHARSET \"@gt 0\" \"id:1,phase:2,deny,t:none,chain\"\n",
+            "SecRule MULTIPART_FILENAME_CHARSET \"!@within utf-8,iso-8859-1,us-ascii\" \"t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&[Header {
+                name: b"Content-Type",
+                value: b"multipart/form-data; boundary=--------------------------756b6d74fa1a8ee2",
+            }])
+            .with_request_body(body),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn filename_parameters_only_come_from_parsed_part_headers() {
     let body = b"--f\r\nContent-Disposition: form-data; name=\"upload\"\r\n\r\nContent-Disposition: form-data; name=\"fake\"; filename*=fake'xx'bad\r\n--f\r\nContent-Disposition: form-data; name=\"upload\"; filename*=utf-8'en'file.txt\r\n\r\nx\r\n--f\r\nContent-Disposition: form-data; name=\"absent\"; filename*=broken\r\n\r\ny\r\n--f--\r\n";
     let rules = Engine.load(concat!(
