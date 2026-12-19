@@ -65,6 +65,14 @@
 - **Public regression:** `cargo test -p modsec --test regex_runtime_limits` exercises public `Engine`/`Transaction` with `SecPcreMatchLimit 0`; static `@rx` and `@rxGlobal` both produce typed runtime errors rather than silently matching.
 - **Boundaries:** this proves zero-limit error propagation only, not native parity for default/positive/raised ceilings, recursion settings, TX/log effects, or high-complexity native comparison. Global capture iteration itself still uses the safe dependency iterator after the bounded preflight, so complete per-iteration enforcement remains unverified. §6.4 independent verification on the updated FFI wrapper remains required; Miri cannot execute PCRE2 FFI. Gap remains open.
 
+### Current T-3423 head boundary (fe9ba9ea3582c18f3bad6586a312d25e03d2dccf)
+
+The implementation adds one bounded PCRE2 match before `@rxGlobal`'s existing capture iterator; it does **not** bound the iterator's later matching calls or the number of captures. Therefore a preflight success is not a resource bound for global capture iteration (including empty-match/restart cases). No claim is made that this closes the native `@rxGlobal` capture-iteration issue. The public regression covers only the immediate typed error for a configured zero match budget. The earlier T-3350 ordinary matrix is configuration/admission and ordinary-match evidence, not a runtime-limit parity probe; it cannot be used to infer behavior for default/zero/raised ceilings, depth, TX flags, log/continue, or error logging.
+
+No new paired runtime probe was produced for this update. Required follow-up is a paired native-v3.0.17 / Rust-public-API matrix for static and dynamic `@rx` and `@rxGlobal`, with bounded adversarial inputs, covering default, zero, a raised ceiling, depth exhaustion, TX flags and log/continue/error outcomes. Until then these remain explicitly unverified. Existing paired ordinary cases remain in `evidence/pcre-limit-t3350/` and `evidence/pcre-limit-dynamic/`; their reproduction commands and raw outputs do not cover those runtime cases.
+
+**T-3423 safety inventory for the runtime diff:** `modsec::pcre_match::Matcher::captures`; `modsec::pcre_match::Matcher`'s unsafe `Send` and `Sync` impls; `Drop for Matcher`, `Drop for MatchContext`, and `Drop for MatchData`. The `captures` method internally executes unsafe PCRE2 context/match-data setup, setters, matching and ovector reads; the three Drop implementations free their respective owned PCRE2 allocations. No unsafe public function was added. This is an implementer inventory, not §6.4 clearance; independent Safety Agent verification on the exact final head remains required.
+
 ## T-3423: runtime matcher integration update
 
 - **Investigated base:** `5988391216d62de373158907acd2e1c8135e7530`.
