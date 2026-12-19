@@ -1,6 +1,10 @@
 //! Small byte-oriented FFI boundary for the independently vendored upstream backend.
 
-use std::ffi::{CStr, c_char, c_int};
+use std::ffi::{c_char, c_int};
+
+// The vendored API may copy the complete token fingerprint plus its NUL.
+// Keep spare room beyond the source token array and never scan past it.
+const SQLI_FINGERPRINT_CAPACITY: usize = 16;
 
 const RESULT_FALSE: c_int = 0;
 const RESULT_TRUE: c_int = 1;
@@ -12,27 +16,27 @@ unsafe extern "C" {
     /// Calls libinjection's length-delimited SQLi detector.
     ///
     /// # Safety
-    /// `input` must point to `input_len` readable bytes. The project bridge
-    /// owns the native fingerprint storage, so no output pointer crosses this
-    /// declaration. The pinned public header documents
+    /// `input` must point to `input_len` readable bytes and `fingerprint`
+    /// must point to 16 writable bytes. The project bridge initializes all
+    /// output bytes before invoking the pinned detector. The pinned public header documents
     /// length-delimited input (which need not be NUL-terminated) and a
-    /// writable fingerprint of "8+ characters"; the bridge's nine-byte
-    /// buffer accommodates the pinned implementation's eight-byte value and
-    /// terminator without exposing it to Rust.
+    /// writable fingerprint of "8+ characters". Decoding is bounded to the
+    /// caller-provided 16-byte extent.
     ///
     /// The pinned simple entry point uses local SQLi state and returns no
     /// handle. This supports call-duration borrowing, but the public header
     /// does not explicitly promise pointer non-retention on every path.
     ///
     /// Project-owned caller obligations: provide a non-null readable region
-    /// of `input_len` bytes (the wrapper substitutes a live one-byte region
-    /// when logical length is zero) and keep it alive through this call. The
-    /// project C bridge invokes synchronously, owns its fingerprint array,
+    /// of `input_len` bytes and a non-null writable 16-byte output region;
+    /// keep both alive through this call. The wrapper substitutes a live
+    /// one-byte input region when logical length is zero. The project C bridge invokes synchronously,
     /// retains no Rust pointer, creates no handle, and returns only an int.
     /// The inspected pinned entry path uses invocation-local state and returns
     /// synchronously; maintaining that behavior for the pinned sources is a
     /// project obligation, not an upstream blanket warranty. No upstream
     /// concurrency/reentrancy guarantee is claimed.
+    // SAFETY: contract documented above.
     fn modsec_detect_sqli(
         input: *const c_char,
         input_len: usize,
@@ -83,15 +87,18 @@ pub(crate) fn detect_sqli_with_fingerprint(
     // The bridge owns fingerprint storage locally; Rust lends only the
     // initialized input extent for the synchronous call. The pinned source
     // assumptions and their maintenance boundary are documented above.
-    let mut fingerprint = [0i8; 9];
+    let mut fingerprint = [0i8; SQLI_FINGERPRINT_CAPACITY];
     let result =
         unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len(), fingerprint.as_mut_ptr()) };
     let matched = classify_result(result, "@detectSQLi")?;
-    // SAFETY: the bridge initializes all nine bytes and libinjection writes a
-    // bounded eight-byte fingerprint plus NUL according to its public API.
-    let fingerprint = unsafe { CStr::from_ptr(fingerprint.as_ptr()) }
-        .to_bytes()
-        .to_vec();
+    // SAFETY: the bridge initializes every output byte before calling the
+    // pinned library. Search is bounded by the Rust-owned output extent; a
+    // missing terminator cannot cause an out-of-bounds read.
+    let end = fingerprint
+        .iter()
+        .position(|byte| *byte == 0)
+        .unwrap_or(fingerprint.len());
+    let fingerprint = fingerprint[..end].iter().map(|byte| *byte as u8).collect();
     Ok((matched, fingerprint))
 }
 
