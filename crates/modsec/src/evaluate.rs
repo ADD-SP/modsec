@@ -4489,6 +4489,7 @@ pub(super) fn request_headers(
                     }
                     RuleCondition::IpValue {
                         name,
+                        selector,
                         operator,
                         parameter,
                         negated,
@@ -4509,64 +4510,96 @@ pub(super) fn request_headers(
                         };
                         // An unbound IP collection uses the native empty-key namespace.
                         let key = ip_collection_key.as_deref().unwrap_or("");
-                        let value = collections
-                            .get(
-                                Collection::Ip,
-                                &crate::collections::ip_storage_key(key, name),
-                            )
-                            .map_err(StateError::from)?;
-                        let matched = match value.as_deref() {
-                            None => false,
-                            Some(value) => match operator {
-                                MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
-                                    .map_err(crate::TransactionError::Operator)?,
-                                MethodOperator::UnconditionalMatch => {
-                                    crate::operators::unconditional_match()
+                        let selected_names = if let Some(regex) = selector {
+                            let mut selected = Vec::new();
+                            for candidate in
+                                collections.ip_members(key).map_err(StateError::from)?
+                            {
+                                if regex
+                                    .is_match(candidate.as_bytes())
+                                    .map_err(TransactionError::Regex)?
+                                {
+                                    selected.push(candidate);
                                 }
-                                MethodOperator::NoMatch => crate::operators::no_match(),
-                                MethodOperator::GeoLookup => state.lookup_geo(value)?,
-                                MethodOperator::String(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
-                                MethodOperator::Phrase(matcher) => matcher.is_match(value),
-                                MethodOperator::ValidateByteRange(range) => range.matches(value),
-                                MethodOperator::ValidateUrlEncoding => {
-                                    crate::validation::invalid_url_encoding(value)
-                                }
-                                MethodOperator::ValidateUtf8Encoding => {
-                                    crate::validation::invalid_utf8_encoding(value)
-                                }
-                                MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
-                                MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
-                                MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
-                                MethodOperator::Regex { regex, .. } => match_regex_operand(
-                                    operator,
-                                    regex,
-                                    parameter.as_bytes(),
-                                    parameter.as_bytes(),
-                                    value,
-                                    &mut *state,
-                                    member_capture,
-                                )?
-                                .is_some(),
-                            },
-                        };
-                        let yes = if matches!(
-                            operator,
-                            MethodOperator::UnconditionalMatch
-                                | MethodOperator::NoMatch
-                                | MethodOperator::GeoLookup
-                        ) && value.is_none()
-                        {
-                            false
+                            }
+                            selected
                         } else {
-                            crate::operators::negate(matched, *negated)
+                            vec![name.clone()]
                         };
+                        let mut any_matched = false;
+                        let mut matched_value = None;
+                        for member in selected_names {
+                            let value = collections
+                                .get(
+                                    Collection::Ip,
+                                    &crate::collections::ip_storage_key(key, &member),
+                                )
+                                .map_err(StateError::from)?;
+                            let matched = match value.as_deref() {
+                                None => false,
+                                Some(value) => match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .evaluate(value, &rhs)
+                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::UnconditionalMatch => {
+                                        crate::operators::unconditional_match()
+                                    }
+                                    MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::GeoLookup => state.lookup_geo(value)?,
+                                    MethodOperator::String(op) => op.evaluate(value, &rhs),
+                                    MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(value)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(value)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(value)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(value)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(value)?
+                                    }
+                                    MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        parameter.as_bytes(),
+                                        value,
+                                        &mut *state,
+                                        member_capture,
+                                    )?
+                                    .is_some(),
+                                },
+                            };
+                            let yes = if matches!(
+                                operator,
+                                MethodOperator::UnconditionalMatch
+                                    | MethodOperator::NoMatch
+                                    | MethodOperator::GeoLookup
+                            ) && value.is_none()
+                            {
+                                false
+                            } else {
+                                crate::operators::negate(matched, *negated)
+                            };
+                            if yes {
+                                any_matched = true;
+                                matched_value = value;
+                                break;
+                            }
+                        }
+                        let yes = any_matched;
                         (
                             yes,
                             yes.then(|| {
                                 (
-                                    value.unwrap_or_default().to_vec(),
+                                    matched_value.unwrap_or_default().to_vec(),
                                     format!("IP:{name}").into_bytes(),
                                 )
                             }),
@@ -5912,16 +5945,16 @@ pub(super) fn request_headers(
                         action_index += 1;
                     }
                 }
-                // In v3.0.17 setvar runs in the independent-action pass before the
-                // runtime action list (which contains setenv). Preserve order within
-                // each class while ensuring setvar RHS macros see the pre-setenv ENV.
+                // Native setvar evaluation precedes setenv expansion. Keep custom
+                // actions interleaved with setvar in source order so TX reads observe
+                // the value effective at that action's point; defer only setenv.
                 let scheduled_actions =
                     schedule
                         .iter()
                         .copied()
-                        .filter(|(action, _, _, _)| matches!(action, RuleAction::SetVar { .. }))
+                        .filter(|(action, _, _, _)| !matches!(action, RuleAction::SetEnv { .. }))
                         .chain(schedule.iter().copied().filter(|(action, _, _, _)| {
-                            !matches!(action, RuleAction::SetVar { .. })
+                            matches!(action, RuleAction::SetEnv { .. })
                         }));
                 for (action, replay_context, candidate_index, phase_default) in scheduled_actions {
                     if phase_default && execute_count_rounds && round_index + 1 != count_round_len {
@@ -6889,6 +6922,14 @@ pub(super) fn request_headers(
                             let key = String::from_utf8(expanded)
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
                             pending_resource_key = Some(key);
+                        }
+                        RuleAction::SetUserId { id } => {
+                            let expanded = state.expand_resource_key(
+                                id,
+                                Some(request.method()),
+                                Some(request),
+                            )?;
+                            state.user_id = Some(expanded);
                         }
                         RuleAction::SetSessionId { id } => {
                             let label = String::from_utf8(id.clone())

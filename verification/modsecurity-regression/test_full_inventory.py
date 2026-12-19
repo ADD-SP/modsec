@@ -2,6 +2,7 @@
 import copy
 import errno
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -126,6 +127,26 @@ int main() {
             self.assertIn('InvalidTimeZone("UTC")', actual['error_observation']['debug'])
             self.assertEqual(bad['comparison']['rust_execution_evidence']['termination'], 'typed_engine_error_observed')
             self.assertEqual(bad['sides']['rust']['checks']['http_code']['outcome'], 'held')
+        finally:
+            runner.close()
+
+    def test_full_mode_resolves_relative_executables_to_isolated_runner_identity(self):
+        # Full mode maps the host executable identity to a jailed /clients/N
+        # path. Passing relative caller paths must still select those exact
+        # registered binaries after paired.replay normalizes them.
+        runner = full_inventory.IsolatedRunner(self.output, [BINARY.resolve(), self.native])
+        try:
+            case = fixture(['SecRuleEngine On',
+                            'SecRule REQUEST_METHOD "@streq GET" "id:855,phase:1,pass"'])
+            rust_relative = Path(os.path.relpath(BINARY, Path.cwd()))
+            native_relative = Path(os.path.relpath(self.native, Path.cwd()))
+            result = paired.replay(record(case), rust_relative, native_relative,
+                                   pcre=lambda p, s: p in s, full=runner)
+            self.assertNotIn('fault', result, result)
+            self.assertEqual([entry['command'][0] for entry in runner.commands],
+                             ['/clients/1', '/clients/0'], result)
+            self.assertEqual([result['sides'][side]['assertion'] for side in ('native', 'rust')],
+                             ['passed', 'passed'])
         finally:
             runner.close()
 

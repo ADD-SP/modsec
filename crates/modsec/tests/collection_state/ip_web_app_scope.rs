@@ -126,3 +126,30 @@ fn enumeration_and_macro_readback_use_scoped_members() {
         Some(b"one".to_vec())
     );
 }
+
+#[test]
+fn ip_regex_value_selector_tests_every_matching_member() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecWebAppId citrus\n",
+        "SecAction \"id:281040,phase:1,pass,nolog,initcol:ip=k\"\n",
+        "SecAction \"id:281041,phase:1,pass,nolog,setvar:IP.apple=pear,setvar:IP.apricot=apple\"\n",
+        "SecRule IP:/^ap/ \"@streq apple\" \"id:281042,phase:1,pass,log,logdata:'%{MATCHED_VAR}'\"\n",
+        "SecRule IP:/^ap/ \"@streq absent\" \"id:281043,phase:1,pass,log,logdata:unexpected\"\n",
+    )).unwrap();
+    assert_eq!(transaction(&rules, "GET"), vec!["apple"]);
+}
+
+#[test]
+fn ip_regex_value_selector_with_multiple_successes_uses_a_successful_value() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecWebAppId citrus\n",
+        "SecAction \"id:281050,phase:1,pass,nolog,initcol:ip=k\"\n",
+        "SecAction \"id:281051,phase:1,pass,nolog,setvar:IP.apple=apple,setvar:IP.apricot=apricot\"\n",
+        "SecRule IP:/^ap/ \"@rx ^ap\" \"id:281052,phase:1,pass,log,logdata:'%{MATCHED_VAR}'\"\n",
+    )).unwrap();
+    let matched = transaction(&rules, "GET");
+    // IP member enumeration is backed by a HashMap: when multiple members match,
+    // do not make an ordering guarantee about which successful value is reported.
+    assert_eq!(matched.len(), 1);
+    assert!(matches!(matched[0].as_str(), "apple" | "apricot"));
+}

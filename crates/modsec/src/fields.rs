@@ -97,6 +97,7 @@ pub struct Request<'a> {
     multipart_part_headers: Option<&'a [Option<&'a [u8]>]>,
     multipart_boundary_quoted: Option<bool>,
     multipart_strict_error: Option<bool>,
+    multipart_invalid_quoting: Option<bool>,
     multipart_unmatched_boundary: Option<u8>,
     multipart_lf_line: Option<bool>,
     multipart_crlf_lf_lines: Option<bool>,
@@ -116,6 +117,7 @@ pub struct Request<'a> {
     server_addr: Option<&'a [u8]>,
     server_port: Option<&'a [u8]>,
     unique_id: Option<&'a [u8]>,
+    remote_user: Option<&'a [u8]>,
     effective_unique_id: Option<&'a [u8]>,
     upload_metadata: Option<&'a [UploadMetadata<'a>]>,
     environment: &'a [(&'a [u8], &'a [u8])],
@@ -140,6 +142,7 @@ impl<'a> Request<'a> {
             multipart_part_headers: None,
             multipart_boundary_quoted: None,
             multipart_strict_error: None,
+            multipart_invalid_quoting: None,
             multipart_unmatched_boundary: None,
             multipart_lf_line: None,
             multipart_crlf_lf_lines: None,
@@ -159,6 +162,7 @@ impl<'a> Request<'a> {
             server_addr: None,
             server_port: None,
             unique_id: None,
+            remote_user: None,
             effective_unique_id: None,
             upload_metadata: None,
             environment: &[],
@@ -340,6 +344,13 @@ impl<'a> Request<'a> {
         self.multipart_strict_error = Some(value);
         self
     }
+    pub(crate) fn multipart_invalid_quoting(&self) -> Option<bool> {
+        self.multipart_invalid_quoting
+    }
+    pub(crate) fn with_multipart_invalid_quoting(mut self, value: bool) -> Self {
+        self.multipart_invalid_quoting = Some(value);
+        self
+    }
     pub(crate) fn multipart_unmatched_boundary(&self) -> Option<u8> {
         self.multipart_unmatched_boundary
     }
@@ -483,6 +494,18 @@ impl<'a> Request<'a> {
     pub fn with_unique_id(mut self, value: &'a [u8]) -> Self {
         self.unique_id = Some(value);
         self
+    }
+
+    /// Attach an inert, host-supplied `REMOTE_USER` label for this transaction.
+    /// The engine does not inspect credentials or derive this value from headers.
+    pub fn with_remote_user(mut self, value: &'a [u8]) -> Self {
+        self.remote_user = Some(value);
+        self
+    }
+
+    /// Host-supplied `REMOTE_USER`, or `None` when omitted.
+    pub fn remote_user(&self) -> Option<&'a [u8]> {
+        self.remote_user
     }
 
     /// Opt in to a host-selected effective `UNIQUE_ID` while retaining the
