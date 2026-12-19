@@ -413,7 +413,8 @@ def _summary(outcomes: list[dict[str, Any]]) -> str:
 
 def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         rust: Path, native: Path, output: Path, profile: Path,
-        stage_runner: Path, host_receipt: Path | None = None) -> dict[str, Any]:
+        stage_runner: Path, host_receipt: Path | None = None,
+        inventory_prevalidated: bool = False) -> dict[str, Any]:
     receipt_evidence = None
     if host_receipt is not None:
         # Bind the stage-pair evidence to the same validated effective profile
@@ -430,7 +431,24 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         receipt_evidence = {"sha256": hashlib.sha256(raw_receipt).hexdigest(),
                             "effective_profile_sha256": receipt["effective_profile_sha256"],
                             "tree_fingerprint": receipt.get("tree_fingerprint")}
-    inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal)
+    snapshot = None
+    if inventory_prevalidated:
+        # The bounded parent batch already performed the full-tree validation.
+        # Re-read and bind the exact manifest bytes, but retain all selected
+        # source/test/stage checks in read_inventory.
+        snapshot = InventorySnapshot.__new__(InventorySnapshot)
+        raw = manifest_path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        try:
+            pinned = json.loads(raw, object_pairs_hook=_unique)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SourceError("invalid inventory JSON") from error
+        if digest != INVENTORY_SHA256 or not isinstance(pinned, dict) or pinned.get("root") != str(source_root):
+            raise SourceError("prevalidated inventory bytes/root mismatch")
+        snapshot.inventory, snapshot.current_rows = pinned, {}
+        snapshot.manifest_sha256, snapshot.root = digest, source_root
+    inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal,
+                                     snapshot=snapshot)
     output.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest_path.read_bytes()
     source_bytes = (source_root.resolve(strict=True) / source_path).read_bytes()
@@ -648,10 +666,12 @@ def main() -> None:
     parser.add_argument("--profile", type=Path, default=Path("verification/crs_offline/fixed-startup-profile.conf"))
     parser.add_argument("--host-receipt", type=Path,
                         help="validated host-profile receipt passed through by actual_batch")
+    parser.add_argument("--inventory-prevalidated", action="store_true",
+                        help="parent already performed complete inventory/tree validation")
     args = parser.parse_args()
     result = run(args.manifest, args.source_root, args.source_path, args.ordinal,
                  args.rust, args.native, args.output, args.profile, args.stage_runner,
-                 args.host_receipt)
+                 args.host_receipt, args.inventory_prevalidated)
     print(json.dumps({"output": str(args.output / "original-stage-pair.json"),
                       "source": result["source"],
                       "stage_count": result["stage_count"],
