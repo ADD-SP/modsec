@@ -69,7 +69,8 @@ int main(int argc, char **argv) {
     try {
         if (argc != 2) throw std::runtime_error("explicit profile file required");
         char magic[4];
-        if (!std::cin.read(magic,4) || std::string(magic,4)!="MEX1") throw std::runtime_error("invalid magic");
+        if (!std::cin.read(magic,4) || (std::string(magic,4)!="MEX1" && std::string(magic,4)!="MEX2")) throw std::runtime_error("invalid magic");
+        const bool request_prefix = std::string(magic,4)=="MEX2";
         const auto count=number();
         if (!count || count>10000) throw std::runtime_error("invalid transaction count");
         modsecurity::ModSecurity engine;
@@ -108,9 +109,10 @@ int main(int argc, char **argv) {
             auto method=bytes(), uri=bytes(), protocol=bytes();
             auto remote=bytes(), remote_port=bytes(), server=bytes(), server_port=bytes();
             auto request_headers=headers(); auto body=bytes();
-            auto status=number(); auto response_protocol=bytes();
-            auto response_headers=headers(); auto response_body=bytes();
-            if (status<100 || status>599) throw std::runtime_error("invalid status");
+            uint32_t status=0; std::string response_protocol, response_body;
+            std::vector<std::pair<std::string,std::string>> response_headers;
+            if (!request_prefix) { status=number(); response_protocol=bytes(); response_headers=headers(); response_body=bytes();
+                if (status<100 || status>599) throw std::runtime_error("invalid status"); }
             // Python validates all NUL-terminated public API arguments before dispatch.
             auto label="explicit-"+std::to_string(ordinal);
             modsecurity::Transaction tx(&engine,&rules,label.c_str(),nullptr);
@@ -124,6 +126,7 @@ int main(int argc, char **argv) {
             phase(ordinal,tx,"REQUEST_HEADERS",tx.processRequestHeaders());
             std::cout << "APPEND_REQUEST_BODY\t" << ordinal << "\t" << tx.appendRequestBody(reinterpret_cast<const unsigned char *>(body.data()),body.size()) << "\n";
             phase(ordinal,tx,"REQUEST_BODY",tx.processRequestBody());
+            if (request_prefix) { std::cout << "PREFIX_END\t" << ordinal << "\t" << tx.m_id << "\n"; continue; }
             for (const auto &h : response_headers) std::cout << "ADD_RESPONSE_HEADER\t" << ordinal << "\t"
                 << tx.addResponseHeader(reinterpret_cast<const unsigned char *>(h.first.data()),h.first.size(),reinterpret_cast<const unsigned char *>(h.second.data()),h.second.size()) << "\n";
             phase(ordinal,tx,"RESPONSE_HEADERS",tx.processResponseHeaders(status,response_protocol));

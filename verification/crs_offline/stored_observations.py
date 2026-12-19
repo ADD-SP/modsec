@@ -11,6 +11,7 @@ from typing import Any
 
 PHASES = ("CONNECTION", "REQUEST_HEADERS", "REQUEST_BODY", "RESPONSE_HEADERS",
           "RESPONSE_BODY", "LOGGING")
+REQUEST_PREFIX_PHASES = PHASES[:3]
 
 
 class ObservationError(ValueError):
@@ -36,7 +37,8 @@ def parse_stored_snapshots(raw: bytes, producer: str, expected_count: int) -> li
             if current is not None or len(fields) != 3 or fields[1] != str(len(rows)) or not fields[2]:
                 raise ObservationError("missing, duplicate, or reordered TX")
             current = {"ordinal": len(rows), "transaction_id": fields[2],
-                       "phases": [], "phase_messages": {}, "snapshots": []}
+                       "phases": [], "phase_messages": {}, "snapshots": [],
+                       "request_prefix": False}
         elif tag == "PHASE":
             if current is None or len(fields) != (5 if producer == "rust" else 11):
                 raise ObservationError("malformed or unbound phase")
@@ -95,6 +97,15 @@ def parse_stored_snapshots(raw: bytes, producer: str, expected_count: int) -> li
                 raise ObservationError("incomplete or mismatched transaction boundary")
             rows.append(current)
             current = None
+        elif tag == "PREFIX_END":
+            if (current is None or fields != ["PREFIX_END", str(current["ordinal"]),
+                                               current["transaction_id"]] or
+                    current["phases"] != list(REQUEST_PREFIX_PHASES) or
+                    [row["phase"] for row in current["snapshots"]] != list(REQUEST_PREFIX_PHASES)):
+                raise ObservationError("incomplete or mismatched request-prefix boundary")
+            current["request_prefix"] = True
+            rows.append(current)
+            current = None
         elif tag in {"VERSION", "LOAD", "CONFIG", "SOURCE", "CALLBACK", "URI",
                      "ADD_REQUEST_HEADER", "APPEND_REQUEST_BODY", "ADD_RESPONSE_HEADER",
                      "APPEND_RESPONSE_BODY", "SUBMIT_REQUEST_BODY", "SUBMIT_RESPONSE_BODY",
@@ -104,4 +115,6 @@ def parse_stored_snapshots(raw: bytes, producer: str, expected_count: int) -> li
             raise ObservationError("unknown transcript record: " + tag)
     if current is not None or len(rows) != expected_count:
         raise ObservationError("missing, truncated, or extra transaction")
+    if len({row["request_prefix"] for row in rows}) > 1:
+        raise ObservationError("mixed complete and request-prefix transactions")
     return rows

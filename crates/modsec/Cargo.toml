@@ -13,6 +13,7 @@ peg = "=0.8.4"
 sha1 = { version = "=0.11.0", default-features = false }
 md-5 = { version = "=0.11.0", default-features = false }
 pcre2 = "=0.2.11"
+pcre2-sys = "=0.2.10"
 json-event-parser = { version = "=0.3.0", default-features = false }
 roxmltree = { version = "=0.20.0", default-features = false, features = ["std"] }
 nix = { version = "=0.29.0", default-features = false, features = ["time"] }
@@ -48,3 +49,7 @@ path = "../../verification/legacy-body-submission/baseline.rs"
 [[example]]
 name = "audit_missing_facts"
 path = "../../verification/audit-missing-facts/client.rs"
+
+[[example]]
+name = "own_rule_expiry_probe"
+path = "../../verification/own-rule-expiry/rust.rs"

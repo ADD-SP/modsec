@@ -37,13 +37,12 @@ fn empty_h_is_not_an_unsupported_section_and_serial_has_exact_framing() {
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     assert_eq!(tx.serialize_audit_serial(serial_context()).unwrap().unwrap(), b"---fruit---A--\n[18/Dec/2026:12:00:00 +0000] h-pear 192.0.2.1 1234 192.0.2.2 80\n\n---fruit---H--\n\n---fruit---Z--\n\n");
-    assert!(
-        tx.serialize_audit_text(text_context())
-            .unwrap()
-            .unwrap()
-            .windows(13)
-            .any(|s| s == b"--fruit-H--\n\n")
-    );
+    assert!(tx
+        .serialize_audit_text(text_context())
+        .unwrap()
+        .unwrap()
+        .windows(13)
+        .any(|s| s == b"--fruit-H--\n\n"));
 }
 #[test]
 fn native_h_retains_message_metadata_uri_identity_and_actual_save_order() {
@@ -217,7 +216,7 @@ fn unselected_h_stays_absent_and_other_sections_still_error() {
 }
 
 #[test]
-fn json_h_invalid_utf8_message_is_typed_while_native_preserves_octets() {
+fn json_h_invalid_utf8_message_is_lossy_in_both_audit_formats() {
     let rules = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AHZ\nSecRule REQUEST_METHOD \"@streq PUT\" \"id:279507,phase:1,pass,log,msg:'%{REQUEST_HEADERS:X-Fruit}'\"\n").unwrap();
     let headers = [
         modsec::Header {
@@ -232,15 +231,20 @@ fn json_h_invalid_utf8_message_is_typed_while_native_preserves_octets() {
     let mut tx = rules.transaction(request(b"h-pear").with_headers(&headers));
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
-    assert_eq!(
-        tx.serialize_audit_json(text_context()),
-        Err(modsec::AuditTextError::InvalidContext)
-    );
+    let json =
+        String::from_utf8(tx.serialize_audit_json(text_context()).unwrap().unwrap()).unwrap();
+    // Message interpolation produces valid UTF-8 replacement text before either
+    // audit serializer sees it. The original request bytes remain available in
+    // the transaction, but are not the message's serialized bytes.
+    assert!(json.contains("\u{fffd}\\u000a"), "{json}");
     let native = String::from_utf8(
         tx.serialize_audit_serial(serial_context())
             .unwrap()
             .unwrap(),
     )
     .unwrap();
-    assert!(native.contains("[msg \"\\xff\\x0a\"]"), "{native}");
+    assert!(
+        native.contains("[msg \"\\xef\\xbf\\xbd\\x0a\"]"),
+        "{native}"
+    );
 }

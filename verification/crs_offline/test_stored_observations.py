@@ -21,7 +21,35 @@ def transcript(producer, ids=(73101,)):
     return ("\n".join(rows) + "\n").encode()
 
 
+def prefix_transcript(producer, count=1):
+    rows = []
+    for ordinal in range(count):
+        tx = f"tx-{ordinal}"
+        rows.append(f"TX\t{ordinal}\t{tx}")
+        for phase in ("CONNECTION", "REQUEST_HEADERS", "REQUEST_BODY"):
+            rows.append((f"PHASE\t{ordinal}\t{tx}\t{phase}\t4f6b28436f6e74696e756529"
+                         if producer == "rust" else
+                         f"PHASE\t{ordinal}\t{tx}\t{phase}\t1\t0\t200\t0\t0\t-\t-"))
+            ids = "73101" if phase != "CONNECTION" else ""
+            if ids:
+                rows.append(f"MESSAGE\t{ordinal}\t{tx}\t{phase}\t0\t73101\t2\t7061796c6f6164")
+            rows.append(f"STORED\t{ordinal}\t{tx}\t{phase}\t{int(bool(ids))}\t{ids}")
+        rows.append(f"PREFIX_END\t{ordinal}\t{tx}")
+    return ("\n".join(rows) + "\n").encode()
+
+
 class StoredObservationsTests(unittest.TestCase):
+    def test_request_prefix_is_partial_for_both_producers_and_multistage(self):
+        for producer in ("rust", "native"):
+            with self.subTest(producer=producer):
+                rows = parse_stored_snapshots(prefix_transcript(producer, 2), producer, 2)
+                self.assertEqual([row["request_prefix"] for row in rows], [True, True])
+                self.assertEqual(rows[0]["phases"], ["CONNECTION", "REQUEST_HEADERS", "REQUEST_BODY"])
+                self.assertEqual(rows[0]["snapshots"][-1]["ids"], [73101])
+                with self.assertRaises(ObservationError):
+                    parse_stored_snapshots(prefix_transcript(producer).replace(
+                        b"PREFIX_END\t0\ttx-0\n", b""), producer, 1)
+
     def test_complete_empty_and_ordered_duplicate_snapshots_for_both_clients(self):
         for producer in ("rust", "native"):
             with self.subTest(producer=producer):

@@ -1,0 +1,4 @@
+SecRuleEngine On
+SecAction "id:987001,phase:1,initcol:ip=198.51.100.71,setvar:IP.marker=first,initcol:ip=198.51.100.72,pass,nolog"
+SecRule IP:marker "@streq first" "id:987002,phase:1,deny,status:419"
+SecRule IP:marker "@streq last" "id:987003,phase:1,deny,status:420"

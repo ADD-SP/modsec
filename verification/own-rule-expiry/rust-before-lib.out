@@ -1,0 +1,26 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 7.57s
+     Running unittests src/lib.rs (target/debug/build/modsec/d5d6b459d6495dd9/out/modsec-d5d6b459d6495dd9)
+
+running 1 test
+test persistent_collection_integration_tests::ip_macro_in_own_logdata_reads_previously_bound_value_before_expiry ... FAILED
+
+failures:
+
+---- persistent_collection_integration_tests::ip_macro_in_own_logdata_reads_previously_bound_value_before_expiry stdout ----
+
+thread 'persistent_collection_integration_tests::ip_macro_in_own_logdata_reads_previously_bound_value_before_expiry' (1185) panicked at crates/modsec/src/lib.rs:11093:9:
+assertion `left == right` failed
+  left: Some("d=")
+ right: Some("d=pear")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    persistent_collection_integration_tests::ip_macro_in_own_logdata_reads_previously_bound_value_before_expiry
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 381 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --lib`
