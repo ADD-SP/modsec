@@ -64,8 +64,8 @@ class ActualBatchTests(unittest.TestCase):
   self.assertNotIn('--inventory-prevalidated',result['rows'][0]['command'])
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
-  def bad(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'fault'})()
-  with patch.object(actual_batch.subprocess,'run',bad):
+  def bad(*args,**kwargs): raise RuntimeError('fault')
+  with patch('original_stage_pair.run',bad):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertEqual(r['rows'][0]['status'],'failed'); self.assertEqual(r['rows'][0]['stderr'],'fault')
  def test_failed_child_report_is_retained_but_not_counted_as_execution(self):
