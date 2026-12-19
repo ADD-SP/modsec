@@ -16,8 +16,8 @@ class ResumeJobTest(unittest.TestCase):
         def run(argv, **kwargs):
             calls.append(argv)
             shard=json.loads(Path(argv[argv.index('--selection')+1]).read_text())
-            output=Path(argv[argv.index('--output')+1])
-            output.write_text(json.dumps({'status':'complete','rows':[dict(x,status='observed') for x in shard]}))
+            output=Path(argv[argv.index('--output')+1]); output.mkdir(parents=True)
+            (output/'batch-report.json').write_text(json.dumps({'status':'complete','rows':[dict(x,status='observed') for x in shard]}))
             class P: returncode=0; stdout=''; stderr=''
             return P()
         return run
@@ -63,8 +63,8 @@ class ResumeJobTest(unittest.TestCase):
             def missing_later(argv, **kwargs):
                 calls.append(argv)
                 shard=json.loads(Path(argv[argv.index('--selection')+1]).read_text())
-                output=Path(argv[argv.index('--output')+1])
-                output.write_text(json.dumps({'status':'complete','rows':[dict(shard[0],status='observed')]}))
+                output=Path(argv[argv.index('--output')+1]); output.mkdir(parents=True)
+                (output/'batch-report.json').write_text(json.dumps({'status':'complete','rows':[dict(shard[0],status='observed')]}))
                 class P: returncode=0; stdout=''; stderr=''
                 return P()
             state=root/'state'
@@ -74,7 +74,8 @@ class ResumeJobTest(unittest.TestCase):
             def complete(argv, **kwargs):
                 calls.append(argv)
                 shard=json.loads(Path(argv[argv.index('--selection')+1]).read_text())
-                Path(argv[argv.index('--output')+1]).write_text(json.dumps({'status':'complete','rows':[dict(x,status='observed') for x in shard]}))
+                output=Path(argv[argv.index('--output')+1]); output.mkdir(parents=True)
+                (output/'batch-report.json').write_text(json.dumps({'status':'complete','rows':[dict(x,status='observed') for x in shard]}))
                 class P: returncode=0; stdout=''; stderr=''
                 return P()
             with patch.object(resumable_job.subprocess,'run',complete):

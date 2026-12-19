@@ -75,8 +75,11 @@ def run_job(*, plan: Path, state_dir: Path, revision: str, batch_size: int,
         shard = pending[start:start+batch_size]
         shard_file = state_dir / f'shard-{len(state["attempts"]):06d}.json'
         shard_file.write_text(json.dumps(shard, indent=2)+'\n')
-        report = state_dir / f'report-{len(state["attempts"]):06d}.json'
-        argv = [*command, '--selection', str(shard_file), '--output', str(report)]
+        # actual_batch's --output is a directory, not a report filename. Keep
+        # each attempt isolated so a failed invocation cannot reuse old output.
+        report_dir = state_dir / f'output-{len(state["attempts"]):06d}'
+        report = report_dir / 'batch-report.json'
+        argv = [*command, '--selection', str(shard_file), '--output', str(report_dir)]
         try:
             proc = subprocess.run(argv, capture_output=True, text=True)
             record = {'identities': shard, 'argv': argv, 'returncode':proc.returncode,
