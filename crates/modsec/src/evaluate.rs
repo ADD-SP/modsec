@@ -1847,56 +1847,69 @@ pub(super) fn request_headers(
                                     )?;
                                     let candidate = transformed.as_ref();
                                     let matched = match operator {
-                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
-                            MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
-                                    MethodOperator::String(op) => {
-                                        op.evaluate(candidate, operator_parameter)
-                                    }
-                                    MethodOperator::Numeric(op) => {
-                                        op.evaluate(candidate, operator_parameter)
-                                    }
-                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                    MethodOperator::ValidateByteRange(range) => {
-                                        range.matches(candidate)
-                                    }
-                                    MethodOperator::ValidateUrlEncoding => {
-                                        crate::validation::invalid_url_encoding(candidate)
-                                    }
-                                    MethodOperator::ValidateUtf8Encoding => {
-                                        crate::validation::invalid_utf8_encoding(candidate)
-                                    }
-                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                    MethodOperator::DetectSqli => {
-                                        crate::detector::detect_sqli(candidate)?
-                                    }
-                                    MethodOperator::DetectXss => {
-                                        crate::detector::detect_xss(candidate)?
-                                    }
-                                    MethodOperator::Custom(operator) => operator
-                                        .try_evaluate(candidate, operator_parameter)
-                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                    MethodOperator::Regex { regex, .. } => {
-                                        let found = match_regex_operand(
-                                            operator,
-                                            regex,
-                                            parameter.as_bytes(),
-                                            operator_parameter,
-                                            candidate,
-                                            &mut *state,
-                                            member_capture,
-                                        )?;
-                                        let yes = found.is_some();
-                                        if member_capture
-                                            && yes
-                                            && (chain_member || captures.is_none())
-                                        {
-                                            captures = found;
-                                            capture_subject = Some(candidate.to_vec());
+                                        MethodOperator::UnconditionalMatch => {
+                                            crate::operators::unconditional_match()
                                         }
-                                        yes
-                                    }
-                                };
+                                        MethodOperator::NoMatch => crate::operators::no_match(),
+                                        MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
+                                        MethodOperator::String(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Numeric(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Phrase(matcher) => {
+                                            matcher.is_match(candidate)
+                                        }
+                                        MethodOperator::ValidateByteRange(range) => {
+                                            range.matches(candidate)
+                                        }
+                                        MethodOperator::ValidateUrlEncoding => {
+                                            crate::validation::invalid_url_encoding(candidate)
+                                        }
+                                        MethodOperator::ValidateUtf8Encoding => {
+                                            crate::validation::invalid_utf8_encoding(candidate)
+                                        }
+                                        MethodOperator::IpMatch(matcher) => {
+                                            matcher.evaluate(candidate)
+                                        }
+                                        MethodOperator::DetectSqli => {
+                                            crate::detector::detect_sqli(candidate)?
+                                        }
+                                        MethodOperator::DetectXss => {
+                                            crate::detector::detect_xss(candidate)?
+                                        }
+                                        MethodOperator::Custom(operator) => invoke_custom_operator(
+                                            operator.as_ref(),
+                                            candidate,
+                                            operator_parameter,
+                                            observer,
+                                            transaction_id,
+                                            phase,
+                                            rule.id,
+                                            selector.as_bytes(),
+                                        )?,
+                                        MethodOperator::Regex { regex, .. } => {
+                                            let found = match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                operator_parameter,
+                                                candidate,
+                                                &mut *state,
+                                                member_capture,
+                                            )?;
+                                            let yes = found.is_some();
+                                            if member_capture
+                                                && yes
+                                                && (chain_member || captures.is_none())
+                                            {
+                                                captures = found;
+                                                capture_subject = Some(candidate.to_vec());
+                                            }
+                                            yes
+                                        }
+                                    };
                                     any |= crate::operators::negate(matched, *negated);
                                     if matched {
                                         // The selector addresses an entry in the plural
@@ -1942,56 +1955,69 @@ pub(super) fn request_headers(
                                     )?;
                                     let candidate = transformed.as_ref();
                                     let matched = match operator {
-                                    MethodOperator::Custom(op) => op
-                                        .try_evaluate(candidate, operator_parameter)
-                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                    MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
-                            MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
-                                    MethodOperator::String(op) => {
-                                        op.evaluate(candidate, operator_parameter)
-                                    }
-                                    MethodOperator::Numeric(op) => {
-                                        op.evaluate(candidate, parameter.as_bytes())
-                                    }
-                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
-                                    MethodOperator::ValidateByteRange(range) => {
-                                        range.matches(candidate)
-                                    }
-                                    MethodOperator::ValidateUrlEncoding => {
-                                        crate::validation::invalid_url_encoding(candidate)
-                                    }
-                                    MethodOperator::ValidateUtf8Encoding => {
-                                        crate::validation::invalid_utf8_encoding(candidate)
-                                    }
-                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
-                                    MethodOperator::DetectSqli => {
-                                        crate::detector::detect_sqli(candidate)?
-                                    }
-                                    MethodOperator::DetectXss => {
-                                        crate::detector::detect_xss(candidate)?
-                                    }
-                                    MethodOperator::Regex { regex, .. } => {
-                                        let found = match_regex_operand(
-                                            operator,
-                                            regex,
-                                            parameter.as_bytes(),
-                                            operator_parameter,
+                                        MethodOperator::Custom(op) => invoke_custom_operator(
+                                            op.as_ref(),
                                             candidate,
-                                            &mut *state,
-                                            member_capture,
-                                        )?;
-                                        let matched = found.is_some();
-                                        if member_capture
-                                            && matched
-                                            && (chain_member || captures.is_none())
-                                        {
-                                            captures = found;
-                                            capture_subject = Some(candidate.to_vec());
+                                            operator_parameter,
+                                            observer,
+                                            transaction_id,
+                                            phase,
+                                            rule.id,
+                                            selector.as_bytes(),
+                                        )?,
+                                        MethodOperator::UnconditionalMatch => {
+                                            crate::operators::unconditional_match()
                                         }
-                                        matched
-                                    }
-                                };
+                                        MethodOperator::NoMatch => crate::operators::no_match(),
+                                        MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
+                                        MethodOperator::String(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Numeric(op) => {
+                                            op.evaluate(candidate, parameter.as_bytes())
+                                        }
+                                        MethodOperator::Phrase(matcher) => {
+                                            matcher.is_match(candidate)
+                                        }
+                                        MethodOperator::ValidateByteRange(range) => {
+                                            range.matches(candidate)
+                                        }
+                                        MethodOperator::ValidateUrlEncoding => {
+                                            crate::validation::invalid_url_encoding(candidate)
+                                        }
+                                        MethodOperator::ValidateUtf8Encoding => {
+                                            crate::validation::invalid_utf8_encoding(candidate)
+                                        }
+                                        MethodOperator::IpMatch(matcher) => {
+                                            matcher.evaluate(candidate)
+                                        }
+                                        MethodOperator::DetectSqli => {
+                                            crate::detector::detect_sqli(candidate)?
+                                        }
+                                        MethodOperator::DetectXss => {
+                                            crate::detector::detect_xss(candidate)?
+                                        }
+                                        MethodOperator::Regex { regex, .. } => {
+                                            let found = match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                operator_parameter,
+                                                candidate,
+                                                &mut *state,
+                                                member_capture,
+                                            )?;
+                                            let matched = found.is_some();
+                                            if member_capture
+                                                && matched
+                                                && (chain_member || captures.is_none())
+                                            {
+                                                captures = found;
+                                                capture_subject = Some(candidate.to_vec());
+                                            }
+                                            matched
+                                        }
+                                    };
                                     any |= crate::operators::negate(matched, *negated);
                                     if matched && matched_context.is_none() {
                                         matched_context = Some((
@@ -2671,83 +2697,105 @@ pub(super) fn request_headers(
                                         // rule capture (literal headers can retain the first hit).
                                         let mut header_candidate_captures = None;
                                         let matched = match operator {
-                                        MethodOperator::String(crate::operators::StringOperator::Contains)
-                                            if argument_substring_eligible && !multi_match
-                                                && !has_target_updates && !operator_parameter.is_empty() => {
-                                            substring_offset = candidate.windows(operator_parameter.len())
-                                                .position(|window| window == operator_parameter);
-                                            substring_offset.is_some()
-                                        }
-                                        MethodOperator::Custom(op) => op
-                                            .try_evaluate(candidate, operator_parameter)
-                                            .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
-                                        MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
-                            MethodOperator::NoMatch => crate::operators::no_match(),
-                            MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
-                                        MethodOperator::String(op) => {
-                                            op.evaluate(candidate, operator_parameter)
-                                        }
-                                        MethodOperator::Numeric(op) => {
-                                            op.evaluate(candidate, operator_parameter)
-                                        }
-                                        MethodOperator::Phrase(matcher) => {
-                                            matcher.is_match(candidate)
-                                        }
-                                        MethodOperator::ValidateByteRange(range) => {
-                                            range.matches(candidate)
-                                        }
-                                        MethodOperator::ValidateUrlEncoding => {
-                                            crate::validation::invalid_url_encoding(candidate)
-                                        }
-                                        MethodOperator::ValidateUtf8Encoding => {
-                                            crate::validation::invalid_utf8_encoding(candidate)
-                                        }
-                                        MethodOperator::IpMatch(matcher) => {
-                                            matcher.evaluate(candidate)
-                                        }
-                                        MethodOperator::DetectSqli => {
-                                            crate::detector::detect_sqli(candidate)?
-                                        }
-                                        MethodOperator::DetectXss => {
-                                            crate::detector::detect_xss(candidate)?
-                                        }
-                                        MethodOperator::Regex { regex, .. } => {
-                                            let found = match_regex_operand(
-                                                operator,
-                                                regex,
-                                                parameter.as_bytes(),
-                                                operator_parameter,
-                                                candidate,
-                                                &mut *state,
-                                            member_capture,
-                                            )?;
-                                            let matched = found.is_some();
-                                            if member_capture && header_projection.is_some() {
-                                                header_candidate_captures = found.clone();
-                                            }
-                                            if member_capture
-                                                && matched
-                                                && (ordinary_query_effects
-                                                    || has_tx_target_updates
-                                                    || updated_argument_count
-                                                    || ordinary_bare_query_capture
-                                                    || standalone_argument_name_pattern
-                                                    || argument_value_pattern_effects
-                                                    || standalone_form_values
-                                                    || standalone_combined_values
-                                                    || literal_combined_values
-                                                    || chain_member
-                                                    || captures.is_none()
-                                                    || header_projection.is_some_and(|header| !header.keyed || header.pattern)
-                                                    || standalone_uri_rounds
-                                                    || multi_match)
+                                            MethodOperator::String(
+                                                crate::operators::StringOperator::Contains,
+                                            ) if argument_substring_eligible
+                                                && !multi_match
+                                                && !has_target_updates
+                                                && !operator_parameter.is_empty() =>
                                             {
-                                                captures = found;
-                                                capture_subject = Some(candidate.to_vec());
+                                                substring_offset = candidate
+                                                    .windows(operator_parameter.len())
+                                                    .position(|window| {
+                                                        window == operator_parameter
+                                                    });
+                                                substring_offset.is_some()
                                             }
-                                            matched
-                                        }
-                                    };
+                                            MethodOperator::Custom(op) => invoke_custom_operator(
+                                                op.as_ref(),
+                                                candidate,
+                                                operator_parameter,
+                                                observer,
+                                                transaction_id,
+                                                phase,
+                                                rule.id,
+                                                selector.as_bytes(),
+                                            )?,
+                                            MethodOperator::UnconditionalMatch => {
+                                                crate::operators::unconditional_match()
+                                            }
+                                            MethodOperator::NoMatch => crate::operators::no_match(),
+                                            MethodOperator::GeoLookup => {
+                                                state.lookup_geo(candidate)?
+                                            }
+                                            MethodOperator::String(op) => {
+                                                op.evaluate(candidate, operator_parameter)
+                                            }
+                                            MethodOperator::Numeric(op) => {
+                                                op.evaluate(candidate, operator_parameter)
+                                            }
+                                            MethodOperator::Phrase(matcher) => {
+                                                matcher.is_match(candidate)
+                                            }
+                                            MethodOperator::ValidateByteRange(range) => {
+                                                range.matches(candidate)
+                                            }
+                                            MethodOperator::ValidateUrlEncoding => {
+                                                crate::validation::invalid_url_encoding(candidate)
+                                            }
+                                            MethodOperator::ValidateUtf8Encoding => {
+                                                crate::validation::invalid_utf8_encoding(candidate)
+                                            }
+                                            MethodOperator::IpMatch(matcher) => {
+                                                matcher.evaluate(candidate)
+                                            }
+                                            MethodOperator::DetectSqli => {
+                                                crate::detector::detect_sqli(candidate)?
+                                            }
+                                            MethodOperator::DetectXss => {
+                                                crate::detector::detect_xss(candidate)?
+                                            }
+                                            MethodOperator::Regex { regex, .. } => {
+                                                let found = match_regex_operand(
+                                                    operator,
+                                                    regex,
+                                                    parameter.as_bytes(),
+                                                    operator_parameter,
+                                                    candidate,
+                                                    &mut *state,
+                                                    member_capture,
+                                                )?;
+                                                let matched = found.is_some();
+                                                if member_capture && header_projection.is_some() {
+                                                    header_candidate_captures = found.clone();
+                                                }
+                                                if member_capture
+                                                    && matched
+                                                    && (ordinary_query_effects
+                                                        || has_tx_target_updates
+                                                        || updated_argument_count
+                                                        || ordinary_bare_query_capture
+                                                        || standalone_argument_name_pattern
+                                                        || argument_value_pattern_effects
+                                                        || standalone_form_values
+                                                        || standalone_combined_values
+                                                        || literal_combined_values
+                                                        || chain_member
+                                                        || captures.is_none()
+                                                        || header_projection.is_some_and(
+                                                            |header| {
+                                                                !header.keyed || header.pattern
+                                                            },
+                                                        )
+                                                        || standalone_uri_rounds
+                                                        || multi_match)
+                                                {
+                                                    captures = found;
+                                                    capture_subject = Some(candidate.to_vec());
+                                                }
+                                                matched
+                                            }
+                                        };
                                         let effective_match =
                                             if matches!(operator, MethodOperator::Phrase(_)) {
                                                 matched
