@@ -5,7 +5,7 @@ fn libinjection_fingerprint_capture_reaches_later_tx_rule() {
     let rules = Engine.load(
         "SecRuleEngine On\n\
          SecRule ARGS \"@detectSQLi\" \"id:1201,phase:2,capture,pass,t:trim,setvar:tx.sqli_hit=1\"\n\
-         SecRule TX:sqli_hit \"@eq 1\" \"id:1202,phase:2,deny,status:403\"\n",
+         SecRule TX:0 \"@streq f(f(f\" \"id:1202,phase:2,deny,status:403\"\n",
     ).unwrap();
     let headers = [Header {
         name: b"Content-Type",
