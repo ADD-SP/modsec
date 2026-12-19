@@ -444,24 +444,9 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         receipt_evidence = {"sha256": hashlib.sha256(raw_receipt).hexdigest(),
                             "effective_profile_sha256": receipt["effective_profile_sha256"],
                             "tree_fingerprint": receipt.get("tree_fingerprint")}
-    snapshot = None
-    if hashlib.sha256(manifest_path.read_bytes()).hexdigest() == INVENTORY_SHA256:
-        # For the immutable pinned inventory, validate the selected source and
-        # its freshly parsed record below. Batch orchestration validates the
-        # complete tree once before dispatch; no caller-controlled bypass exists.
-        snapshot = InventorySnapshot.__new__(InventorySnapshot)
-        raw = manifest_path.read_bytes()
-        digest = hashlib.sha256(raw).hexdigest()
-        try:
-            pinned = json.loads(raw, object_pairs_hook=_unique)
-        except (UnicodeDecodeError, json.JSONDecodeError) as error:
-            raise SourceError("invalid inventory JSON") from error
-        if digest != INVENTORY_SHA256 or not isinstance(pinned, dict) or pinned.get("root") != str(source_root):
-            raise SourceError("prevalidated inventory bytes/root mismatch")
-        snapshot.inventory, snapshot.current_rows = pinned, {}
-        snapshot.manifest_sha256, snapshot.root = digest, source_root
-    inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal,
-                                     snapshot=snapshot)
+    # A standalone invocation has no authority to assume batch validation has
+    # happened. Always validate the complete fixture tree here.
+    inventory, test = read_inventory(manifest_path, source_root, source_path, ordinal)
     output.mkdir(parents=True, exist_ok=False)
     manifest_bytes = manifest_path.read_bytes()
     source_bytes = (source_root.resolve(strict=True) / source_path).read_bytes()
