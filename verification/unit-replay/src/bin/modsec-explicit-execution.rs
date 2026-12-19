@@ -50,7 +50,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut input = io::stdin().lock();
     let mut magic = [0; 4];
     input.read_exact(&mut magic)?;
-    if &magic != b"MEX1" {
+    let request_prefix = &magic == b"MEX2";
+    if !request_prefix && &magic != b"MEX1" {
         return Err("invalid magic".into());
     }
     let count = number(&mut input)?;
@@ -118,13 +119,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         let server_port = bytes(&mut input)?;
         let raw_headers = headers(&mut input)?;
         let body = bytes(&mut input)?;
-        let status = u16::try_from(number(&mut input)?)?;
-        if !(100..=599).contains(&status) {
-            return Err("invalid response status".into());
-        }
-        let response_protocol = bytes(&mut input)?;
-        let raw_response_headers = headers(&mut input)?;
-        let response_body = bytes(&mut input)?;
+        let (status, response_protocol, raw_response_headers, response_body) = if request_prefix {
+            (None, Vec::new(), Vec::new(), Vec::new())
+        } else {
+            let status = u16::try_from(number(&mut input)?)?;
+            if !(100..=599).contains(&status) { return Err("invalid response status".into()); }
+            (Some(status), bytes(&mut input)?, headers(&mut input)?, bytes(&mut input)?)
+        };
         let headers: Vec<_> = raw_headers
             .iter()
             .map(|(name, value)| Header { name, value })
@@ -197,10 +198,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             hex(format!("{:?}", tx.set_request_body(&body)).as_bytes())
         );
         phase!("REQUEST_BODY", tx.process_request_body());
+        if request_prefix {
+            println!("PREFIX_END\t{ordinal}\t{}", tx.observer_transaction_id());
+            continue;
+        }
         // Response metadata is attached only at the host response boundary.
         for (name, result) in [
             ("headers", tx.attach_response_headers(&response_headers)),
-            ("status", tx.attach_response_status(status)),
+            ("status", tx.attach_response_status(status.ok_or("missing response status")?)),
             ("protocol", tx.attach_response_protocol(&response_protocol)),
         ] {
             println!(
