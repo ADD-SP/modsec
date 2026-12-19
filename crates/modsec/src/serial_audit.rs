@@ -28,6 +28,7 @@ impl std::error::Error for SerialAuditError {
 
 /// Append-only sink. Opening a path is an explicit host action; engine config alone
 /// never opens it. Calls are synchronous and serialize through `&mut self`.
+#[derive(Debug)]
 pub struct SerialAuditSink {
     path: PathBuf,
     file: File,
