@@ -48,6 +48,63 @@ class SourceError(ValueError):
     """Invalid inventory, source binding, or stage input."""
 
 
+class InventorySnapshot:
+    """Validated immutable inventory for one manifest/tree version.
+
+    Snapshot construction performs the expensive whole-tree parser pass once;
+    `select` still rechecks selected source bytes and record identity on every use.
+    Callers must construct a new snapshot for a new batch (never persist globally).
+    """
+    __slots__ = ("inventory", "current_rows", "manifest_sha256", "root")
+
+    def __init__(self, path: Path, source_root: Path,
+                 expected_sha256: str = INVENTORY_SHA256):
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != expected_sha256:
+            raise SourceError(f"inventory SHA-256 mismatch: {digest}")
+        try:
+            inventory = json.loads(raw, object_pairs_hook=_unique)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise SourceError("invalid inventory JSON") from error
+        if not isinstance(inventory, dict) or inventory.get("root") != str(source_root):
+            raise SourceError("inventory root does not match selected source root")
+        try:
+            from inventory import inventory as generate_inventory
+            current = generate_inventory(source_root)
+        except (OSError, ValueError) as error:
+            raise SourceError("could not regenerate complete source inventory") from error
+        old_rows = inventory.get("files", [])
+        historical = {r.get("path"): r for r in old_rows if isinstance(r, dict)}
+        fresh_rows = current.get("files", [])
+        fresh = {r.get("path"): r for r in fresh_rows if isinstance(r, dict)}
+        if len(historical) != len(old_rows) or historical.keys() != fresh.keys():
+            raise SourceError("historical inventory file set differs from current official fixture tree")
+        for name, old in historical.items():
+            new = fresh[name]
+            if old.get("sha256") != new.get("sha256"):
+                raise SourceError(f"official fixture bytes changed since pinned inventory: {name}")
+            ot, nt = old.get("tests"), new.get("tests")
+            if not isinstance(ot, list) or not isinstance(nt, list) or len(ot) != len(nt):
+                raise SourceError(f"test identity count changed since pinned inventory: {name}")
+            for a, b in zip(ot, nt):
+                if (a.get("identity") != b.get("identity") or a.get("test_id") != b.get("test_id") or
+                        len(a.get("stages", [])) != len(b.get("stages", []))):
+                    raise SourceError(f"test/stage identities changed since pinned inventory: {name}")
+                for x, y in zip(a["stages"], b["stages"]):
+                    if (x.get("identity") != y.get("identity") or
+                            x.get("expectation_present") != y.get("expectation_present") or
+                            x.get("expectation") != y.get("expectation")):
+                        raise SourceError(f"stage identity/expectation changed since pinned inventory: {name}")
+        self.inventory, self.current_rows = inventory, fresh
+        self.manifest_sha256, self.root = digest, source_root
+
+    def select(self, source_root: Path, source_path: str, ordinal: int) -> tuple[dict[str, Any], dict[str, Any]]:
+        if source_root != self.root:
+            raise SourceError("inventory snapshot source root changed")
+        return _select_snapshot(self, source_root, source_path, ordinal)
+
+
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
@@ -58,50 +115,25 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 
 def read_inventory(path: Path, source_root: Path, source_path: str,
-                   ordinal: int, expected_sha256: str = INVENTORY_SHA256) -> tuple[dict[str, Any], dict[str, Any]]:
+                   ordinal: int, expected_sha256: str = INVENTORY_SHA256,
+                   snapshot: InventorySnapshot | None = None) -> tuple[dict[str, Any], dict[str, Any]]:
     """Bind one test by path/hash/ordinal and verify the original YAML bytes."""
-    raw = path.read_bytes()
-    digest = hashlib.sha256(raw).hexdigest()
-    if digest != expected_sha256:
-        raise SourceError(f"inventory SHA-256 mismatch: {digest}")
-    try:
-        inventory = json.loads(raw, object_pairs_hook=_unique)
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise SourceError("invalid inventory JSON") from error
-    if not isinstance(inventory, dict) or inventory.get("root") != str(source_root):
-        raise SourceError("inventory root does not match selected source root")
+    if snapshot is None:
+        snapshot = InventorySnapshot(path, source_root, expected_sha256)
+    elif (snapshot.manifest_sha256 != hashlib.sha256(path.read_bytes()).hexdigest()
+          or snapshot.root != source_root):
+        raise SourceError("inventory snapshot is stale for manifest/root")
+    return snapshot.select(source_root, source_path, ordinal)
+
+
+def _select_snapshot(snapshot: InventorySnapshot, source_root: Path, source_path: str,
+                     ordinal: int) -> tuple[dict[str, Any], dict[str, Any]]:
+    inventory = snapshot.inventory
+    current_rows = snapshot.current_rows
     # Bind the historical inventory to the current official fixture tree. The
     # parser's current output may differ from the pinned original inventory;
     # compare identities and expectations globally, but allow execution only
     # for selected stages whose original input is byte-for-byte unchanged.
-    try:
-        from inventory import inventory as generate_inventory
-        current = generate_inventory(source_root)
-    except (OSError, ValueError) as error:
-        raise SourceError("could not regenerate complete source inventory") from error
-    historical_rows = {row.get("path"): row for row in inventory.get("files", [])
-                       if isinstance(row, dict)}
-    current_rows = {row.get("path"): row for row in current.get("files", [])
-                    if isinstance(row, dict)}
-    if len(historical_rows) != len(inventory.get("files", [])) or historical_rows.keys() != current_rows.keys():
-        raise SourceError("historical inventory file set differs from current official fixture tree")
-    for name, old_row in historical_rows.items():
-        fresh = current_rows[name]
-        if old_row.get("sha256") != fresh.get("sha256"):
-            raise SourceError(f"official fixture bytes changed since pinned inventory: {name}")
-        old_tests, fresh_tests = old_row.get("tests"), fresh.get("tests")
-        if not isinstance(old_tests, list) or not isinstance(fresh_tests, list) or len(old_tests) != len(fresh_tests):
-            raise SourceError(f"test identity count changed since pinned inventory: {name}")
-        for old_test, fresh_test in zip(old_tests, fresh_tests):
-            if (old_test.get("identity") != fresh_test.get("identity") or
-                    old_test.get("test_id") != fresh_test.get("test_id") or
-                    len(old_test.get("stages", [])) != len(fresh_test.get("stages", []))):
-                raise SourceError(f"test/stage identities changed since pinned inventory: {name}")
-            for old_stage, fresh_stage in zip(old_test["stages"], fresh_test["stages"]):
-                if (old_stage.get("identity") != fresh_stage.get("identity") or
-                        old_stage.get("expectation_present") != fresh_stage.get("expectation_present") or
-                        old_stage.get("expectation") != fresh_stage.get("expectation")):
-                    raise SourceError(f"stage identity/expectation changed since pinned inventory: {name}")
     matches = [row for row in inventory.get("files", [])
                if isinstance(row, dict) and row.get("path") == source_path]
     if len(matches) != 1 or matches[0].get("status") != "parsed":
