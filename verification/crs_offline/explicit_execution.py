@@ -317,40 +317,67 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
     if not isinstance(document, list) or len(document) > 10000:
         raise ValueError('record document must be a list, max 10000')
     frames, records = [], []
-    prefix_modes = set()
+    prefix_frames, response_frames = [], []
     for ordinal, record in enumerate(document):
         try:
             frame = encode(record)
             prefix = record.get('request_prefix', False)
-            prefix_modes.add(prefix)
             records.append({'source_ordinal': ordinal, 'identity': record['identity'],
-                            'execution_ordinal': len(frames), 'dispatch': 'ready',
+                            'execution_ordinal': None, 'dispatch': 'ready',
                             'request_prefix': prefix, 'expectations': 'held', 'compatibility': 'held'})
-            frames.append(frame)
+            (prefix_frames if prefix else response_frames).append((ordinal, frame))
         except ValueError as error:
             records.append({'source_ordinal': ordinal, 'dispatch': 'held', 'reason': str(error),
                             'expectations': 'held', 'compatibility': 'held'})
-    if len(prefix_modes) > 1:
-        raise ValueError('mixed full-response and request-prefix records must be executed separately')
-    request_prefix = prefix_modes == {True}
-    frame = (b'MEX2' if request_prefix else b'MEX1') + struct.pack('>I', len(frames)) + b''.join(frames)
-    (output / 'input.mex1').write_bytes(frame)
+    execution_frames = sorted(prefix_frames + response_frames)
+    frames = [item[1] for item in execution_frames]
+    for execution_ordinal, (source_ordinal, _) in enumerate(execution_frames):
+        records[source_ordinal]['execution_ordinal'] = execution_ordinal
+    # Public wire protocols are batch-wide. Run each representability class
+    # separately, then restore observations to stable source/execution indices.
+    batches = [('request_prefix', prefix_frames, b'MEX2'),
+               ('full_response', response_frames, b'MEX1')]
+    transport = b''.join(
+        magic + struct.pack('>I', len(items)) + b''.join(item[1] for item in items)
+        for _, items, magic in batches if items)
+    (output / 'input.mex1').write_bytes(transport)
     clients = {}
     for name, client in [('rust', rust), ('native', native)]:
         argv = [str(Path(client).resolve()), str(profile.resolve())]
         if not frames:
             clients[name] = {'dispatch': 'held', 'reason': 'no representable explicit records'}
             continue
-        try:
-            process = subprocess.run(argv, input=frame, capture_output=True, timeout=180, cwd=ROOT, check=False)
-            stdout, stderr, code = process.stdout, process.stderr, process.returncode
-            state = 'observed'
-        except subprocess.TimeoutExpired as error:
-            stdout, stderr, code = error.stdout or b'', error.stderr or b'', None
-            state = 'held_timeout'
-        except OSError as error:
-            stdout, stderr, code = b'', str(error).encode(), None
-            state = 'held_launch_error'
+        stdout_parts, stderr_parts, code, state = [], [], 0, 'observed'
+        offsets = {}
+        for mode, items, magic in batches:
+            if not items:
+                continue
+            batch_frame = magic + struct.pack('>I', len(items)) + b''.join(item[1] for item in items)
+            offsets[mode] = [source for source, _ in items]
+            try:
+                process = subprocess.run(argv, input=batch_frame, capture_output=True, timeout=180, cwd=ROOT, check=False)
+                stdout_parts.append((mode, process.stdout)); stderr_parts.append(process.stderr)
+                code = max(code, process.returncode)
+            except subprocess.TimeoutExpired as error:
+                stdout_parts.append((mode, error.stdout or b'')); stderr_parts.append(error.stderr or b'')
+                code, state = None, 'held_timeout'
+            except OSError as error:
+                stdout_parts.append((mode, b'')); stderr_parts.append(str(error).encode())
+                code, state = None, 'held_launch_error'
+        stdout_lines = []
+        for mode, data in stdout_parts:
+            source_rows = offsets.get(mode, [])
+            source_to_execution = {source: records[source]['execution_ordinal'] for source in source_rows}
+            for line in data.splitlines(keepends=True):
+                fields = line.split(b'\t')
+                if len(fields) > 1 and fields[1].isdigit():
+                    local = int(fields[1])
+                    if local < len(source_rows):
+                        fields[1] = str(source_to_execution[source_rows[local]]).encode()
+                        line = b'\t'.join(fields)
+                stdout_lines.append(line)
+        stdout = b''.join(stdout_lines)
+        stderr = b''.join(stderr_parts)
         (output / (name + '.stdout')).write_bytes(stdout)
         (output / (name + '.stderr')).write_bytes(stderr)
         clients[name] = {'dispatch': state, 'argv': argv, 'returncode': code,
