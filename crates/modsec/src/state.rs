@@ -621,7 +621,14 @@ impl TransactionState {
         if name.eq_ignore_ascii_case("TX.") {
             return Ok(());
         }
-        let key = normalize_resolved_rule_name(name)?;
+        // Resolved names may contain arbitrary member bytes, but assignment
+        // destinations are still TX-qualified at the call sites. Normalize
+        // the namespace prefix without reapplying literal-name restrictions.
+        let member = name
+            .get(..3)
+            .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+            .map_or(name, |_| &name[3..]);
+        let key = normalize_resolved_rule_name(member)?;
         self.store_value(name, key, value);
         Ok(())
     }
