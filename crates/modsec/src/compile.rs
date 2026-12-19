@@ -3798,6 +3798,8 @@ pub(super) fn compile(
                                     | "MULTIPART_BOUNDARY_WHITESPACE"
                                     | "MULTIPART_UNMATCHED_BOUNDARY"
                                     | "AUTH_TYPE"
+                                    | "SESSIONID"
+                                    | "USERID"
                                     | "XML"
                                     | "WEBAPPID"
                                     | "TIME_EPOCH"
@@ -3834,6 +3836,8 @@ pub(super) fn compile(
                                         | "MULTIPART_PART_HEADERS"
                                         | "FILES"
                                         | "FILES_SIZES"
+                                        | "SESSIONID"
+                                        | "USERID"
                                         | "XML"
                                 ));
                         if !supported
