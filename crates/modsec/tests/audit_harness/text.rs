@@ -31,6 +31,8 @@ fn configured_serial_audit_prefix_precedes_generated_record() {
     assert!(record.ends_with(b"---fruitbnd---Z--\nprefix probe\n"));
     assert!(Engine.load("SecAuditLogPrefix \"unterminated\n").is_err());
     assert!(Engine.load("SecAuditLogPrefix \"bad\nvalue\"\n").is_err());
+    assert!(Engine.load("SecAuditLogPrefix\n").is_err());
+    assert!(Engine.load("SecAuditLogPrefix \"\"\n").is_err());
 }
 
 fn serial_context() -> AuditSerialContext<'static> {

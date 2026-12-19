@@ -4520,7 +4520,8 @@ impl Engine {
                         } else {
                             operand
                         };
-                        if prefix.contains('"')
+                        if prefix.is_empty()
+                            || prefix.contains('"')
                             || prefix.contains('\0')
                             || prefix.contains('\n')
                             || prefix.contains('\r')
