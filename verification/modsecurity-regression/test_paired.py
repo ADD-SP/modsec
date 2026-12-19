@@ -43,6 +43,18 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(held['outcome'], 'held')
         self.assertEqual(held['reason'], 'server_log_rendering_unavailable')
 
+    def test_ordinary_log_predicate_family_and_empty_vs_unavailable(self):
+        pcre = lambda pattern, subject: pattern in subject
+        captured_empty = dict(kind='execution', http_code=200, error=None,
+                              ordinary_log_records=[])
+        unavailable = dict(kind='execution', http_code=200, error=None)
+        self.assertEqual(paired.assertions({'debug_log': 'missing'}, captured_empty,
+                                           'rust', pcre)['debug_log']['outcome'], 'failed')
+        check = paired.assertions({'error_log': 'missing'}, unavailable,
+                                  'rust', pcre)['error_log']
+        self.assertEqual(check['outcome'], 'held')
+        self.assertIsNone(check['ordinary_record_predicate']['matched'])
+
     def test_in_memory_include_map_kats_and_receipt_order(self):
         expand = paired.expand_include_source_map
         rules, receipts = expand(['SecRuleEngine On', 'Include rules/main.conf'], {

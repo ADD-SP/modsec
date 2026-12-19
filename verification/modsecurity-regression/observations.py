@@ -33,6 +33,24 @@ def configured_audit_observation(actual, effects):
                                  diagnostics=[f for f in frames if f[0] in
                                               ('audit_init_diagnostic', 'audit_runtime_diagnostic')])
 
+def ordinary_log_predicate(value, actual, pcre):
+    """Evaluate an original log regex against structured public ordinary fields.
+
+    None means the channel was not captured; an empty record list means it was
+    captured and had no occurrences. This tests field values, not rendered logs.
+    """
+    records = actual.get('ordinary_log_records')
+    if records is None:
+        return None, None
+    fields = [field for row in records
+              for field in (row.get('message'), row.get('data'))
+              if field is not None]
+    matched = any(pcre(value.encode('utf-8', 'surrogateescape'),
+                       field.encode('utf-8', 'surrogateescape'))
+                  for field in fields)
+    return matched, fields
+
+
 def assertions(expected, actual, side, pcre):
     checks = {}
     for key, value in {**dict(http_code=200, debug_log='', error_log='', audit_log='', parser_error=''), **expected}.items():
@@ -73,34 +91,19 @@ def assertions(expected, actual, side, pcre):
                 continue
             subject = actual.get({'debug_log': 'debug', 'error_log': 'error', 'audit_log': 'audit'}[key])
             check['available'] = subject is not None
-            if key == 'error_log' and side == 'rust' and value and actual.get('ordinary_log_records') is not None:
-                fields = [field for row in actual['ordinary_log_records']
-                          for field in (row.get('message'), row.get('data')) if field is not None]
-                record_match = any(pcre(value.encode('utf-8', 'surrogateescape'),
-                                        field.encode('utf-8', 'surrogateescape'))
-                                   for field in fields)
+            if key in ('debug_log', 'error_log') and side == 'rust' and value:
+                matched, fields = ordinary_log_predicate(value, actual, pcre)
                 check['ordinary_record_predicate'] = dict(
-                    matched=record_match, fields=fields,
+                    matched=matched, fields=fields,
                     subject_contract='actual_public_ordinary_record_fields',
                     compatibility_claim=False)
-            # A predicate over a structured ordinary occurrence can be
-            # decided without pretending that it is rendered server-log text.
-            # This is positive evidence only; absence is not a negative match.
-            if (key == 'error_log' and side == 'rust' and subject is None
-                    and actual.get('ordinary_log_records') is not None and value):
-                fields = [field
-                          for row in actual['ordinary_log_records']
-                          for field in (row.get('message'), row.get('data'))
-                          if field is not None]
-                matched = any(pcre(value.encode('utf-8', 'surrogateescape'),
-                                   field.encode('utf-8', 'surrogateescape'))
-                              for field in fields)
-                check.update(observed=fields, predicate_matched=matched,
-                             predicate_outcome='passed' if matched else 'failed',
-                             outcome='passed' if matched else 'failed',
-                             subject_contract='actual_public_ordinary_record_fields',
-                             compatibility_claim=False)
-                continue
+                if subject is None and matched is not None:
+                    check.update(observed=fields, predicate_matched=matched,
+                                 predicate_outcome='passed' if matched else 'failed',
+                                 outcome='passed' if matched else 'failed',
+                                 subject_contract='actual_public_ordinary_record_fields',
+                                 compatibility_claim=False)
+                    continue
             if key == 'audit_log' and 'audit_capture' in actual:
                 check['capture'] = actual['audit_capture']
                 check['execution_kind'] = actual['kind']
