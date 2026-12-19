@@ -27,6 +27,13 @@ fn ordinary_text_has_actual_identity_match_origin_and_bytes() {
     }
     assert!(text.contains(&format!("[unique_id \"{}\"]", tx.observer_transaction_id())));
     assert_eq!(text.lines().count(), 1);
+    let records = tx.ordinary_log_records();
+    assert_eq!(records.len(), 1);
+    assert_eq!(records[0].transaction_id, tx.observer_transaction_id());
+    assert_eq!((records[0].phase, records[0].rule_id), (1, 8731));
+    assert_eq!(records[0].message, Some(b"pear".as_slice()));
+    assert_eq!(records[0].data, Some(b"apple".as_slice()));
+    assert_eq!(records[0].origin.unwrap().line, 2);
     let mut other = rules.transaction(Request::new("POST"));
     other.process_request_headers().unwrap();
     assert!(other.ordinary_server_log_text().unwrap().is_empty());
