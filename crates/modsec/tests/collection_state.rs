@@ -24,3 +24,6 @@ mod ip_count;
 
 #[path = "collection_state/ip_web_app_scope.rs"]
 mod ip_web_app_scope;
+
+#[path = "collection_state/own_rule_expiry_logdata.rs"]
+mod own_rule_expiry_logdata;
