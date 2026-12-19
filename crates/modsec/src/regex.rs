@@ -127,7 +127,8 @@ impl Regex {
         } else {
             format!("(*LIMIT_MATCH={pattern_limit}){pattern}")
         };
-        let matcher = super::pcre_match::Matcher::new(pattern.as_bytes()).map_err(RegexError::Matcher)?;
+        let matcher =
+            super::pcre_match::Matcher::new(pattern.as_bytes()).map_err(RegexError::Matcher)?;
         pcre2::bytes::RegexBuilder::new()
             .jit_if_available(true)
             .build(&budgeted)
@@ -305,7 +306,9 @@ impl Regex {
                 .map(|range| vec![Some(range)]));
         }
         if let Some(matcher) = &self.matcher {
-            return matcher.captures(subject, self.match_limit.unwrap_or(1000), 1000).map_err(RegexError::Matcher);
+            return matcher
+                .captures(subject, self.match_limit.unwrap_or(1000), 1000)
+                .map_err(RegexError::Matcher);
         }
         Ok(self
             .compiled()
@@ -330,6 +333,14 @@ impl Regex {
         &self,
         subject: &[u8],
     ) -> Result<Option<Vec<Option<Range<usize>>>>, RegexError> {
+        // Ensure the first global match uses the same transaction-configured
+        // PCRE2 limits as ordinary @rx. Subsequent iteration below preserves
+        // the existing global slot projection.
+        if let Some(matcher) = &self.matcher {
+            matcher
+                .captures(subject, self.match_limit.unwrap_or(1000), 1000)
+                .map_err(RegexError::Matcher)?;
+        }
         let mut slots = Vec::new();
         let mut stored = 0;
         for result in self

@@ -57,3 +57,17 @@
   that context ceiling. No unsafe/FFI workaround is introduced. Gap remains
   open pending a compatible safe mechanism or required independently reviewed
   FFI/unsafe work and its §6.4 evidence.
+
+## T-3423: runtime matcher integration update
+
+- **Investigated base:** `5988391216d62de373158907acd2e1c8135e7530`.
+- **Implemented:** static and expanded ordinary `@rx` use the per-call PCRE2 matcher with configured match limit and depth ceiling 1000; failures propagate as `TransactionError::Regex`. `@rxGlobal` now performs a limit-aware matcher execution before its existing capture-slot iteration.
+- **Public regression:** `cargo test -p modsec --test regex_runtime_limits` exercises public `Engine`/`Transaction` with `SecPcreMatchLimit 0`; static `@rx` and `@rxGlobal` both produce typed runtime errors rather than silently matching.
+- **Boundaries:** this proves zero-limit error propagation only, not native parity for default/positive/raised ceilings, recursion settings, TX/log effects, or high-complexity native comparison. Global capture iteration itself still uses the safe dependency iterator after the bounded preflight, so complete per-iteration enforcement remains unverified. §6.4 independent verification on the updated FFI wrapper remains required; Miri cannot execute PCRE2 FFI. Gap remains open.
+
+## T-3423: runtime matcher integration update
+
+- **Investigated base:** `5988391216d62de373158907acd2e1c8135e7530`.
+- **Implemented:** static and expanded ordinary `@rx` use the per-call PCRE2 matcher with configured match limit and depth ceiling 1000; failures propagate as `TransactionError::Regex`. `@rxGlobal` now performs a limit-aware matcher execution before its existing capture-slot iteration.
+- **Public regression:** `cargo test -p modsec --test regex_runtime_limits` exercises public `Engine`/`Transaction` with `SecPcreMatchLimit 0`; static `@rx` and `@rxGlobal` both produce typed runtime errors rather than silently matching.
+- **Boundaries:** this proves zero-limit error propagation only, not native parity for default/positive/raised ceilings, recursion settings, TX/log effects, or high-complexity native comparison. Global capture iteration itself still uses the safe dependency iterator after the bounded preflight, so complete per-iteration enforcement remains unverified. §6.4 independent verification on the updated FFI wrapper remains required; Miri cannot execute PCRE2 FFI. Gap remains open.
