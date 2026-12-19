@@ -124,6 +124,16 @@ class ActualBatchTests(unittest.TestCase):
   self.assertEqual(accounting['launch_failures'],1)
   self.assertEqual(accounting['distinct_actual_paired_executions'],0)
 
+ def test_retained_unmodified_producer_whole_test_hold_fixture(self):
+  report=json.loads((Path(__file__).parent/'fixtures/actual-batch/real-whole-test-hold.json').read_text())
+  self.assertEqual(report['schema'],'crs-original-stage-pair/1')
+  self.assertEqual(report['dispatch'],'held_whole_test_no_partial_execution')
+  self.assertEqual(report['stage_count'],1)
+  self.assertEqual(report['observations'][0]['dispatch'],'held')
+  self.assertTrue(report['observations'][0]['hold_reasons'])
+  self.assertNotIn('rust',report['observations'][0])
+  self.assertNotIn('native',report['observations'][0])
+
  def test_stage_partition_keeps_partial_evidence_separate_from_failed_launch(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
