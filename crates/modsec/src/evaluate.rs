@@ -172,6 +172,9 @@ fn observe_variable_failure(
                 phase,
                 rule_id,
                 kind: crate::ExtensionFailureKind::Variable,
+                context: crate::ExtensionFailureContext {
+                    selector: Some(selector),
+                },
                 selector,
                 error: &error,
             });
@@ -6088,7 +6091,20 @@ pub(super) fn request_headers(
                                 action.try_execute_with_view(context, action_request, phase)
                             }
                             .map_err(|error| {
+                                let failure = crate::ActionFailure::into_transaction_error(error);
                                 if let Some(observer) = observer {
+                                    let diagnostic = crate::ExtensionFailureObservation {
+                                        transaction_id,
+                                        phase: phase as u8,
+                                        rule_id: rule.id,
+                                        kind: crate::ExtensionFailureKind::Action,
+                                        context: crate::ExtensionFailureContext { selector: None },
+                                        selector: &[],
+                                        error: &failure,
+                                    };
+                                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(
+                                        || observer.on_extension_failure(diagnostic),
+                                    ));
                                     let event = crate::ActionFailureObservation {
                                         transaction_id,
                                         phase: phase as u8,
@@ -6098,7 +6114,7 @@ pub(super) fn request_headers(
                                         || observer.on_action_failure(event),
                                     ));
                                 }
-                                crate::ActionFailure::into_transaction_error(error)
+                                failure
                             })?;
                         }
                         // Native 3.0.17 accepts this control as a generic Action; it

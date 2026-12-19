@@ -818,10 +818,19 @@ pub struct ExtensionFailureObservation<'a> {
     pub rule_id: RuleId,
     /// Failed extension category.
     pub kind: ExtensionFailureKind,
+    /// Extension-specific invocation context. Selector is present only for variable providers.
+    pub context: ExtensionFailureContext<'a>,
     /// Complete target selector passed to the provider, borrowed for this call.
     pub selector: &'a [u8],
     /// Original transaction error returned to the caller after this callback.
     pub error: &'a TransactionError,
+}
+
+/// Stable call-site context for an extension failure.
+#[derive(Debug, Clone, Copy)]
+pub struct ExtensionFailureContext<'a> {
+    /// Variable selector, or None for non-variable extensions.
+    pub selector: Option<&'a [u8]>,
 }
 
 /// Supported host debug stream thresholds, independent of the file destination.
