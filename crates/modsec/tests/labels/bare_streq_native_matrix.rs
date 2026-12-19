@@ -61,12 +61,9 @@ fn adjacent_quoted_operator_and_actions_load_and_execute() {
 
     // Adjacency must not turn malformed or incomplete envelopes into valid
     // argument boundaries.
-    for bad in [
-        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"junk\"id:71004,phase:1,pass,log\"\n",
-    ] {
-        assert!(
-            Engine.load(bad).is_err(),
-            "accepted malformed arguments: {bad}"
-        );
-    }
+    let bad = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\"junk\"id:71004,phase:1,pass,log\"\n";
+    assert!(
+        Engine.load(bad).is_err(),
+        "accepted malformed arguments: {bad}"
+    );
 }
