@@ -91,13 +91,13 @@ def assertions(expected, actual, side, pcre):
                 continue
             subject = actual.get({'debug_log': 'debug', 'error_log': 'error', 'audit_log': 'audit'}[key])
             check['available'] = subject is not None
-            if key in ('debug_log', 'error_log') and side == 'rust' and value:
+            if key in ('debug_log', 'error_log') and value:
                 matched, fields = ordinary_log_predicate(value, actual, pcre)
                 check['ordinary_record_predicate'] = dict(
                     matched=matched, fields=fields,
                     subject_contract='actual_public_ordinary_record_fields',
                     compatibility_claim=False)
-                if subject is None and matched is not None:
+                if matched is not None:
                     check.update(observed=fields, predicate_matched=matched,
                                  predicate_outcome='passed' if matched else 'failed',
                                  outcome='passed' if matched else 'failed',
