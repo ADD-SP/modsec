@@ -1,9 +1,22 @@
-import json, tempfile, unittest
+import json, tempfile, unittest, sys
 from pathlib import Path
 from unittest.mock import patch
 import actual_batch
 
 class ActualBatchTests(unittest.TestCase):
+ def test_cli_output_contract_is_directory_with_batch_report(self):
+  with tempfile.TemporaryDirectory() as td:
+   root=Path(td); selection=root/'selection.json'; selection.write_text('[]')
+   output=root/'producer-output'
+   result={'schema':'crs-actual-batch/2','status':'complete','rows':[]}
+   args=['actual_batch.py','--manifest',str(root/'manifest'),'--source-root',str(root),
+    '--selection',str(selection),'--output',str(output),'--rust','r','--native','n',
+    '--stage-runner','s','--profile',str(root/'profile')]
+   with patch.object(sys,'argv',args), patch.object(actual_batch,'run_batch',return_value=result):
+    actual_batch.main()
+   self.assertTrue(output.is_dir())
+   self.assertEqual(json.loads((output/'batch-report.json').read_text()),result)
+
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); self.d=Path(self.tmp.name)
   self.manifest=self.d/'inventory.json'; self.profile=self.d/'profile'; self.profile.write_text('profile')
