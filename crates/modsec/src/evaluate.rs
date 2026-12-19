@@ -612,6 +612,18 @@ impl<'a> RuleDebugTrace<'a> {
         }
     }
 
+    fn enabled(&self, level: u8) -> bool {
+        let observer_threshold = match self.ruleset.debug_observation_level {
+            crate::DebugObservationLevel::Off => 0,
+            crate::DebugObservationLevel::Execution => 4,
+            crate::DebugObservationLevel::Audit => 5,
+            crate::DebugObservationLevel::RuleProcessing => 9,
+        };
+        (self.ruleset.phase_observer.is_some() && level <= observer_threshold)
+            || (self.ruleset.debug_log.is_some()
+                && i32::from(level) <= self.ruleset.debug_log_level)
+    }
+
     fn before_rule(&mut self, index: usize, phase: u8) {
         while let Some(rule) = self.ruleset.debug_removed_rules.get(self.next) {
             if rule.before_index > index {
@@ -780,7 +792,8 @@ impl<'a> RuleDebugTrace<'a> {
         // slice: level 9 is the only public opt-in for sensitive target data.
         // The caller supplies the concrete expanded target (rather than the
         // configured selector), which preserves multi-target attribution.
-        if ordinary_debug_rule(rule)
+        if self.enabled(9)
+            && ordinary_debug_rule(rule)
             && matches!(&rule.condition, RuleCondition::RequestVariables { .. })
         {
             let target = target.escape_ascii().to_string();
