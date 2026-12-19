@@ -45,9 +45,14 @@ def ordinary_log_predicate(value, actual, pcre):
     fields = [field for row in records
               for field in (row.get('message'), row.get('data'))
               if field is not None]
-    matched = any(pcre(value.encode('utf-8', 'surrogateescape'),
-                       field.encode('utf-8', 'surrogateescape'))
-                  for field in fields)
+    # The original REG predicates commonly select a rendered ordinary record
+    # token (e.g. [msg "pear"]). Evaluate its equivalent against the actual
+    # structured message field, without manufacturing or claiming a log line.
+    pattern = value.encode('utf-8', 'surrogateescape')
+    matched = any(pcre(pattern, field.encode('utf-8', 'surrogateescape')) for field in fields)
+    matched = matched or any(
+        pcre(pattern, ('[msg "' + row['message'] + '"]').encode('utf-8', 'surrogateescape'))
+        for row in records if row.get('message') is not None)
     return matched, fields
 
 
@@ -97,6 +102,7 @@ def assertions(expected, actual, side, pcre):
                 # captured endpoint channel, preserving None (unavailable) and
                 # '' (captured empty) as distinct outcomes.
                 records = actual.get('ordinary_log_records')
+                structured_records = records is not None
                 if records is None and subject is not None:
                     records = [dict(message=subject, data=None)]
                 matched, fields = ordinary_log_predicate(
@@ -105,7 +111,7 @@ def assertions(expected, actual, side, pcre):
                     matched=matched, fields=fields,
                     subject_contract='actual_public_ordinary_record_fields',
                     compatibility_claim=False)
-                if matched is not None:
+                if matched is not None and structured_records:
                     check.update(observed=fields, predicate_matched=matched,
                                  predicate_outcome='passed' if matched else 'failed',
                                  outcome='passed' if matched else 'failed',
