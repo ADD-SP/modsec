@@ -312,6 +312,17 @@ def replay(record, rust_binary, native_binary, pcre=execute.matcher.pcre_search,
                 actual.update(debug=bytes.fromhex(debug_hex).decode('utf-8', 'surrogateescape'), error=None, messages=bytes.fromhex(messages_hex).decode('utf-8', 'surrogateescape').splitlines())
                 if full is not None:
                     actual['public_host_observations'] = [line.split('\t') for line in host_observation.splitlines()]
+                    # Keep each actual occurrence and its optional byte fields;
+                    # do not flatten missing fields into empty strings.
+                    ordinary = [f for f in actual['public_host_observations'] if f[0] == 'ordinary_log_record']
+                    if any(len(f) != 7 for f in ordinary):
+                        raise ValueError('rust_ordinary_log_record_frame')
+                    actual['ordinary_log_records'] = [dict(
+                        transaction_id=int(f[1]), phase=int(f[2]), rule_id=int(f[3]),
+                        origin=bytes.fromhex(f[4]).decode('utf-8', 'surrogateescape'),
+                        message=None if f[5] == '-' else bytes.fromhex(f[5][1:]),
+                        data=None if f[6] == '-' else bytes.fromhex(f[6][1:]))
+                        for f in ordinary]
                     server = [f for f in actual['public_host_observations'] if f[0] == 'server_error']
                     if len(server) > 1 or any(len(f) != 2 for f in server):
                         raise ValueError('rust_server_error_frame')

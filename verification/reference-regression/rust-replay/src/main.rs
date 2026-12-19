@@ -610,6 +610,24 @@ fn process_with_full_observations(
                     ));
                 }
             }
+            // Preserve the actual public ordinary-channel occurrences as a
+            // distinct byte-framed observation. `None` is not an empty value.
+            for record in tx.ordinary_log_records() {
+                let origin = record.origin.map_or_else(String::new, |o| format!("{o:?}"));
+                host.push_str(&format!(
+                    "ordinary_log_record\t{}\t{}\t{}\t{}\t{}\t{}\n",
+                    record.transaction_id,
+                    record.phase,
+                    record.rule_id,
+                    encode(origin.as_bytes()),
+                    record
+                        .message
+                        .map_or_else(|| "-".to_owned(), |v| format!("+{}", encode(v))),
+                    record
+                        .data
+                        .map_or_else(|| "-".to_owned(), |v| format!("+{}", encode(v))),
+                ));
+            }
             let context = modsec::AuditTextContext {
                 transaction_id: "reg-observed-1",
                 boundary: "regboundary",
