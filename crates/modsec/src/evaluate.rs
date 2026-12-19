@@ -7210,6 +7210,15 @@ pub(super) fn request_headers(
                     } else {
                         message
                     };
+                    // Preserve bytes for messages created without a rule template
+                    // (for example defaults installed by actions). Explicitly
+                    // expanded templates above retain their original octets.
+                    if retained_message_bytes.is_none() {
+                        retained_message_bytes = message
+                            .message
+                            .as_deref()
+                            .map(|text| text.as_bytes().to_vec());
+                    }
                     if let Some(template) = rule
                         .action_update_logdata
                         .as_ref()
