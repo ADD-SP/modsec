@@ -193,6 +193,7 @@ dependencies = [
  "md-5",
  "nix",
  "pcre2",
+ "pcre2-sys",
  "peg",
  "roxmltree",
  "sha1",
