@@ -4511,7 +4511,10 @@ impl Engine {
                         // an unquoted operand (including internal whitespace).
                         let prefix = if operand.starts_with('"') {
                             if operand.len() < 2 || !operand.ends_with('"') {
-                                return Err(LoadError::new(line, "invalid SecAuditLogPrefix value"));
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecAuditLogPrefix value",
+                                ));
                             }
                             &operand[1..operand.len() - 1]
                         } else {
@@ -6158,6 +6161,18 @@ pub struct RequestHeaderMatchCandidate {
     pub matched: Vec<u8>,
 }
 
+fn apply_audit_log_prefix(record: &mut Vec<u8>, prefix: &[u8]) {
+    if prefix.is_empty() || record.is_empty() {
+        return;
+    }
+    let mut prefixed = Vec::with_capacity(record.len() + prefix.len() * 4);
+    for line in record.split_inclusive(|byte| *byte == b'\n') {
+        prefixed.extend_from_slice(prefix);
+        prefixed.extend_from_slice(line);
+    }
+    *record = prefixed;
+}
+
 impl<'s, 'r> Transaction<'s, 'r> {
     /// Opt this transaction into an explicit host-owned environment scope.
     /// Cloned handles may be attached to transactions created from any ruleset
@@ -7405,13 +7420,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");
-        if !self.ruleset.audit_log_prefix.is_empty() {
-            let mut prefixed =
-                Vec::with_capacity(self.ruleset.audit_log_prefix.len() + bytes.len());
-            prefixed.extend_from_slice(&self.ruleset.audit_log_prefix);
-            prefixed.extend_from_slice(&bytes);
-            return Ok(Some(prefixed));
-        }
+        apply_audit_log_prefix(&mut bytes, &self.ruleset.audit_log_prefix);
         Ok(Some(bytes))
     }
 
@@ -7657,13 +7666,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"---Z--\n\n");
-        if !self.ruleset.audit_log_prefix.is_empty() {
-            let mut prefixed =
-                Vec::with_capacity(self.ruleset.audit_log_prefix.len() + bytes.len());
-            prefixed.extend_from_slice(&self.ruleset.audit_log_prefix);
-            prefixed.extend_from_slice(&bytes);
-            return Ok(Some(prefixed));
-        }
+        apply_audit_log_prefix(&mut bytes, &self.ruleset.audit_log_prefix);
         Ok(Some(bytes))
     }
 
