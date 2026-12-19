@@ -145,7 +145,13 @@ impl Matcher {
 }
 
 fn compile_error(code: i32, offset: usize) -> MatchError {
-    if code == pcre2_sys::PCRE2_ERROR_NOMEMORY {
+    // Compile's public API reports failures through its positive compile-error
+    // namespace. In upstream 10.46, ERR21 (COMPILE_ERROR_BASE + 21 = 121,
+    // PCRE2_ERROR_HEAP_FAILED) is used for failed compiler allocations. The
+    // negative NOMEMORY code belongs to other APIs (including match-time
+    // allocation); it is retained for bindings/versions that report it here.
+    if code == pcre2_sys::PCRE2_ERROR_NOMEMORY || code == pcre2_sys::PCRE2_ERROR_HEAP_FAILED as i32
+    {
         MatchError::Allocation
     } else {
         MatchError::Compile { code, offset }
@@ -181,6 +187,10 @@ mod tests {
     fn compile_oom_is_classified_as_allocation_failure() {
         assert_eq!(
             compile_error(pcre2_sys::PCRE2_ERROR_NOMEMORY, 0),
+            MatchError::Allocation
+        );
+        assert_eq!(
+            compile_error(pcre2_sys::PCRE2_ERROR_HEAP_FAILED as i32, 0),
             MatchError::Allocation
         );
         assert_eq!(
