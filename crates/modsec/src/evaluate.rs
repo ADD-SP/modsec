@@ -5659,8 +5659,8 @@ pub(super) fn request_headers(
                 // Standalone rule metadata is projected before any rule actions.
                 // Keep this frozen record: later actions (notably expirevar) may
                 // mutate a collection referenced by the rule's own metadata.
-                let pre_action_metadata = (!rule.chain && !rule.multi_match)
-                    .then(|| message_record.clone());
+                let pre_action_metadata =
+                    (!rule.chain && !rule.multi_match).then(|| message_record.clone());
                 // Keep the selected collection projection available while ordinary
                 // slash-selected request-header actions copy plural macros into TX.
                 // Other selector routes retain their existing replay-specific context.

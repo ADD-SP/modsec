@@ -10973,8 +10973,18 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
         tx.process_request_headers().unwrap();
         // The two-rule oracle control reports label= because initcol and
         // setvar share a SecAction; this is distinct from the seeded control.
-        assert!(tx.messages().iter().any(|message| message.message.as_deref() == Some("label=")));
-        assert_eq!(rules.collections().get(Collection::Ip, "127.0.0.1:label").unwrap(), None);
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("label="))
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
+        );
     }
 
     #[test]
@@ -10982,8 +10992,18 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
         let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9523,phase:1,initcol:ip='127.0.0.1',pass,nolog\"\nSecAction \"id:9524,phase:1,setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9525,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
         let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
         tx.process_request_headers().unwrap();
-        assert!(tx.messages().iter().any(|message| message.message.as_deref() == Some("label=apple")));
-        assert_eq!(rules.collections().get(Collection::Ip, "127.0.0.1:label").unwrap(), None);
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("label=apple"))
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
+        );
     }
 
     #[test]
