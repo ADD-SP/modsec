@@ -82,6 +82,21 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',invoke):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'held',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertIn('held',r['rows'][0]['failure'])
+  # The unmodified stage-pair producer emits pre-execution holds as dispatch
+  # metadata; compatibility is intentionally absent until comparison runs.
+  # Preserve this exact report shape as a known-answer accounting regression.
+  def dispatch_held(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   held={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':1},
+         'dispatch':'held','hold_reasons':['dependency unavailable']}
+   (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
+    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,'observations':[
+     {'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},'compatibility':'compatible','rust':{'phase_returns':[0]},'native':{'phase_returns':[0]}}, held]}))
+   return type('P',(),{'returncode':0,'stdout':b'ok','stderr':b''})()
+  with patch.object(actual_batch.subprocess,'run',dispatch_held):
+   r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'dispatch-held',Path('r'),Path('n'),Path('s'),self.profile)
+  self.assertEqual(r['accounting']['held_or_incomplete_stages'],1)
+  self.assertEqual(r['accounting']['distinct_actual_executions_by_side'],{'rust':1,'native':1})
   def wrong(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
    (dest/'original-stage-pair.json').write_text(json.dumps({'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':'elsewhere','sha256':'a'*64,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':2,'observations':[{'evidence_complete':True,'compatibility':'compatible'}]*2}))
