@@ -55,6 +55,20 @@ class AdmissionTests(unittest.TestCase):
         self.assertEqual(check['outcome'], 'held')
         self.assertIsNone(check['ordinary_record_predicate']['matched'])
 
+    def test_common_predicate_contract_scores_both_endpoint_channels(self):
+        pcre = lambda pattern, subject: pattern in subject
+        for side in ('native', 'rust'):
+            positive = paired.assertions({'error_log': 'pear'},
+                dict(kind='execution', http_code=200, error='fruit pear'), side, pcre)['error_log']
+            negative = paired.assertions({'error_log': 'apple'},
+                dict(kind='execution', http_code=200, error='fruit pear'), side, pcre)['error_log']
+            empty = paired.assertions({'error_log': 'pear'},
+                dict(kind='execution', http_code=200, error='', ordinary_log_records=[]), side, pcre)['error_log']
+            absent = paired.assertions({'error_log': 'pear'},
+                dict(kind='execution', http_code=200, error=None), side, pcre)['error_log']
+            self.assertEqual((positive['outcome'], negative['outcome'], empty['outcome'], absent['outcome']),
+                             ('passed', 'failed', 'failed', 'held'))
+
     def test_in_memory_include_map_kats_and_receipt_order(self):
         expand = paired.expand_include_source_map
         rules, receipts = expand(['SecRuleEngine On', 'Include rules/main.conf'], {

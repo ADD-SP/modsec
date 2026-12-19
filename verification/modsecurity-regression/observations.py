@@ -91,8 +91,16 @@ def assertions(expected, actual, side, pcre):
                 continue
             subject = actual.get({'debug_log': 'debug', 'error_log': 'error', 'audit_log': 'audit'}[key])
             check['available'] = subject is not None
-            if key in ('debug_log', 'error_log') and value:
-                matched, fields = ordinary_log_predicate(value, actual, pcre)
+            if key in ('debug_log', 'error_log'):
+                # Run the same predicate contract for both endpoints. Structured
+                # public fields take precedence; otherwise score only an actual
+                # captured endpoint channel, preserving None (unavailable) and
+                # '' (captured empty) as distinct outcomes.
+                records = actual.get('ordinary_log_records')
+                if records is None and subject is not None:
+                    records = [dict(message=subject, data=None)]
+                matched, fields = ordinary_log_predicate(
+                    value, {**actual, 'ordinary_log_records': records}, pcre)
                 check['ordinary_record_predicate'] = dict(
                     matched=matched, fields=fields,
                     subject_contract='actual_public_ordinary_record_fields',
