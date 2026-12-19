@@ -1,8 +1,22 @@
 //! Small PCRE2 byte matcher with explicit per-call match-context limits.
 //!
 //! This FFI-backed component is intentionally independent of rule integration.
-//! Compiled code is immutable and shared; match data and contexts are local to
-//! each call, so concurrent matching needs no global synchronization.
+//! It links to PCRE2 10.x through `pcre2-sys` 0.2.10. Compiled code is
+//! immutable; match data and contexts are local to each call.
+//!
+//! # FFI ownership and unsafe inventory
+//!
+//! `Matcher::new` calls `pcre2_compile_8` with a live slice and explicit byte
+//! length, then uniquely owns the returned code pointer; its `Drop` calls
+//! `pcre2_code_free_8` exactly once. `Matcher::captures` creates a fresh
+//! `pcre2_match_context_8`, sets both limits while exclusively owned, creates
+//! pattern-sized match data, and synchronously calls `pcre2_match_8` with a
+//! live subject slice. RAII frees each allocation on every return path. Only a
+//! positive match result permits `pcre2_get_ovector_pointer_8`; the result is
+//! bounded by PCRE2's match-data capacity and only `rc` pairs are read. PCRE2
+//! `PCRE2_UNSET` is translated to `None`. The three private Drop impls free
+//! only non-null pointers returned by their corresponding allocator APIs.
+//! There are no unsafe public functions or unsafe trait implementations.
 
 use std::{fmt, ops::Range, ptr::NonNull};
 
@@ -11,7 +25,11 @@ use std::{fmt, ops::Range, ptr::NonNull};
 pub enum MatchError {
     /// PCRE2 reported its match or depth resource limit.
     LimitExceeded,
-    /// Compilation or other PCRE2 execution error code.
+    /// Invalid pattern, with PCRE2 error code and byte offset.
+    Compile { code: i32, offset: usize },
+    /// PCRE2 allocation failed.
+    Allocation,
+    /// Other PCRE2 execution/configuration error code.
     Pcre(i32),
 }
 
@@ -19,6 +37,10 @@ impl fmt::Display for MatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::LimitExceeded => f.write_str("PCRE2 match limit exceeded"),
+            Self::Compile { code, offset } => {
+                write!(f, "PCRE2 compile error {code} at byte {offset}")
+            }
+            Self::Allocation => f.write_str("PCRE2 allocation failed"),
             Self::Pcre(code) => write!(f, "PCRE2 error {code}"),
         }
     }
@@ -45,10 +67,20 @@ impl Matcher {
                 std::ptr::null_mut(),
             )
         };
-        NonNull::new(ptr).map(Self).ok_or(MatchError::Pcre(code))
+        NonNull::new(ptr)
+            .map(Self)
+            .ok_or(MatchError::Compile { code, offset })
     }
 
     /// Match a byte subject and return capture ranges, or `None` when unmatched.
+    ///
+    /// Limits are passed literally to PCRE2: zero is not a request for PCRE2's
+    /// defaults (and can therefore cause immediate limit failure). All ranges
+    /// are byte offsets into `subject`, not character indices. Vector index 0
+    /// is the whole match; index N is capture group N. Unset groups represented
+    /// before the final participating group are `None`; trailing unmatched
+    /// groups are omitted, matching PCRE2's return-count convention. Invalid
+    /// patterns and allocation failures are distinct errors.
     pub fn captures(
         &self,
         subject: &[u8],
@@ -58,7 +90,7 @@ impl Matcher {
         // SAFETY: null requests PCRE2's default general allocator.
         let context =
             NonNull::new(unsafe { pcre2_sys::pcre2_match_context_create_8(std::ptr::null_mut()) })
-                .ok_or(MatchError::Pcre(-48))?;
+                .ok_or(MatchError::Allocation)?;
         let _context = MatchContext(context);
         // SAFETY: context is live and exclusively owned by this call.
         let rc1 = unsafe { pcre2_sys::pcre2_set_match_limit_8(context.as_ptr(), match_limit) };
@@ -75,7 +107,7 @@ impl Matcher {
         let data = NonNull::new(unsafe {
             pcre2_sys::pcre2_match_data_create_from_pattern_8(self.0.as_ptr(), std::ptr::null_mut())
         })
-        .ok_or(MatchError::Pcre(-48))?;
+        .ok_or(MatchError::Allocation)?;
         let _data = MatchData(data);
         // SAFETY: all pointers refer to live objects, subject is readable for its
         // explicit length, and PCRE2 does not retain it beyond this call.
@@ -152,5 +184,67 @@ mod tests {
             m.captures(&[b'a'; 80], 1, 1000),
             Err(MatchError::LimitExceeded)
         );
+    }
+
+    #[test]
+    fn malformed_pattern_reports_byte_offset() {
+        assert!(matches!(
+            Matcher::new(b"("),
+            Err(MatchError::Compile { offset: 1, .. })
+        ));
+    }
+
+    #[test]
+    fn captures_preserve_byte_offsets_and_unset_groups() {
+        let m = Matcher::new(b"(\xff)(a)?(z)?").unwrap();
+        // Group 2 is unset, while final group 3 is also unset and therefore
+        // absent from PCRE2's return vector.
+        assert_eq!(
+            m.captures(b"\xff", 10_000, 1_000).unwrap(),
+            Some(vec![Some(0..1), Some(0..1)])
+        );
+        let m = Matcher::new(b"(a)?(b)(c)?").unwrap();
+        assert_eq!(
+            m.captures(b"b", 10_000, 1_000).unwrap(),
+            Some(vec![Some(0..1), None, Some(0..1)])
+        );
+    }
+
+    #[test]
+    fn zero_limits_are_literal_and_depth_limit_is_distinctly_triggered() {
+        let m = Matcher::new(b"abc").unwrap();
+        assert_eq!(m.captures(b"abc", 0, 1_000), Err(MatchError::LimitExceeded));
+        let nested = Matcher::new(b"((((a))))").unwrap();
+        assert_eq!(
+            nested.captures(b"a", 10_000, 1),
+            Err(MatchError::LimitExceeded)
+        );
+        assert_eq!(
+            nested.captures(b"a", 10_000, 100),
+            Ok(Some(vec![
+                Some(0..1),
+                Some(0..1),
+                Some(0..1),
+                Some(0..1),
+                Some(0..1)
+            ]))
+        );
+    }
+
+    #[test]
+    fn independent_matchers_are_safe_on_concurrent_threads() {
+        let workers: Vec<_> = (0..4)
+            .map(|_| {
+                std::thread::spawn(|| {
+                    Matcher::new(b"(x+)")
+                        .unwrap()
+                        .captures(b"xxx", 10_000, 1_000)
+                        .unwrap()
+                })
+            })
+            .collect();
+        for worker in workers {
+            assert_eq!(worker.join().unwrap(), Some(vec![Some(0..3), Some(0..3)]));
+        }
     }
 }
