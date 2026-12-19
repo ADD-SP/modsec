@@ -123,8 +123,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             (None, Vec::new(), Vec::new(), Vec::new())
         } else {
             let status = u16::try_from(number(&mut input)?)?;
-            if !(100..=599).contains(&status) { return Err("invalid response status".into()); }
-            (Some(status), bytes(&mut input)?, headers(&mut input)?, bytes(&mut input)?)
+            if !(100..=599).contains(&status) {
+                return Err("invalid response status".into());
+            }
+            (
+                Some(status),
+                bytes(&mut input)?,
+                headers(&mut input)?,
+                bytes(&mut input)?,
+            )
         };
         let headers: Vec<_> = raw_headers
             .iter()
@@ -205,7 +212,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         // Response metadata is attached only at the host response boundary.
         for (name, result) in [
             ("headers", tx.attach_response_headers(&response_headers)),
-            ("status", tx.attach_response_status(status.ok_or("missing response status")?)),
+            (
+                "status",
+                tx.attach_response_status(status.ok_or("missing response status")?),
+            ),
             ("protocol", tx.attach_response_protocol(&response_protocol)),
         ] {
             println!(
