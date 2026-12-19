@@ -206,8 +206,9 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         # Generated/normalized response headers and wire framing may change the
         # inputs observed by RESPONSE_HEADERS/RESPONSE_BODY, so they must gate
         # paired execution rather than merely decorate the report.
+        prerequisite_unavailable = len(stages) > 1 and stage["ordinal"] > 0
         response_prefix = bool(response.status is None or response.unsupported or response.errors)
-        if len(stages) > 1 and stage["ordinal"] > 0:
+        if prerequisite_unavailable:
             holds.append("prior_stage_host_response_and_session_state_unavailable")
         holds.extend(f"response_materialization_unsupported:{name}"
                      for name in response.unsupported)
@@ -269,8 +270,10 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
             "response_body": response.body,
         }
         blocking_holds = holds
-        request_prefix = response_prefix
-        execution_holds = [h for h in blocking_holds if h.startswith(("unsupported_input:", "host_unsupported:", "host_fault:", "response_error:", "go_ftw_", "request_data_", "materialization_error:", "destination_", "non_http_"))]
+        # A later stage depends on prior host/session state. A request-only
+        # replay cannot reproduce that state, even if its own request is known.
+        request_prefix = response_prefix and not prerequisite_unavailable
+        execution_holds = [h for h in blocking_holds if h.startswith(("unsupported_input:", "host_unsupported:", "host_fault:", "response_error:", "go_ftw_", "request_data_", "materialization_error:", "destination_", "non_http_", "prior_stage_host_response_and_session_state_unavailable"))]
         if execution_holds:
             detail.append({"identity": stage["identity"], "source_input": original,
                            "expectation_present": stage.get("expectation_present", False),

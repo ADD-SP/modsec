@@ -228,6 +228,17 @@ class OriginalStagePairTests(unittest.TestCase):
         self.assertIsNone(bridge_case)
         self.assertEqual(stage_wire, b"")
 
+    def test_later_stage_with_missing_prerequisite_state_is_held_not_prefix_dispatched(self):
+        first = stage(0, {"method": "GET", "uri": "/first", "version": "HTTP/1.1"})
+        later = stage(1, {"method": "GET", "uri": "/later", "version": "HTTP/1.1"})
+        records, details, _, _ = materialize_test({"stages": [first, later]})
+        self.assertEqual(len(records), 1)
+        self.assertTrue(records[0]["request_prefix"])
+        self.assertEqual([row["dispatch"] for row in details],
+                         ["partial_request_prefix", "held"])
+        self.assertIn("prior_stage_host_response_and_session_state_unavailable",
+                      details[1]["hold_reasons"])
+
     def test_explicit_mismatching_response_is_preserved_in_engine_record(self):
         source_input = {"method": "GET", "uri": "/ordinary", "response_status": 503,
                         "response_headers": [["X-Actual", "yes"]], "response_body": "actual"}

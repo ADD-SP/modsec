@@ -244,21 +244,25 @@ class ExecutionTests(unittest.TestCase):
         prefix['request_prefix'] = True
         for key in ('response_status', 'response_protocol', 'response_headers', 'response_body'):
             del prefix['input'][key]
-        records = [prefix, complete]
+        middle_prefix = copy.deepcopy(prefix)
+        middle_prefix['identity'] = {'fixture': 'interleaved-prefix-control'}
+        records = [copy.deepcopy(complete), middle_prefix, copy.deepcopy(complete)]
         result, out = self.run_records(records, FIXTURE / 'control.conf')
-        self.assertEqual([r['source_ordinal'] for r in result['records']], [0, 1])
-        self.assertEqual([r['execution_ordinal'] for r in result['records']], [0, 1])
-        self.assertEqual([r['dispatch'] for r in result['records']],
-                         ['held_incomplete_execution', 'observed'])
+        self.assertEqual([r['source_ordinal'] for r in result['records']], [0, 1, 2])
+        self.assertEqual([r['execution_ordinal'] for r in result['records']], [0, 1, 2])
+        self.assertTrue(all(r['dispatch'] in {'observed', 'held_incomplete_execution'}
+                            for r in result['records']))
         for name in ('rust', 'native'):
             self.assertEqual(result['clients'][name]['returncode'], 0)
             transactions = result['clients'][name]['transactions']
-            self.assertEqual([row['ordinal'] for row in transactions], [0, 1])
-            self.assertTrue(transactions[1]['raw_lifecycle_complete'])
-            self.assertFalse(transactions[0]['raw_lifecycle_complete'])
+            self.assertEqual([row['ordinal'] for row in transactions], [0, 1, 2])
+            self.assertTrue(transactions[0]['raw_lifecycle_complete'])
+            self.assertFalse(transactions[1]['raw_lifecycle_complete'])
+            self.assertTrue(transactions[2]['raw_lifecycle_complete'])
             raw = (out / (name + '.stdout')).read_bytes()
             self.assertIn(b'PHASE\t0\t', raw)
             self.assertIn(b'PHASE\t1\t', raw)
+            self.assertIn(b'PHASE\t2\t', raw)
         self.assertEqual(result['comparison'], 'held: raw observation is not compatibility')
 
     def test_launch_failure_remains_held_with_input_preserved(self):

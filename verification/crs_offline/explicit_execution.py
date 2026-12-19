@@ -367,13 +367,16 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
         stdout_lines = []
         for mode, data in stdout_parts:
             source_rows = offsets.get(mode, [])
-            source_to_execution = {source: records[source]['execution_ordinal'] for source in source_rows}
             for line in data.splitlines(keepends=True):
                 fields = line.split(b'\t')
                 if len(fields) > 1 and fields[1].isdigit():
                     local = int(fields[1])
                     if local < len(source_rows):
-                        fields[1] = str(source_to_execution[source_rows[local]]).encode()
+                        # Client output indices are local to each protocol
+                        # batch. Rebase through source identity, not by
+                        # assuming prefix and full-response groups align.
+                        source = source_rows[local]
+                        fields[1] = str(records[source]['execution_ordinal']).encode()
                         line = b'\t'.join(fields)
                 stdout_lines.append(line)
         stdout = b''.join(stdout_lines)
