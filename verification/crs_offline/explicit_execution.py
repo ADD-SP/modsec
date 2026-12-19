@@ -48,19 +48,24 @@ def field(raw):
 
 def encode(record):
     """Encode without defaults. Unsupported/absent fields become held, not omitted."""
-    if not isinstance(record, dict) or set(record) - {'identity', 'input', 'expectations'}:
+    if not isinstance(record, dict) or set(record) - {'identity', 'input', 'expectations', 'request_prefix'}:
         raise ValueError('record requires identity/input; unknown record fields')
     if not isinstance(record.get('identity'), dict) or not record['identity']:
         raise ValueError('explicit nonempty source identity required')
     values = record.get('input')
-    if not isinstance(values, dict) or set(values) != FIELDS:
+    request_prefix = record.get('request_prefix', False)
+    if not isinstance(request_prefix, bool):
+        raise ValueError('request_prefix must be boolean')
+    required_fields = FIELDS - ({'response_status', 'response_protocol', 'response_headers', 'response_body'}
+                                if request_prefix else set())
+    if not isinstance(values, dict) or set(values) != required_fields:
         raise ValueError('input fields must be explicit, including response; missing/extra: ' +
-                         str(sorted(FIELDS.symmetric_difference(values if isinstance(values, dict) else {}))))
-    decoded = {k: decode(values[k]) for k in FIELDS - {'headers', 'response_headers', 'response_status'}}
+                         str(sorted(required_fields.symmetric_difference(values if isinstance(values, dict) else {}))))
+    decoded = {k: decode(values[k]) for k in required_fields - {'headers', 'response_headers', 'response_status'}}
     for key in ('method', 'uri', 'protocol', 'remote_addr', 'server_addr', 'remote_port', 'server_port', 'response_protocol'):
         if b'\0' in decoded[key]:
             raise ValueError(key + ' cannot be represented by native NUL-terminated API')
-    for key in ('protocol', 'response_protocol'):
+    for key in (('protocol',) if request_prefix else ('protocol', 'response_protocol')):
         if not re.fullmatch(rb'HTTP/[0-9]+\.[0-9]+', decoded[key]):
             raise ValueError(key + ' must be explicit HTTP/numeric-version')
     for key in ('remote_addr', 'server_addr'):
@@ -72,9 +77,10 @@ def encode(record):
     for key in ('remote_port', 'server_port'):
         if not re.fullmatch(rb'[0-9]{1,5}', decoded[key]) or int(decoded[key]) > 65535:
             raise ValueError(key + ': invalid port')
-    status = values['response_status']
-    if isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599:
-        raise ValueError('explicit integer response_status 100..599 required')
+    if not request_prefix:
+        status = values['response_status']
+        if isinstance(status, bool) or not isinstance(status, int) or not 100 <= status <= 599:
+            raise ValueError('explicit integer response_status 100..599 required')
     def headers(key):
         pairs = values[key]
         if not isinstance(pairs, list) or len(pairs) > 10000:
@@ -85,10 +91,12 @@ def encode(record):
                 raise ValueError(key + ': each pair must contain name/value hex')
             out += field(decode(pair[0])) + field(decode(pair[1]))
         return out
-    return (b''.join(field(decoded[k]) for k in
+    request = (b''.join(field(decoded[k]) for k in
                     ('method', 'uri', 'protocol', 'remote_addr', 'remote_port', 'server_addr', 'server_port')) +
-            headers('headers') + field(decoded['body']) + struct.pack('>I', status) +
-            field(decoded['response_protocol']) + headers('response_headers') + field(decoded['response_body']))
+            headers('headers') + field(decoded['body']))
+    if request_prefix:
+        return request
+    return request + struct.pack('>I', status) + field(decoded['response_protocol']) + headers('response_headers') + field(decoded['response_body'])
 
 
 def observe(raw, count):
@@ -306,17 +314,23 @@ def execute(raw, output, rust, native, profile=None, host_receipt=None):
     if not isinstance(document, list) or len(document) > 10000:
         raise ValueError('record document must be a list, max 10000')
     frames, records = [], []
+    prefix_modes = set()
     for ordinal, record in enumerate(document):
         try:
             frame = encode(record)
+            prefix = record.get('request_prefix', False)
+            prefix_modes.add(prefix)
             records.append({'source_ordinal': ordinal, 'identity': record['identity'],
                             'execution_ordinal': len(frames), 'dispatch': 'ready',
-                            'expectations': 'held', 'compatibility': 'held'})
+                            'request_prefix': prefix, 'expectations': 'held', 'compatibility': 'held'})
             frames.append(frame)
         except ValueError as error:
             records.append({'source_ordinal': ordinal, 'dispatch': 'held', 'reason': str(error),
                             'expectations': 'held', 'compatibility': 'held'})
-    frame = b'MEX1' + struct.pack('>I', len(frames)) + b''.join(frames)
+    if len(prefix_modes) > 1:
+        raise ValueError('mixed full-response and request-prefix records must be executed separately')
+    request_prefix = prefix_modes == {True}
+    frame = (b'MEX2' if request_prefix else b'MEX1') + struct.pack('>I', len(frames)) + b''.join(frames)
     (output / 'input.mex1').write_bytes(frame)
     clients = {}
     for name, client in [('rust', rust), ('native', native)]:
