@@ -58,7 +58,23 @@ class InventorySnapshot:
     `select` still rechecks selected source bytes and record identity on every use.
     Callers must construct a new snapshot for a new batch (never persist globally).
     """
-    __slots__ = ("inventory", "current_rows", "manifest_sha256", "root", "_attestation")
+    __slots__ = ("inventory", "current_rows", "manifest_sha256", "root", "_attestation",
+                 "_content_digest", "_sealed")
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        if getattr(self, "_sealed", False):
+            raise AttributeError("InventorySnapshot is immutable")
+        object.__setattr__(self, name, value)
+
+    def _verify_contents(self) -> None:
+        """Detect nested mutations before trusting snapshot-derived records."""
+        try:
+            content = json.dumps([self.inventory, self.current_rows], sort_keys=True,
+                                 separators=(",", ":"), ensure_ascii=False).encode()
+        except (TypeError, ValueError, AttributeError) as error:
+            raise SourceError("inventory snapshot contents are invalid") from error
+        if hashlib.sha256(content).hexdigest() != self._content_digest:
+            raise SourceError("inventory snapshot contents changed after validation")
 
     def __init__(self, path: Path, source_root: Path,
                  expected_sha256: str = INVENTORY_SHA256):
@@ -102,8 +118,15 @@ class InventorySnapshot:
         self.inventory, self.current_rows = inventory, fresh
         self.manifest_sha256, self.root = digest, source_root
         self._attestation = _SNAPSHOT_ATTESTATION
+        content = json.dumps([inventory, fresh], sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=False).encode()
+        self._content_digest = hashlib.sha256(content).hexdigest()
+        self._sealed = True
 
     def select(self, source_root: Path, source_path: str, ordinal: int) -> tuple[dict[str, Any], dict[str, Any]]:
+        if getattr(self, "_attestation", None) is not _SNAPSHOT_ATTESTATION:
+            raise SourceError("inventory snapshot is not validated")
+        self._verify_contents()
         if source_root != self.root:
             raise SourceError("inventory snapshot source root changed")
         return _select_snapshot(self, source_root, source_path, ordinal)
@@ -128,6 +151,8 @@ def read_inventory(path: Path, source_root: Path, source_path: str,
           or snapshot.manifest_sha256 != hashlib.sha256(path.read_bytes()).hexdigest()
           or snapshot.root != source_root):
         raise SourceError("inventory snapshot is stale for manifest/root")
+    else:
+        snapshot._verify_contents()
     return snapshot.select(source_root, source_path, ordinal)
 
 

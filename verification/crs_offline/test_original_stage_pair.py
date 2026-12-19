@@ -71,6 +71,35 @@ class OriginalStagePairTests(unittest.TestCase):
             _, selected = read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
             self.assertEqual(selected["stages"][0]["input"], {"method": "GET", "uri": "/one"})
 
+    def test_snapshot_rejects_field_reassignment_and_nested_content_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "fixture.yaml").write_text(
+                "tests:\n  - test_id: first\n    stages:\n      - input: {method: GET, uri: /one}\n")
+            manifest = root / "inventory.json"
+            manifest.write_text(json.dumps(generate_inventory(root)))
+            module = __import__("original_stage_pair")
+
+            def fresh():
+                return module.InventorySnapshot(manifest, root,
+                    hashlib.sha256(manifest.read_bytes()).hexdigest())
+
+            for field, replacement in (("inventory", {}), ("current_rows", {}),
+                                       ("manifest_sha256", "0" * 64), ("root", Path("/tmp"))):
+                snapshot = fresh()
+                with self.subTest(field=field), self.assertRaises(AttributeError):
+                    setattr(snapshot, field, replacement)
+
+            snapshot = fresh()
+            snapshot.current_rows["fixture.yaml"]["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
+            with self.assertRaisesRegex(SourceError, "contents changed"):
+                read_inventory(manifest, root, "fixture.yaml", 0, snapshot=snapshot)
+
+            snapshot = fresh()
+            snapshot.inventory["files"][0]["tests"][0]["stages"][0]["input"]["uri"] = "/tampered"
+            with self.assertRaisesRegex(SourceError, "contents changed"):
+                snapshot.select(root, "fixture.yaml", 0)
+
 
     @unittest.skipUnless(Path("/opt/modsecurity-3.0.17").is_dir(),
                          "requires pinned local ModSecurity 3.0.17")
