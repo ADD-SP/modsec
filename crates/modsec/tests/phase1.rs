@@ -40,10 +40,26 @@ fn official_setuid_fixture_user_collection_setvar_is_accepted() {
         "SecRule REQUEST_HEADERS:User-Agent \"^(.*)$\" \"id:'900068',phase:1,t:none,t:sha1,t:hexEncode,setsid:%{REQUEST_COOKIES:PHPSESSID}2,nolog,pass\"\n",
         "SecRule REQUEST_HEADERS \".*\" \"id:'900022',phase:1,setvar:USER.score=+5\"\n",
     )).expect("official action-setuid.json#1 rules load");
-    let headers = [Header { name: b"Host", value: b"localhost" }, Header { name: b"User-Agent", value: b"My sweet little browser" }, Header { name: b"Cookie", value: b"PHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120" }];
+    let headers = [
+        Header {
+            name: b"Host",
+            value: b"localhost",
+        },
+        Header {
+            name: b"User-Agent",
+            value: b"My sweet little browser",
+        },
+        Header {
+            name: b"Cookie",
+            value: b"PHPSESSID=rAAAAAAA2t5uvjq435r4q7ib3vtdjq120",
+        },
+    ];
     let request = Request::with_uri(b"GET", b"/?key=value&key=other_value").with_headers(&headers);
     let mut transaction = rules.transaction(request);
-    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
 }
 
 #[path = "phase1/html_entity_tests.rs"]
