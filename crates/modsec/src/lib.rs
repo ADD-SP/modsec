@@ -908,6 +908,9 @@ pub struct TrimObservation<'a> {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a concrete error returned by a public transaction phase call.
+    /// Events are delivered synchronously and in call order; callback panics are contained.
+    fn on_transaction_error(&self, _event: TransactionErrorEvent) {}
     /// Explicitly opt into sensitive trim output. Default is disabled even when
     /// `SecDebugLogLevel` or the host debug stream is enabled. This synchronous
     /// query is panic-contained (a panic disables the signal for that candidate).
@@ -1182,6 +1185,21 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Owned diagnostic for a failed public transaction phase call.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransactionErrorEvent {
+    /// Numeric phase (1 through 5).
+    pub phase: u8,
+    /// Transaction identifier associated with the call.
+    pub transaction_id: u64,
+    /// Concrete error type name.
+    pub error_kind: &'static str,
+    /// Display-form error message.
+    pub message: String,
+    /// Display-form underlying source, when present.
+    pub source: Option<String>,
 }
 
 /// Summary of a committed host-provided response state transition.
@@ -9669,6 +9687,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.response_headers_call_count = self.response_headers_call_count.saturating_add(1);
         let result = self.process_phase_once(3);
         if let Some(observer) = &self.ruleset.phase_observer {
+            if let Err(error) = &result {
+                let event = TransactionErrorEvent {
+                    phase: 3,
+                    transaction_id: self.observer_transaction_id(),
+                    error_kind: std::any::type_name_of_val(error),
+                    message: error.to_string(),
+                    source: std::error::Error::source(error).map(ToString::to_string),
+                };
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_transaction_error(event);
+                }));
+            }
             let classification = match &result {
                 Ok(Outcome::Continue) => PhaseCallResult::Continue,
                 Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
