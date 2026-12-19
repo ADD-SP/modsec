@@ -104,6 +104,45 @@ class ActualBatchTests(unittest.TestCase):
   with patch.object(actual_batch.subprocess,'run',wrong):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'wrong',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertIn('identity',r['rows'][0]['failure'])
+
+ def test_whole_test_hold_without_observation_rows_is_partitioned(self):
+  def invoke(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
+    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},
+    'stage_count':2,'dispatch':'held_whole_test_no_partial_execution','observations':[]}
+   (dest/'original-stage-pair.json').write_text(json.dumps(report))
+   return type('P',(),{'returncode':1,'stdout':b'held','stderr':b'dependency unavailable'})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'whole-hold',
+    Path('r'),Path('n'),Path('s'),self.profile)
+  accounting=result['accounting']
+  self.assertEqual(accounting['selected_stage_count'],2)
+  self.assertEqual(accounting['stage_partition'],{'evidence_complete':0,'disagreement':0,
+   'held':2,'missing_observation':0})
+  self.assertEqual(accounting['held_stages'],2)
+  self.assertEqual(accounting['launch_failures'],1)
+  self.assertEqual(accounting['distinct_actual_paired_executions'],0)
+
+ def test_stage_partition_keeps_partial_evidence_separate_from_failed_launch(self):
+  def invoke(cmd,**kw):
+   dest=Path(cmd[6]); dest.mkdir(parents=True)
+   observed={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},
+    'evidence_complete':False,'compatibility':'disagreement','observable_results_equal':False,
+    'rust':{'phase_returns':[0]},'native':{'phase_returns':[1]}}
+   report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
+    'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
+    'observations':[observed]}
+   (dest/'original-stage-pair.json').write_text(json.dumps(report))
+   return type('P',(),{'returncode':2,'stdout':b'partial','stderr':b'failed after first stage'})()
+  with patch.object(actual_batch.subprocess,'run',invoke):
+   result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'partial-partition',
+    Path('r'),Path('n'),Path('s'),self.profile)
+  accounting=result['accounting']
+  self.assertEqual(accounting['launch_failures'],1)
+  self.assertEqual(accounting['stage_partition'],{'evidence_complete':0,'disagreement':0,
+   'held':0,'missing_observation':2})
+  self.assertEqual(accounting['distinct_actual_paired_executions'],1)
  def test_complete_flag_without_attributable_assertions_is_rejected(self):
   def invoke(cmd,**kw):
    dest=Path(cmd[6]); dest.mkdir(parents=True)
