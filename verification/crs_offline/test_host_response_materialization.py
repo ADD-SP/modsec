@@ -8,8 +8,23 @@ class DefaultResponseMaterializationTests(unittest.TestCase):
         result = materialize_response({"method": "GET", "uri": "/anything"})
         self.assertEqual((result.status, result.body, result.headers), (200, b"", ()))
         self.assertIn("server.handleDefault", result.source)
+        # This is only the application response; don't mistake the known
+        # upstream bytes for the HTTP response delivered to ModSecurity.
         self.assertIn("net_http_generated_headers_exact_values_and_order", result.unsupported)
+        self.assertIn("nginx_proxy_generated_or_normalized_headers_exact_values_and_order",
+                      result.unsupported)
         self.assertIn("wire_framing_connection_and_date_timing", result.unsupported)
+
+    def test_explicit_fixture_preserves_exact_application_bytes_but_is_not_wire_complete(self):
+        result = materialize_response({"response_status": 201,
+                                       "response_headers": [["X-First", "a"],
+                                                            ["X-Second", "b"]],
+                                       "response_body": "hé"})
+        self.assertEqual(result.status, 201)
+        self.assertEqual(result.headers, (("X-First", "a"), ("X-Second", "b")))
+        self.assertEqual(result.body, "hé".encode())
+        self.assertEqual(result.source, "explicit-fixture")
+        self.assertTrue(result.unsupported)
 
     def test_explicit_response_is_not_misrepresented_as_albedo_default(self):
         result = materialize_response({"response_status": 418, "response_body": "x",

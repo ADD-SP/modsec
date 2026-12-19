@@ -280,6 +280,7 @@ mod detector;
 mod evaluate;
 pub mod lexer;
 pub mod operators;
+pub mod pcre_match;
 pub mod phrase;
 pub mod process_clock;
 pub mod regex;
@@ -908,6 +909,9 @@ pub struct TrimObservation<'a> {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe a concrete error returned by a public transaction phase call.
+    /// Events are delivered synchronously and in call order; callback panics are contained.
+    fn on_transaction_error(&self, _event: TransactionErrorEvent) {}
     /// Explicitly opt into sensitive trim output. Default is disabled even when
     /// `SecDebugLogLevel` or the host debug stream is enabled. This synchronous
     /// query is panic-contained (a panic disables the signal for that candidate).
@@ -1182,6 +1186,21 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Owned diagnostic for a failed public transaction phase call.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TransactionErrorEvent {
+    /// Numeric phase (1 through 5).
+    pub phase: u8,
+    /// Transaction identifier associated with the call.
+    pub transaction_id: u64,
+    /// Concrete error type name.
+    pub error_kind: &'static str,
+    /// Display-form error message.
+    pub message: String,
+    /// Display-form underlying source, when present.
+    pub source: Option<String>,
 }
 
 /// Summary of a committed host-provided response state transition.
@@ -2304,6 +2323,7 @@ pub struct RuleSet {
     request_body_policy: request_body::BodyPolicy,
     request_body_json_depth_limit: usize,
     parse_xml_into_args: request_body::XmlArgsMode,
+    xml_external_entity: bool,
     response_body_mime_types_cleared: bool,
     arguments_limit: usize,
     declared_arguments_limit: Option<usize>,
@@ -2579,6 +2599,14 @@ impl RuleSet {
         self.parse_xml_into_args
     }
 
+    /// Whether `SecXMLExternalEntity` was configured as `On`.
+    ///
+    /// This is retained configuration metadata only. External entity resolution is
+    /// not implemented; enabling it does not authorize external resource access.
+    pub fn xml_external_entity_enabled(&self) -> bool {
+        self.xml_external_entity
+    }
+
     /// Return the code page selected by the successfully loaded `SecUnicodeMapFile`, if any.
     ///
     /// This reports configuration metadata only; it does not expose the mapping file
@@ -2783,6 +2811,7 @@ impl RuleSet {
             configured_audit_runtime_diagnostics: Vec::new(),
             configured_audit_identity_failure: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
+            transaction_errors: Vec::new(),
             host_state_event_count: 0,
             processed: false,
             replay_request_headers_after_logging: false,
@@ -4050,6 +4079,7 @@ impl Engine {
         let mut request_body_action = request_body::BodyLimitAction::Unspecified;
         let mut request_body_json_depth_limit = 512usize;
         let mut parse_xml_into_args = request_body::XmlArgsMode::Off;
+        let mut xml_external_entity = false;
         let mut pcre_match_limit = 1000u32;
         let mut arguments_limit = 1000usize;
         let mut declared_arguments_limit = None;
@@ -4472,6 +4502,19 @@ impl Engine {
                         };
                         continue;
                     }
+                    name if name.eq_ignore_ascii_case("SecXMLExternalEntity") => {
+                        // The XML body parser does not resolve external entities. Accept
+                        // the native configuration switch while retaining that safe default.
+                        let value = directive.body.trim();
+                        if value.eq_ignore_ascii_case("On") {
+                            xml_external_entity = true;
+                        } else if value.eq_ignore_ascii_case("Off") {
+                            xml_external_entity = false;
+                        } else {
+                            return Err(LoadError::new(line, "invalid SecXMLExternalEntity value"));
+                        }
+                        continue;
+                    }
                     name if name.eq_ignore_ascii_case("SecPcreMatchLimit") => {
                         let value = directive.body.trim();
                         // The native scanner admits decimal digits only, not
@@ -4507,15 +4550,21 @@ impl Engine {
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLogPrefix") => {
                         let operand = directive.body.trim();
-                        if operand.len() < 2 || !operand.starts_with('"') || !operand.ends_with('"')
-                        {
-                            return Err(LoadError::new(
-                                line,
-                                "SecAuditLogPrefix requires a quoted string",
-                            ));
-                        }
-                        let prefix = &operand[1..operand.len() - 1];
-                        if prefix.contains('"')
+                        // The native scanner accepts either a quoted string or
+                        // an unquoted operand (including internal whitespace).
+                        let prefix = if operand.starts_with('"') {
+                            if operand.len() < 2 || !operand.ends_with('"') {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecAuditLogPrefix value",
+                                ));
+                            }
+                            &operand[1..operand.len() - 1]
+                        } else {
+                            operand
+                        };
+                        if prefix.is_empty()
+                            || prefix.contains('"')
                             || prefix.contains('\0')
                             || prefix.contains('\n')
                             || prefix.contains('\r')
@@ -5365,6 +5414,7 @@ impl Engine {
             },
             request_body_json_depth_limit,
             parse_xml_into_args,
+            xml_external_entity,
             response_body_mime_types_cleared,
             arguments_limit,
             declared_arguments_limit,
@@ -5773,6 +5823,8 @@ pub struct Transaction<'s, 'r> {
     configured_audit_runtime_diagnostics: Vec<concurrent_audit::ConcurrentAuditError>,
     configured_audit_identity_failure: Option<EffectiveUniqueIdError>,
     observer_transaction_id: u64,
+    /// Failed public phase calls, retained in invocation order.
+    transaction_errors: Vec<TransactionErrorEvent>,
     host_state_event_count: u64,
     processed: bool,
     /// One-shot permission for an explicit host-triggered late phase-1 replay.
@@ -6154,6 +6206,18 @@ pub struct RequestHeaderMatchCandidate {
     pub matched_name: Vec<u8>,
     /// Compared field value bytes.
     pub matched: Vec<u8>,
+}
+
+fn apply_audit_log_prefix(record: &mut Vec<u8>, prefix: &[u8]) {
+    if prefix.is_empty() || record.is_empty() {
+        return;
+    }
+    let mut prefixed = Vec::with_capacity(record.len() + prefix.len() * 4);
+    for line in record.split_inclusive(|byte| *byte == b'\n') {
+        prefixed.extend_from_slice(prefix);
+        prefixed.extend_from_slice(line);
+    }
+    *record = prefixed;
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -7219,6 +7283,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .collect()
     }
 
+    /// Failed public phase calls in invocation order. Existing observer callbacks
+    /// are delivered synchronously; this owned copy remains available afterward.
+    pub fn transaction_errors(&self) -> &[TransactionErrorEvent] {
+        &self.transaction_errors
+    }
+
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
     /// This bounded increment supports selected A/Z framing, B/F headers, and
     /// C/E host-attached body bytes. Other selected parts remain explicit errors.
@@ -7403,13 +7473,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");
-        if !self.ruleset.audit_log_prefix.is_empty() {
-            let mut prefixed =
-                Vec::with_capacity(self.ruleset.audit_log_prefix.len() + bytes.len());
-            prefixed.extend_from_slice(&self.ruleset.audit_log_prefix);
-            prefixed.extend_from_slice(&bytes);
-            return Ok(Some(prefixed));
-        }
+        apply_audit_log_prefix(&mut bytes, &self.ruleset.audit_log_prefix);
         Ok(Some(bytes))
     }
 
@@ -7655,13 +7719,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"---Z--\n\n");
-        if !self.ruleset.audit_log_prefix.is_empty() {
-            let mut prefixed =
-                Vec::with_capacity(self.ruleset.audit_log_prefix.len() + bytes.len());
-            prefixed.extend_from_slice(&self.ruleset.audit_log_prefix);
-            prefixed.extend_from_slice(&bytes);
-            return Ok(Some(prefixed));
-        }
+        apply_audit_log_prefix(&mut bytes, &self.ruleset.audit_log_prefix);
         Ok(Some(bytes))
     }
 
@@ -10224,6 +10282,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.process_phase_once_with_request_inner(phase, request)
         };
         self.query_arguments = owned_query_arguments;
+        if let Err(error) = &result {
+            let event = TransactionErrorEvent {
+                phase,
+                transaction_id: self.observer_transaction_id,
+                error_kind: std::any::type_name_of_val(error),
+                message: error.to_string(),
+                source: std::error::Error::source(error).map(ToString::to_string),
+            };
+            self.transaction_errors.push(event.clone());
+            if let Some(observer) = &self.ruleset.phase_observer {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_transaction_error(event);
+                }));
+            }
+        }
         result
     }
 
@@ -10963,6 +11036,46 @@ SecRule IP:count "@streq new" "id:900034,phase:1,deny,status:403"
             tx.messages()
                 .iter()
                 .any(|message| { message.message.as_deref() == Some("mycount1 is ") })
+        );
+    }
+
+    #[test]
+    fn ip_macro_in_own_message_precedes_zero_expiry_runtime_action() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9520,phase:1,initcol:ip='127.0.0.1',setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9521,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
+        tx.process_request_headers().unwrap();
+        // The two-rule oracle control reports label= because initcol and
+        // setvar share a SecAction; this is distinct from the seeded control.
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("label="))
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
+        );
+    }
+
+    #[test]
+    fn ip_macro_in_own_message_reads_previously_bound_value_before_expiry() {
+        let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9523,phase:1,initcol:ip='127.0.0.1',pass,nolog\"\nSecAction \"id:9524,phase:1,setvar:ip.label=apple,pass,nolog\"\nSecRule REMOTE_ADDR \"@ipMatch 127.0.0.1\" \"id:9525,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0\"\n").unwrap();
+        let mut tx = rules.transaction(Request::new("GET").with_remote_addr(b"127.0.0.1"));
+        tx.process_request_headers().unwrap();
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.message.as_deref() == Some("label=apple"))
+        );
+        assert_eq!(
+            rules
+                .collections()
+                .get(Collection::Ip, "127.0.0.1:label")
+                .unwrap(),
+            None
         );
     }
 
@@ -12293,6 +12406,40 @@ mod body_declaration_case_tests {
                 .load(&format!("SecDisableBackendCompression {value}\n"))
                 .expect_err("v3.0.17 rejects enabled and malformed forms");
             assert_eq!(error.line(), 1);
+        }
+    }
+
+    #[test]
+    fn xml_external_entity_directive_loads_both_native_boolean_values() {
+        for (value, expected) in [("On", true), ("Off", false)] {
+            let rules = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRequestBodyAccess On\nSecXMLExternalEntity {value}\n"
+                ))
+                .unwrap();
+            assert_eq!(rules.xml_external_entity_enabled(), expected);
+        }
+        for (source, expected) in [
+            ("  sEcXmLeXtErNaLeNtItY   oN  \n", true),
+            ("\tSECXMLExternalEntity\tOff  \n", false),
+        ] {
+            let result = Engine.load(source);
+            assert_eq!(result.unwrap().xml_external_entity_enabled(), expected);
+        }
+        let repeated = Engine
+            .load("SecXMLExternalEntity On\nSecXMLExternalEntity Off\n")
+            .unwrap();
+        assert!(!repeated.xml_external_entity_enabled());
+        let repeated = Engine
+            .load("SecXMLExternalEntity Off\nSecXMLExternalEntity On\n")
+            .unwrap();
+        assert!(repeated.xml_external_entity_enabled());
+        for malformed in ["maybe", "On extra", "", "1"] {
+            assert!(
+                Engine
+                    .load(&format!("SecXMLExternalEntity {malformed}\n"))
+                    .is_err()
+            );
         }
     }
 }

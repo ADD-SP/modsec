@@ -2683,11 +2683,21 @@ pub(crate) fn normalize_name_for_observer(name: &str) -> Result<String, StateErr
 #[cfg(test)]
 mod tests {
     #[test]
-    fn resolved_tx_member_accepts_nonprinting_synthetic_label() {
-        let label = "paramcounter_ARGS_NAMES\u{1}";
+    fn resolved_tx_member_accepts_printable_synthetic_label() {
+        let label = "paramcounter_ARGS_NAMES.synthetic";
         let mut state = super::TransactionState::default();
         state.set_resolved_rule_bytes(label, b"1".to_vec()).unwrap();
         assert_eq!(state.values.get(&label.to_ascii_lowercase()).unwrap(), b"1");
+    }
+
+    #[test]
+    fn resolved_tx_member_rejects_control_bytes() {
+        let mut state = super::TransactionState::default();
+        assert!(matches!(
+            state.set_resolved_rule_bytes("synthetic\u{1}label", b"1".to_vec()),
+            Err(super::StateError::InvalidName(_))
+        ));
+        assert!(state.values.is_empty());
     }
 
     #[test]

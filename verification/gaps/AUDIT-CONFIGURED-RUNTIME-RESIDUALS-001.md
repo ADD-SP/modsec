@@ -129,6 +129,34 @@
 - Status: implemented in bounded scope; independent review and native recheck
   pending, **not closed**. No prior evidence is replaced or promoted to closure.
 
+## T-3372: configured Serial file lifecycle and record association
+
+- Evidence used: Probe 1 summary artifact `451864f0-5a47-4407-b180-4c9693abbe23`
+  and Probe 3 report/artifact `f12d21c2-96af-476e-ac39-fba818bc3f6e`, raw bundle
+  `7c6274d3-0478-40bc-9f8d-78692fcfb587`. The captures exercise explicitly
+  configured `SecAuditLog` Serial output with ABHZ, two transactions, and
+  request/response facts. Probe 3 shows two successive complete records and
+  that each generated boundary encloses its own transaction sections. Its
+  configured Rust path used `with_configured_audit`; the native and Rust bytes
+  differ substantially (transaction IDs, request line and empty-section
+  rendering among them), so the capture is not evidence of complete parity.
+- Existing implementation uses one append-opened serial file per authorized
+  ruleset writer, synchronizes complete record writes through shared writer
+  state, flushes each record, and closes by normal file ownership/drop. It
+  accepts ordinary initialization failure with a typed diagnostic and disables
+  the writer, consistent with the configured-writer contract. New public-API
+  regression exercises two records across ruleset drop/re-authorization and
+  asserts both transaction IDs and two terminal Z sections survive append.
+  Existing `configured_serial_*` regressions cover ABHZ/JSON selection,
+  append/idempotency and typed initialization/write failures; `serial_file::*`
+  covers per-record request/rule association via the host-owned sink.
+- This is finite author regression evidence, not an independent native
+  confirmation or gap closure. Probe 3 has no SecRule and does not establish
+  rule-message association. Native append/reopen/close edge cases, write
+  failures, interrupted logging, concurrent processes, rotation and crash
+  recovery remain open as already scoped above. No phase-call or Observer
+  stream behavior changed.
+
 ## T-2845: corrected secondary-directory evidence and storage EEXIST (Open)
 
 - T-2833's secondary-directory finding on

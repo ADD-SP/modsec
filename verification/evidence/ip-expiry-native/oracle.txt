@@ -1,0 +1,11 @@
+g++ -std=c++17 native.cpp -o native $(pkg-config --cflags --libs modsecurity)
+./native two.rules
+./native three.rules
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	3
+CALL	9521	label=		expiry,
+KEEP	9521	label=	
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	4
+CALL	9525	label=apple		expiry,
+KEEP	9525	label=apple	
