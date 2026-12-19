@@ -12366,6 +12366,13 @@ mod body_declaration_case_tests {
                 .unwrap();
             assert_eq!(rules.xml_external_entity_enabled(), expected);
         }
+        for (source, expected) in [
+            ("  sEcXmLeXtErNaLeNtItY   oN  \n", true),
+            ("\tSECXMLExternalEntity\tOff  \n", false),
+        ] {
+            let result = Engine.load(source);
+            assert_eq!(result.unwrap().xml_external_entity_enabled(), expected);
+        }
         let repeated = Engine
             .load("SecXMLExternalEntity On\nSecXMLExternalEntity Off\n")
             .unwrap();
