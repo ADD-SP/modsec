@@ -215,9 +215,10 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     attributed=[]
     for batch_row in rows:
         report=batch_row.get('report')
-        # A report left behind by a failing child is useful raw diagnostic
-        # output, but its claimed observations are not execution evidence.
-        if (batch_row.get('returncode') != 0 or not isinstance(report,dict)
+        # A nonzero launch/runner exit does not erase already emitted,
+        # identity-bound stage observations. Attribute those observations,
+        # while keeping the enclosing row failed above.
+        if (not isinstance(report,dict)
                 or report.get('manifest',{}).get('sha256') != digest
                 or report.get('source',{}).get('path') != batch_row['source_path']
                 or report.get('source',{}).get('ordinal') != batch_row['ordinal']
@@ -273,7 +274,12 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         'behavioral_disagreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is False
                                        and isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
                                        for s in stage_rows),
-        'held_or_incomplete_stages':sum(isinstance(s,dict) and s.get('compatibility')=='held' for s in stage_rows)}
+        # Dispatch holds precede compatibility evaluation. Include either
+        # explicit stage dispatch or hold reasons; compatibility alone misses
+        # all pre-execution holds in current producer reports.
+        'held_or_incomplete_stages':sum(isinstance(s,dict) and
+            (s.get('compatibility')=='held' or s.get('dispatch')=='held' or
+             bool(s.get('hold_reasons')) or bool(s.get('holds'))) for s in stage_rows)}
     return {'schema':'crs-actual-batch/2','status':status,'inventory_sha256':digest,'source_provenance':source_provenance,'accounting':accounting,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'host_tree_fingerprint':tree_fingerprint if receipt_digest is not None else None,'ordered_data_resource_count':len(resources) if receipt_digest is not None else None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 
