@@ -21,6 +21,21 @@ def sha(path: Path) -> str:
 def fingerprint(paths: list[Path], revision: str) -> dict[str, Any]:
     return {'revision': revision, 'files': {str(p.resolve()): sha(p) for p in paths}}
 
+def command_identity(command: list[str]) -> dict[str, Any]:
+    """Bind argv and, when addressable, the executable bytes to resume state."""
+    if not command:
+        raise ValueError('command must not be empty')
+    executable = Path(command[0])
+    resolved = executable.resolve() if executable.exists() else None
+    files = {}
+    for arg in command:
+        candidate = Path(arg)
+        if candidate.is_file():
+            files[str(candidate.resolve())] = sha(candidate)
+    return {'argv': command, 'executable': str(resolved) if resolved else command[0],
+            'executable_sha256': sha(resolved) if resolved and resolved.is_file() else None,
+            'argument_files': files}
+
 def identity(row: dict[str, Any]) -> tuple[str, int]:
     return row['source_path'], row['ordinal']
 
@@ -39,6 +54,7 @@ def run_job(*, plan: Path, state_dir: Path, revision: str, batch_size: int,
         raise ValueError('plan identities must be unique non-negative ordinals')
     fp = fingerprint([plan, *fingerprint_paths], revision)
     fp['plan_sha256'] = hashlib.sha256(raw_plan).hexdigest()
+    fp['command'] = command_identity(command)
     if state_path.exists():
         state = json.loads(state_path.read_text())
         if state.get('fingerprint') != fp:
@@ -72,10 +88,16 @@ def run_job(*, plan: Path, state_dir: Path, revision: str, batch_size: int,
             rows = result['rows']
             if result.get('status') != 'complete': raise ValueError('batch incomplete')
             by_key = {(r['source_path'],r['ordinal']):r for r in rows}
+            expected = {identity(item) for item in shard}
+            if len(by_key) != len(rows) or set(by_key) != expected:
+                raise ValueError('report identities do not exactly match shard')
+            validated = {}
             for item in shard:
                 k=identity(item); row=by_key.get(k)
                 if row is None or row.get('status') != 'complete': raise ValueError(f'incomplete identity {k}')
-                done[k[0]+'#'+str(k[1])] = {'report':str(report), 'row':row}
+                validated[k[0]+'#'+str(k[1])] = {'report':str(report), 'row':row}
+            # Commit completion only after the entire shard validates.
+            done.update(validated)
             state['failures']=0
         except (ValueError, KeyError, TypeError) as e:
             state['failures'] += 1

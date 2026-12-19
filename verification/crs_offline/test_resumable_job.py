@@ -33,6 +33,43 @@ class ResumeJobTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'stale checkpoint'):
                 resumable_job.run_job(plan=plan,state_dir=root/'state',revision='abc',batch_size=1,command=['fake'],fingerprint_paths=[tool])
 
+    def test_command_and_executable_identity_are_fingerprinted(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); plan,tool=self.fixture(root); exe=root/'worker'; exe.write_text('v1')
+            kwargs=dict(plan=plan,state_dir=root/'state',revision='abc',batch_size=1,
+                        fingerprint_paths=[tool])
+            with patch.object(resumable_job.subprocess,'run',self.fake(root,[])):
+                resumable_job.run_job(**kwargs,command=[str(exe),'--mode','one'])
+                for command in ([str(exe),'--mode','two'], [str(exe),'--mode','one']):
+                    if command[-1] == 'one': exe.write_text('v2')
+                    with self.assertRaisesRegex(ValueError,'stale checkpoint'):
+                        resumable_job.run_job(**kwargs,command=command)
+
+    def test_invalid_later_row_does_not_commit_earlier_row(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); plan,tool=self.fixture(root); calls=[]
+            def missing_later(argv, **kwargs):
+                calls.append(argv)
+                shard=json.loads(Path(argv[argv.index('--selection')+1]).read_text())
+                output=Path(argv[argv.index('--output')+1])
+                output.write_text(json.dumps({'status':'complete','rows':[dict(shard[0],status='complete')]}))
+                class P: returncode=0; stdout=''; stderr=''
+                return P()
+            state=root/'state'
+            with patch.object(resumable_job.subprocess,'run',missing_later):
+                partial=resumable_job.run_job(plan=plan,state_dir=state,revision='abc',batch_size=2,command=['fake'],fingerprint_paths=[tool])
+            self.assertEqual(partial['completed'],0)
+            def complete(argv, **kwargs):
+                calls.append(argv)
+                shard=json.loads(Path(argv[argv.index('--selection')+1]).read_text())
+                Path(argv[argv.index('--output')+1]).write_text(json.dumps({'status':'complete','rows':[dict(x,status='complete') for x in shard]}))
+                class P: returncode=0; stdout=''; stderr=''
+                return P()
+            with patch.object(resumable_job.subprocess,'run',complete):
+                result=resumable_job.run_job(plan=plan,state_dir=state,revision='abc',batch_size=2,command=['fake'],fingerprint_paths=[tool])
+            self.assertEqual(result['completed'],2)
+            self.assertEqual(len(json.loads(Path(calls[1][calls[1].index('--selection')+1]).read_text())),2)
+
     def test_no_progress_stops(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); plan,tool=self.fixture(root)
