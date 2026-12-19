@@ -183,6 +183,33 @@ fn observe_variable_failure(
     error
 }
 
+/// Preserve the typed operator failure while reporting the exact invocation context.
+/// Observer panics are contained and are never recursively reported.
+fn invoke_custom_operator(
+    operator: &dyn crate::Operator,
+    value: &[u8],
+    parameter: &[u8],
+    observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
+    phase: u8,
+    rule_id: crate::RuleId,
+    selector: &[u8],
+) -> Result<bool, TransactionError> {
+    operator.try_evaluate(value, parameter).map_err(|error| {
+        let failure = crate::extension::OperatorFailure::into_transaction_error(error);
+        if let Some(observer) = observer {
+            let event = crate::ExtensionFailureObservation {
+                transaction_id, phase, rule_id,
+                kind: crate::ExtensionFailureKind::Operator,
+                context: crate::ExtensionFailureContext { selector: Some(selector) },
+                selector, error: &failure,
+            };
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| observer.on_extension_failure(event)));
+        }
+        failure
+    })
+}
+
 fn is_rule_logdata_selector(selector: &str) -> bool {
     selector
         .split_once(':')
@@ -1682,9 +1709,10 @@ pub(super) fn request_headers(
                                     )?;
                                     let candidate = transformed.as_ref();
                                     let matched = match operator {
-                                    MethodOperator::Custom(op) => op
-                                        .try_evaluate(candidate, operator_parameter)
-                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
+                                    MethodOperator::Custom(op) => invoke_custom_operator(
+                                        op.as_ref(), candidate, operator_parameter, observer,
+                                        transaction_id, phase, rule.id, selector.as_bytes(),
+                                    )?,
                                     MethodOperator::UnconditionalMatch => crate::operators::unconditional_match(),
                             MethodOperator::NoMatch => crate::operators::no_match(),
                             MethodOperator::GeoLookup => state.lookup_geo(candidate)?,
