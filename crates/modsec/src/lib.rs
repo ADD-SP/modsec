@@ -4507,14 +4507,16 @@ impl Engine {
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLogPrefix") => {
                         let operand = directive.body.trim();
-                        if operand.len() < 2 || !operand.starts_with('"') || !operand.ends_with('"')
-                        {
-                            return Err(LoadError::new(
-                                line,
-                                "SecAuditLogPrefix requires a quoted string",
-                            ));
-                        }
-                        let prefix = &operand[1..operand.len() - 1];
+                        // The native scanner accepts either a quoted string or
+                        // an unquoted operand (including internal whitespace).
+                        let prefix = if operand.starts_with('"') {
+                            if operand.len() < 2 || !operand.ends_with('"') {
+                                return Err(LoadError::new(line, "invalid SecAuditLogPrefix value"));
+                            }
+                            &operand[1..operand.len() - 1]
+                        } else {
+                            operand
+                        };
                         if prefix.contains('"')
                             || prefix.contains('\0')
                             || prefix.contains('\n')

@@ -5,7 +5,7 @@ fn configured_serial_audit_prefix_precedes_generated_record() {
     let rules = Engine
         .load(concat!(
             "SecAuditEngine On\nSecAuditLogType Serial\nSecAuditLog audit.log\n",
-            "SecAuditLogPrefix \"[audit.log]: \"\nSecAuditLogParts AZ\n",
+            "SecAuditLogPrefix older\nSecAuditLogPrefix prefix probe\nSecAuditLogParts AZ\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(
@@ -22,9 +22,9 @@ fn configured_serial_audit_prefix_precedes_generated_record() {
         .serialize_audit_serial(serial_context())
         .unwrap()
         .unwrap();
-    assert!(record.starts_with(b"[audit.log]: ---fruitbnd---A--\n"));
+    assert!(record.starts_with(b"prefix probe---fruitbnd---A--\n"));
     assert!(record.ends_with(b"---fruitbnd---Z--\n\n"));
-    assert!(Engine.load("SecAuditLogPrefix unquoted\n").is_err());
+    assert!(Engine.load("SecAuditLogPrefix \"bad\nvalue\"\n").is_err());
     assert!(Engine.load("SecAuditLogPrefix \"bad\nvalue\"\n").is_err());
 }
 
