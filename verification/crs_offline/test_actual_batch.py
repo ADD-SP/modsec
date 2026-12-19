@@ -73,14 +73,14 @@ class ActualBatchTests(unittest.TestCase):
    'rust':{'phase_returns':[0]*6},'native':{'phase_returns':[0]*6},
    'original_assertions':{'rust':{'predicates':[{'result':'pass'}]},
                           'native':{'predicates':[{'result':'pass'}]}}}
-  def invoke(cmd,**kw):
-   dest=Path(cmd[6]); dest.mkdir(parents=True)
+  def failed_pair(manifest, source_root, path, ordinal, rust, native, dest, profile, stage_runner, host_receipt, **kwargs):
+   dest.mkdir(parents=True)
    report={'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},
     'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},'stage_count':2,
     'observations':[stage]}
    (dest/'original-stage-pair.json').write_text(json.dumps(report))
-   return type('P',(),{'returncode':1,'stdout':b'partial','stderr':b'child failure'})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+   raise RuntimeError('child failure')
+  with patch('original_stage_pair.run',failed_pair):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'failed-report',
     Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(result['rows'][0]['report']['observations'],[stage])
@@ -193,7 +193,10 @@ class ActualBatchTests(unittest.TestCase):
   def invoke(cmd,**kw):
    seen.extend(cmd)
    return type('P',(),{'returncode':1,'stdout':b'','stderr':b'synthetic harness stop'})()
-  with patch.object(actual_batch.subprocess,'run',invoke):
+  def stopped_pair(*args, **kwargs):
+   seen.extend(['--profile', str(args[7])])
+   raise RuntimeError('synthetic harness stop')
+  with patch('original_stage_pair.run',stopped_pair):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'nonempty',Path('r'),Path('n'),Path('s'),self.profile,host_receipt=receipt)
   self.assertEqual(result['status'],'incomplete')
   self.assertEqual(seen[seen.index('--profile')+1],str(self.profile))
