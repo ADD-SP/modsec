@@ -1,0 +1,6 @@
+load=Ok
+request_headers=Err(State(InvalidName("USER.score")))
+request_body=Err(State(PreviousExecutionFailed))
+response_headers=Err(State(PreviousExecutionFailed))
+response_body=Err(State(PreviousExecutionFailed))
+logging=Err(State(PreviousExecutionFailed))
