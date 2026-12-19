@@ -84,7 +84,9 @@ def reconcile(source_manifest: dict[str, Any], inventory: dict[str, Any],
             key = tuple(identity)
         else:
             raise ValueError("excluded row has no recognizable identity")
-        if not all(isinstance(part, (str, int)) and not isinstance(part, bool) for part in key):
+        if (not isinstance(key[0], str)
+                or not isinstance(key[1], int) or isinstance(key[1], bool)
+                or not isinstance(key[2], int) or isinstance(key[2], bool)):
             raise ValueError("malformed excluded identity fields")
         if key in seen or key in excluded_keys:
             raise ValueError(f"selected/excluded identity collision or duplicate: {key}")
