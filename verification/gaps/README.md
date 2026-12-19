@@ -1,5 +1,7 @@
 # Compatibility gaps
 
+- [T-3357-diagnostic-audit-observables](T-3357-diagnostic-audit-observables.md) — public ordinary log records, bounded debug observations, and selected audit serializers exist; broader native equivalence remains unverified and open.
+
 - [LOAD-MILESTONE-C9982818](LOAD-MILESTONE-C9982818.md) — load-only profile observation; effective-profile identity/completeness, semantic coverage and startup/applicability remain pending. This is not a §2.2 switch claim.
 
 - [T942-cookie-format-numeric](T942-cookie-format-numeric.md) — bounded public v3.0.17 numeric `SecCookieFormat` load outcomes and paired Rust regression.
