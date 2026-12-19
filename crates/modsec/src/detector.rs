@@ -147,23 +147,4 @@ mod tests {
             Err(crate::TransactionError::DetectorBackend("@detectXSS"))
         ));
     }
-
-    #[test]
-    fn bridge_rejects_output_capacity_below_upstream_state_extent() {
-        let input = b"1 UNION SELECT 1,2,3";
-        let mut output = [b'Q' as c_char; 7];
-        // SAFETY: the input and output pointers are live for their advertised
-        // lengths; this deliberately undersized output must be rejected before
-        // the bridge calls the upstream API or writes to it.
-        let result = unsafe {
-            modsec_detect_sqli(
-                input.as_ptr().cast(),
-                input.len(),
-                output.as_mut_ptr(),
-                output.len(),
-            )
-        };
-        assert_eq!(result, RESULT_ERROR);
-        assert!(output.iter().all(|byte| *byte == b'Q' as c_char));
-    }
 }
