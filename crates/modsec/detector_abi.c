@@ -11,11 +11,11 @@
  */
 #include "vendor/libinjection/src/libinjection.h"
 
-int modsec_detect_sqli(const char *input, size_t input_len) {
+int modsec_detect_sqli(const char *input, size_t input_len, char fingerprint[9]) {
     /* Pinned SQLi writes an eight-byte fingerprint plus NUL. This private
      * nine-byte array is initialized, live through the synchronous call, and
      * discarded on return; it is never returned or retained by this bridge. */
-    char fingerprint[9] = {0};
+    for (size_t i = 0; i < 9; ++i) fingerprint[i] = '\0';
     injection_result_t result = libinjection_sqli(input, input_len, fingerprint);
     if (result == LIBINJECTION_RESULT_FALSE) return 0;
     if (result == LIBINJECTION_RESULT_TRUE) return 1;

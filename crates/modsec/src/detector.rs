@@ -1,6 +1,6 @@
 //! Small byte-oriented FFI boundary for the independently vendored upstream backend.
 
-use std::ffi::{c_char, c_int};
+use std::ffi::{CStr, c_char, c_int};
 
 const RESULT_FALSE: c_int = 0;
 const RESULT_TRUE: c_int = 1;
@@ -33,7 +33,11 @@ unsafe extern "C" {
     /// synchronously; maintaining that behavior for the pinned sources is a
     /// project obligation, not an upstream blanket warranty. No upstream
     /// concurrency/reentrancy guarantee is claimed.
-    fn modsec_detect_sqli(input: *const c_char, input_len: usize) -> c_int;
+    fn modsec_detect_sqli(
+        input: *const c_char,
+        input_len: usize,
+        fingerprint: *mut c_char,
+    ) -> c_int;
 
     /// Calls libinjection's length-delimited XSS detector.
     ///
@@ -66,6 +70,12 @@ fn classify_result(result: c_int, operator: &'static str) -> Result<bool, crate:
 
 /// Evaluate a byte slice using the standalone SQLi detector.
 pub(crate) fn detect_sqli(input: &[u8]) -> Result<bool, crate::TransactionError> {
+    detect_sqli_with_fingerprint(input).map(|(matched, _)| matched)
+}
+
+pub(crate) fn detect_sqli_with_fingerprint(
+    input: &[u8],
+) -> Result<(bool, Vec<u8>), crate::TransactionError> {
     let empty = [0u8];
     let bytes = if input.is_empty() { &empty[..] } else { input };
     // SAFETY: `bytes` is a live initialized slice of the exact advertised
@@ -73,8 +83,16 @@ pub(crate) fn detect_sqli(input: &[u8]) -> Result<bool, crate::TransactionError>
     // The bridge owns fingerprint storage locally; Rust lends only the
     // initialized input extent for the synchronous call. The pinned source
     // assumptions and their maintenance boundary are documented above.
-    let result = unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len()) };
-    classify_result(result, "@detectSQLi")
+    let mut fingerprint = [0i8; 9];
+    let result =
+        unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len(), fingerprint.as_mut_ptr()) };
+    let matched = classify_result(result, "@detectSQLi")?;
+    // SAFETY: the bridge initializes all nine bytes and libinjection writes a
+    // bounded eight-byte fingerprint plus NUL according to its public API.
+    let fingerprint = unsafe { CStr::from_ptr(fingerprint.as_ptr()) }
+        .to_bytes()
+        .to_vec();
+    Ok((matched, fingerprint))
 }
 
 /// Evaluate a byte slice using the standalone XSS detector.
