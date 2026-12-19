@@ -2646,12 +2646,7 @@ pub(super) fn request_headers(
                                             matched
                                         }
                                         MethodOperator::DetectXss => {
-                                            let matched = crate::detector::detect_xss(candidate)?;
-                                            if member_capture && matched {
-                                                captures = Some(vec![Some(0..candidate.len())]);
-                                                capture_subject = Some(candidate.to_vec());
-                                            }
-                                            matched
+                                            crate::detector::detect_xss(candidate)?
                                         }
                                         MethodOperator::Regex { regex, .. } => {
                                             let found = match_regex_operand(
