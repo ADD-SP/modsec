@@ -75,6 +75,36 @@ fn ordinary_method_target_values_are_rule_associated_filtered_and_ordered() {
 }
 
 #[test]
+fn ordinary_args_target_value_is_emitted_for_matching_and_nonmatching_candidates() {
+    for value in [b"rose".as_slice(), b"thorn".as_slice()] {
+        let trace = Trace::default();
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS \"@streq rose\" \"id:266533,phase:1,pass,nolog\"\n",
+            )
+            .unwrap()
+            .with_phase_observer(trace.clone())
+            .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+        let mut uri = b"/garden?a=".to_vec();
+        uri.extend_from_slice(value);
+        let request = Request::with_uri(b"GET", &uri);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let events = trace.0.lock().unwrap();
+        let targets = events
+            .iter()
+            .filter(|(_, _, event)| event.contains("Target value:"))
+            .collect::<Vec<_>>();
+        assert_eq!(targets.len(), 1);
+        let value = std::str::from_utf8(value).unwrap();
+        assert_eq!(
+            targets[0].2,
+            format!("rule:266533: Target value: {value:?} (Variable: ARGS:a)")
+        );
+    }
+}
+
+#[test]
 fn ordinary_method_target_value_escapes_non_utf8_bytes_without_lossy_aliasing() {
     let trace = Trace::default();
     let rules = Engine

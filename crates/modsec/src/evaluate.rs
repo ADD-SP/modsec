@@ -3004,6 +3004,18 @@ pub(super) fn request_headers(
                                         if selector.eq_ignore_ascii_case("MODSEC_BUILD") {
                                             matched_name = b"MODSEC_BUILD".to_vec();
                                         }
+                                        // Level-nine ordinary diagnostics describe each
+                                        // concrete resolved target, not only the narrow
+                                        // operator-specific paths below. Keep this before
+                                        // the match filter so non-matching ARG candidates
+                                        // are observable too; the trace gates before rendering.
+                                        if let Some(trace) = rule_outcomes.as_deref_mut() {
+                                            trace.ordinary_target_value(
+                                                rule,
+                                                &matched_name,
+                                                &value.bytes,
+                                            );
+                                        }
                                         if effective_match
                                             && let Some(reference_ranks) = &reference_ranks
                                             && let Some(match_offset) = substring_offset
