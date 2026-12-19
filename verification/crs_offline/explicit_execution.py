@@ -62,7 +62,10 @@ def encode(record):
         raise ValueError('input fields must be explicit, including response; missing/extra: ' +
                          str(sorted(required_fields.symmetric_difference(values if isinstance(values, dict) else {}))))
     decoded = {k: decode(values[k]) for k in required_fields - {'headers', 'response_headers', 'response_status'}}
-    for key in ('method', 'uri', 'protocol', 'remote_addr', 'server_addr', 'remote_port', 'server_port', 'response_protocol'):
+    required_nul_fields = ('method', 'uri', 'protocol', 'remote_addr', 'server_addr', 'remote_port', 'server_port')
+    if not request_prefix:
+        required_nul_fields += ('response_protocol',)
+    for key in required_nul_fields:
         if b'\0' in decoded[key]:
             raise ValueError(key + ' cannot be represented by native NUL-terminated API')
     for key in (('protocol',) if request_prefix else ('protocol', 'response_protocol')):

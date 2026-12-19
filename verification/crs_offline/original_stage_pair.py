@@ -207,6 +207,8 @@ def materialize_test(test: dict[str, Any]) -> tuple[list[dict[str, Any]], list[d
         # inputs observed by RESPONSE_HEADERS/RESPONSE_BODY, so they must gate
         # paired execution rather than merely decorate the report.
         response_prefix = bool(response.status is None or response.unsupported or response.errors)
+        if len(stages) > 1 and stage["ordinal"] > 0:
+            holds.append("prior_stage_host_response_and_session_state_unavailable")
         holds.extend(f"response_materialization_unsupported:{name}"
                      for name in response.unsupported)
         if response.status is None:
@@ -446,14 +448,14 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     pair = json.loads((pair_dir / "report.json").read_text())
     try:
         if not bridge_case:
-            raise ValueError("request-prefix records do not fabricate response phases for engine-stage replay")
+            raise RuntimeError("request-prefix records do not include response-phase engine-stage replay")
         stage_process = subprocess.run([str(stage_runner.resolve()), "--stage", "--file-profile",
                                         str(profile.resolve()), "--ftw-host"], input=stage_wire,
                                        capture_output=True, timeout=180, check=False)
         stage_stdout, stage_stderr, stage_code = stage_process.stdout, stage_process.stderr, stage_process.returncode
         stage_assessment = assess_stage_output(bridge_case, stage_stdout, ftw_host=True)
         stage_state = "observed" if stage_code == 0 and stage_assessment.get("complete") else "held_incomplete"
-    except (OSError, subprocess.TimeoutExpired) as error:
+    except (OSError, subprocess.TimeoutExpired, RuntimeError) as error:
         stage_stdout, stage_stderr, stage_code = b"", str(error).encode(), None
         stage_assessment = {"complete": False, "problems": [str(error)], "stored_log_ids": {}}
         stage_state = "held_launch_or_timeout"
@@ -477,11 +479,17 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
     if all(len(producers.get(name, [])) == len(records) for name in ("rust", "native")):
         for index, (detail, rust_row, native_row) in enumerate(zip(
                 details, producers["rust"], producers["native"])):
+            is_prefix = bool(pair["records"][index].get("request_prefix"))
             rust_ids = rust_row["snapshots"][-1]["ids"]
             native_ids = native_row["snapshots"][-1]["ids"]
             predicates = {name: _expectation_result(detail["expectation"],
                 detail["expectation_present"], row["snapshots"][-1]["ids"], host_status)
                 for name, row in (("rust", rust_row), ("native", native_row))}
+            if is_prefix:
+                predicates = {name: [{"predicate": "$output", "result": "held",
+                    "reason": "request-prefix execution does not complete the original response/logging stages",
+                    "observed_request_prefix_ids": row["snapshots"][-1]["ids"]}]
+                    for name, row in (("rust", rust_row), ("native", native_row))}
             holds = list(detail["hold_reasons"])
             if pair["records"][index].get("dispatch") != "observed":
                 holds.append("paired_client_or_load_receipt_incomplete")
@@ -519,8 +527,10 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
                     or detail["identity"].get("ordinal") != pair_identity.get("ordinal")
                     or detail["identity"].get("stage_ordinal") != pair_identity.get("stage_ordinal")):
                 holds.append("selected_original_file_identity_not_bound_to_pair")
-            comparisons = ["engine_stage_vs_explicit_rust_ordered_ids",
-                           "all_six_phase_returns", "ordered_stored_rule_message_snapshots"]
+            comparisons = (["request-prefix phase returns and ordered stored messages"]
+                           if is_prefix else
+                           ["engine_stage_vs_explicit_rust_ordered_ids",
+                            "all_six_phase_returns", "ordered_stored_rule_message_snapshots"])
             observable_equal = (stage_bridge_ids == rust_ids
                                 and rust_row["phases"] == native_row["phases"]
                                 and rust_row["snapshots"] == native_row["snapshots"])
@@ -537,6 +547,8 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
             compatibility = ("held" if holds or not evidence_complete else
                              "compatible" if observable_equal else "disagreement")
             observations.append({"identity": detail["identity"], "stage_index": index,
+                "dispatch": "partial_request_prefix" if is_prefix else "observed",
+                "observation_completeness": "partial_request_prefix" if is_prefix else "complete",
                 "source_input": detail["source_input"], "host_plan": detail["host_plan"],
                 "rust": {"phase_returns": rust_row["phases"], "stored_messages": rust_row["snapshots"]},
                 "native": {"phase_returns": native_row["phases"], "stored_messages": native_row["snapshots"]},
@@ -588,6 +600,9 @@ def run(manifest_path: Path, source_root: Path, source_path: str, ordinal: int,
         "stage_count": len(test["stages"]),
         "paired_actual_stage_count": sum(row.get("rust") is not None and row.get("native") is not None
                                           for row in observations),
+        "partial_request_prefix_stage_count": sum(
+            row.get("observation_completeness") == "partial_request_prefix"
+            for row in observations),
         "fully_reliable_paired_original_stage_count": sum(row.get("evidence_complete") is True
                                                           for row in observations),
         "fully_observed_original_stage_count": sum(row.get("evidence_complete") is True
