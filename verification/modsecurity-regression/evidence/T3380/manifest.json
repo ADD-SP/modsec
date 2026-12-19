@@ -1,5 +1,5 @@
 {
-  "sha": "1f3bd0ebbfe78237c69c9fbf9c9b1aff012b5a32",
+  "sha": "69338149eb9026cf78540ce87d2ca6471a7c3ed4",
   "command": [
     "verification/modsecurity-regression/paired.py",
     "/opt/modsecurity-3.0.17/test/test-cases/regression",
@@ -7,7 +7,7 @@
     "--rust",
     "target/debug/modsec-reference-regression-replay",
     "--output",
-    "/tmp/t3380-current-run-3866"
+    "/tmp/t3380-review-ZiLp"
   ],
   "files": [
     {
@@ -1808,7 +1808,7 @@
     "-I/usr/local/include",
     "-lmodsecurity",
     "-o",
-    "/tmp/t3380-current-run-3866/native"
+    "/tmp/t3380-review-ZiLp/native"
   ],
   "pcre_build": [
     "g++",
@@ -1817,7 +1817,7 @@
     "/workspace/verification/reference-regression/pcre_match.cpp",
     "-lpcre2-8",
     "-o",
-    "/tmp/t3380-current-run-3866/pcre-match"
+    "/tmp/t3380-review-ZiLp/pcre-match"
   ],
   "sources": {
     "verification/modsecurity-regression/full_inventory.py": "c3b6bbd3e9c822f40c19c25a6434731da90673358a5f806177f721af5199986f",
@@ -1834,7 +1834,7 @@
   "environment": {},
   "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.1\nLLVM version: 23.1.5\n",
   "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
-  "native_linkage": "\tlinux-vdso.so.1 (0x00007ffe7a551000)\n\tlibmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000073cf5a540000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000073cf5a2d6000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000073cf5a2a9000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000073cf5a0b5000)\n\tlibcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000073cf59fc3000)\n\tlibGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000073cf59f85000)\n\tlibxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000073cf59dcd000)\n\tliblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000073cf59d89000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000073cf59cda000)\n\tlibmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000073cf59cd3000)\n\tlibfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000073cf59cca000)\n\tlibyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000073cf59cbe000)\n\t/lib64/ld-linux-x86-64.so.2 (0x000073cf5a7cc000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000073cf59bce000)\n\tlibnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000073cf59ba4000)\n\tlibnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000073cf59b72000)\n\tlibidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000073cf59b3d000)\n\tlibrtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000073cf59b1f000)\n\tlibssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000073cf59ad6000)\n\tlibpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000073cf59ac2000)\n\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000073cf599b2000)\n\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000073cf59374000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000073cf5931c000)\n\tlibldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000073cf592b8000)\n\tliblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000073cf592a7000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000073cf591dd000)\n\tlibbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000073cf591cf000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000073cf591af000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000073cf5917c000)\n\tlibunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000073cf58f94000)\n\tlibgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000073cf58d6b000)\n\tlibhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000073cf58d20000)\n\tlibnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000073cf58cca000)\n\tlibgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000073cf58c3e000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000073cf58b66000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000073cf58b38000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000073cf58b32000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000073cf58b24000)\n\tlibsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000073cf58b06000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000073cf58ae3000)\n\tlibp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000073cf58942000)\n\tlibtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000073cf5892c000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000073cf58925000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000073cf58912000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000073cf58905000)\n",
+  "native_linkage": "\tlinux-vdso.so.1 (0x00007fff95dbe000)\n\tlibmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007a03cf54b000)\n\tlibstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007a03cf2e1000)\n\tlibgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007a03cf2b4000)\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007a03cf0c0000)\n\tlibcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007a03cefce000)\n\tlibGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007a03cef90000)\n\tlibxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007a03cedd8000)\n\tliblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x00007a03ced94000)\n\tlibpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007a03cece5000)\n\tlibmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x00007a03cecde000)\n\tlibfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007a03cecd5000)\n\tlibyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007a03cecc9000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007a03cf7d7000)\n\tlibm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007a03cebd9000)\n\tlibnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x00007a03cebaf000)\n\tlibnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x00007a03ceb7d000)\n\tlibidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x00007a03ceb48000)\n\tlibrtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x00007a03ceb2a000)\n\tlibssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x00007a03ceae1000)\n\tlibpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x00007a03ceacd000)\n\tlibssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x00007a03ce9bd000)\n\tlibcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007a03ce37f000)\n\tlibgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x00007a03ce327000)\n\tlibldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x00007a03ce2c3000)\n\tliblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x00007a03ce2b2000)\n\tlibzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x00007a03ce1e8000)\n\tlibbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x00007a03ce1da000)\n\tlibz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x00007a03ce1ba000)\n\tliblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x00007a03ce187000)\n\tlibunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x00007a03cdf9f000)\n\tlibgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x00007a03cdd76000)\n\tlibhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x00007a03cdd2b000)\n\tlibnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x00007a03cdcd5000)\n\tlibgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x00007a03cdc49000)\n\tlibkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x00007a03cdb71000)\n\tlibk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x00007a03cdb43000)\n\tlibcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x00007a03cdb3d000)\n\tlibkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x00007a03cdb2f000)\n\tlibsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x00007a03cdb11000)\n\tlibbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x00007a03cdaee000)\n\tlibp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x00007a03cd94d000)\n\tlibtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x00007a03cd937000)\n\tlibkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x00007a03cd930000)\n\tlibresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x00007a03cd91d000)\n\tlibffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x00007a03cd910000)\n",
   "native_version": "3.0.17",
   "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.41",
   "summary": {
