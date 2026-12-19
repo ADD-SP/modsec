@@ -60,6 +60,24 @@ fn official_setuid_fixture_user_collection_setvar_is_accepted() {
         transaction.process_request_headers().unwrap(),
         Outcome::Continue
     );
+    assert_eq!(
+        transaction.readback(b"USERID").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b""
+    );
+    assert_eq!(
+        transaction.readback(b"SESSIONID").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"2"
+    );
+    assert_eq!(
+        transaction.readback(b"USER.score").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"15"
+    );
 }
 
 #[path = "phase1/html_entity_tests.rs"]
