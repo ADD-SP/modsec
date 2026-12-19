@@ -80,6 +80,7 @@ impl RegexError {
 pub struct Regex {
     inner: Result<pcre2::bytes::Regex, pcre2::Error>,
     match_limit: Option<u32>,
+    matcher: Option<std::sync::Arc<super::pcre_match::Matcher>>,
     verification: Option<Verification>,
 }
 
@@ -102,6 +103,7 @@ impl Regex {
             .map(|inner| Self {
                 inner: Ok(inner),
                 match_limit: None,
+                matcher: None,
                 verification: None,
             })
             .map_err(RegexError::Pcre2)
@@ -125,12 +127,14 @@ impl Regex {
         } else {
             format!("(*LIMIT_MATCH={pattern_limit}){pattern}")
         };
+        let matcher = super::pcre_match::Matcher::new(pattern.as_bytes()).map_err(RegexError::Matcher)?;
         pcre2::bytes::RegexBuilder::new()
             .jit_if_available(true)
             .build(&budgeted)
             .map(|inner| Self {
                 inner: Ok(inner),
                 match_limit: Some(limit),
+                matcher: Some(std::sync::Arc::new(matcher)),
                 verification: None,
             })
             .map_err(RegexError::Pcre2)
@@ -150,6 +154,7 @@ impl Regex {
         Ok(Self {
             inner: Ok(inner),
             match_limit: None,
+            matcher: None,
             verification: Some(Verification::Cc),
         })
     }
@@ -169,6 +174,7 @@ impl Regex {
         Self {
             inner,
             match_limit: None,
+            matcher: None,
             verification: Some(kind),
         }
     }
@@ -297,6 +303,9 @@ impl Regex {
                 .verification_capture(subject)
                 .map_err(RegexError::Pcre2)?
                 .map(|range| vec![Some(range)]));
+        }
+        if let Some(matcher) = &self.matcher {
+            return matcher.captures(subject, self.match_limit.unwrap_or(1000), 1000).map_err(RegexError::Matcher);
         }
         Ok(self
             .compiled()

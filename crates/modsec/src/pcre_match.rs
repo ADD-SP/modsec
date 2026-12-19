@@ -50,6 +50,7 @@ impl fmt::Display for MatchError {
 impl std::error::Error for MatchError {}
 
 /// Immutable compiled byte pattern. Each invocation uses an isolated context.
+#[derive(Debug)]
 pub struct Matcher(NonNull<pcre2_sys::pcre2_code_8>);
 
 // SAFETY: PCRE2 compiled code is immutable after compilation. PCRE2 permits
