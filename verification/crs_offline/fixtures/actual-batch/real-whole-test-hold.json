@@ -1,0 +1,83 @@
+{
+  "schema": "crs-original-stage-pair/1",
+  "manifest": {
+    "path": "/tmp/crs-inv.json",
+    "sha256": "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391",
+    "expected_sha256": "ae9579df1f8dcca89f00e22bdc229be0c166b83bb51d396c896d7dbbd2ca8391"
+  },
+  "source": {
+    "root": "/opt/owasp-crs-4.31.0/tests/regression/tests",
+    "path": "REQUEST-901-INITIALIZATION/901360.yaml",
+    "sha256": "dd0aaca731a0547ffcb5c58613f0ec5b37e84d4aaa1d1a9d6c433d2432664e65",
+    "ordinal": 0,
+    "test_id": 1
+  },
+  "engine_sha": "5937312407003821ef95e640be2fd67166f2f49b",
+  "stage_count": 1,
+  "dispatch": "held_whole_test_no_partial_execution",
+  "observations": [
+    {
+      "identity": {
+        "path": "REQUEST-901-INITIALIZATION/901360.yaml",
+        "ordinal": 0,
+        "sha256": "dd0aaca731a0547ffcb5c58613f0ec5b37e84d4aaa1d1a9d6c433d2432664e65",
+        "stage_ordinal": 0
+      },
+      "source_input": {
+        "dest_addr": "127.0.0.1",
+        "headers": {
+          "Host": "localhost",
+          "User-Agent": "OWASP CRS test agent",
+          "Accept": "text/xml,application/xml,application/xhtml+xml,text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5",
+          "Content-Type": "application/x-amz-json-1.0"
+        },
+        "method": "POST",
+        "port": 80,
+        "uri": "/",
+        "data": "{\"foo\":\"bar\"}",
+        "version": "HTTP/1.1"
+      },
+      "expectation_present": true,
+      "expectation": {
+        "log": {
+          "no_expect_ids": [
+            920420
+          ]
+        }
+      },
+      "dispatch": "held",
+      "hold_reasons": [
+        "response_materialization_unsupported:net_http_generated_headers_exact_values_and_order",
+        "response_materialization_unsupported:nginx_proxy_generated_or_normalized_headers_exact_values_and_order",
+        "response_materialization_unsupported:wire_framing_connection_and_date_timing"
+      ],
+      "setup_metadata": [
+        "connection_local_address_is_adapter_metadata"
+      ],
+      "host_plan": {
+        "status": 200,
+        "headers": [],
+        "body_hex": "",
+        "source": "albedo-0.3.0:server.handleDefault/non-reflection",
+        "phases": [
+          "REQUEST_HEADERS",
+          "REQUEST_BODY",
+          "RESPONSE_HEADERS",
+          "RESPONSE_BODY",
+          "LOGGING"
+        ],
+        "materialization_unsupported": [
+          "net_http_generated_headers_exact_values_and_order",
+          "nginx_proxy_generated_or_normalized_headers_exact_values_and_order",
+          "wire_framing_connection_and_date_timing"
+        ],
+        "materialization_errors": []
+      }
+    }
+  ],
+  "paired_actual_stage_count": 0,
+  "fully_observed_original_stage_count": 0,
+  "fully_reliable_paired_original_stage_count": 0,
+  "host_receipt": null,
+  "effective_host_claim": false
+}
