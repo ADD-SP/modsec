@@ -11,7 +11,10 @@ Rust already expanded setuid at execution, while setsid used its raw compiled by
 ## Verification
 
 - Targeted: `cargo test -p modsec --test request_count readback::setuid -- --nocapture` (passed after fix; includes shared-ruleset isolation test).
-- Existing setsid tests: `cargo test -p modsec --test request_count readback::setsid -- --nocapture` (passed before fix; rerun for final evidence).
+- Existing setsid tests: `cargo test --locked -p modsec --test request_count readback::setsid -- --nocapture` (2 passed after fix).
+- Workspace regression: `cargo test --workspace --locked` (passed).
+- Formatting: `cargo +nightly fmt --all -- --check` (passed).
+- Clippy: `cargo clippy --locked -p modsec -- -D warnings` (passed).
 - Native source confirms expansion and per-transaction variable assignment. Full official fixture execution against both public APIs was not completed in this report; no claim of full fixture parity is made.
 
 ## Limits
