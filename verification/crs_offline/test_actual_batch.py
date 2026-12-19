@@ -1,9 +1,23 @@
-import json, tempfile, unittest
+import json, tempfile, unittest, sys
 from pathlib import Path
 from unittest.mock import patch
 import actual_batch
 
 class ActualBatchTests(unittest.TestCase):
+ def test_cli_output_contract_is_directory_with_batch_report(self):
+  with tempfile.TemporaryDirectory() as td:
+   root=Path(td); selection=root/'selection.json'; selection.write_text('[]')
+   output=root/'producer-output'
+   result={'schema':'crs-actual-batch/2','status':'complete','rows':[]}
+   args=['actual_batch.py','--manifest',str(root/'manifest'),'--source-root',str(root),
+    '--selection',str(selection),'--output',str(output),'--rust','r','--native','n',
+    '--stage-runner','s','--profile',str(root/'profile')]
+   with patch.object(sys,'argv',args), patch.object(actual_batch,'run_batch',return_value=result):
+    actual_batch.main()
+   self.assertTrue(output.is_dir())
+   self.assertEqual(json.loads((output/'batch-report.json').read_text()),result)
+
+
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(); self.d=Path(self.tmp.name)
   self.manifest=self.d/'inventory.json'; self.profile=self.d/'profile'; self.profile.write_text('profile')
@@ -53,22 +67,26 @@ class ActualBatchTests(unittest.TestCase):
   calls=[]
   class Snapshot:
    def __init__(self,*args): calls.append(args)
-  def invoke(cmd,**kw): return type('P',(),{'returncode':1,'stdout':b'','stderr':b'stopped'})()
+  report={'manifest':{'sha256':digest},'source':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0},
+   'stage_count':2,'fully_observed_original_stage_count':0,'observations':[]}
+  def run_pair(*args,**kwargs):
+   self.assertIsInstance(kwargs.get('_validated_snapshot'),Snapshot)
+   return report
   with (patch.object(actual_batch,'INVENTORY_SHA256',digest,create=True),
         patch('original_stage_pair.INVENTORY_SHA256',digest),
         patch('original_stage_pair.InventorySnapshot',Snapshot),
-        patch.object(actual_batch.subprocess,'run',invoke)):
+        patch('original_stage_pair.run',run_pair)):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'instrument',
        Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(len(calls),1)
-  self.assertNotIn('--inventory-prevalidated',result['rows'][0]['command'])
+  self.assertEqual(result['rows'][0]['status'],'failed')
  def test_failure_and_duplicate_controls(self):
   with self.assertRaises(ValueError): actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)]*2,self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   def bad(*args,**kwargs): raise RuntimeError('fault')
   with patch('original_stage_pair.run',bad):
    r=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'out',Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(r['status'],'incomplete'); self.assertEqual(r['rows'][0]['status'],'failed'); self.assertEqual(r['rows'][0]['stderr'],'fault')
- def test_failed_child_report_is_retained_but_not_counted_as_execution(self):
+ def test_partial_child_report_is_retained_and_counted_as_observed_execution(self):
   stage={'identity':{'path':'local.yaml','sha256':self.source_sha,'ordinal':0,'stage_ordinal':0},
    'rust':{'phase_returns':[0]*6},'native':{'phase_returns':[0]*6},
    'original_assertions':{'rust':{'predicates':[{'result':'pass'}]},
@@ -84,10 +102,10 @@ class ActualBatchTests(unittest.TestCase):
    result=actual_batch.run_batch(self.manifest,self.d,[('local.yaml',0)],self.d/'failed-report',
     Path('r'),Path('n'),Path('s'),self.profile)
   self.assertEqual(result['rows'][0]['report']['observations'],[stage])
-  self.assertEqual(result['accounting']['distinct_actual_paired_executions'],0)
-  self.assertEqual(result['accounting']['distinct_actual_executions_by_side'],{'rust':0,'native':0})
+  self.assertEqual(result['accounting']['distinct_actual_paired_executions'],1)
+  self.assertEqual(result['accounting']['distinct_actual_executions_by_side'],{'rust':1,'native':1})
   self.assertEqual(result['accounting']['original_assertions_by_side'],
-   {'rust':{'pass':0,'fail':0,'missing':0},'native':{'pass':0,'fail':0,'missing':0}})
+   {'rust':{'pass':1,'fail':0,'missing':0},'native':{'pass':1,'fail':0,'missing':0}})
  def test_zero_exit_held_report_and_wrong_identity_are_not_success(self):
   def report(path='local.yaml', sha=None, stages=None, observed=2):
    return {'manifest':{'sha256':actual_batch.hashlib.sha256(self.manifest.read_bytes()).hexdigest()},'source':{'path':path,'sha256':sha or self.source_sha,'ordinal':0},'stage_count':2,'fully_observed_original_stage_count':observed,'observations': stages or []}

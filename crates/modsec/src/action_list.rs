@@ -94,11 +94,14 @@ peg::parser! {
         // Native action spelling permits an xmlns URI in single quotes inside
         // the enclosing double-quoted SecRule action list.
         rule xmlns_item() -> (usize, usize) = ws() start:position!() ['x' | 'X'] ['m' | 'M'] ['l' | 'L'] ['n' | 'N'] ['s' | 'S'] ":" (!("," / "\"") [_])* end:position!() ws() { (start, end) }
+        // ctl values are opaque scanner operands; v3 accepts apostrophes in
+        // selector names such as ARGS:foo'bar inside the enclosing quotes.
+        rule ctl_item() -> (usize, usize) = ws() start:position!() ['c' | 'C'] ['t' | 'T'] ['l' | 'L'] ":" (!("," / "\"") [_])* end:position!() ws() { (start, end) }
         rule revision_item() -> (usize, usize) = ws() start:position!() revision_name() ":" "'" (!"'" [_])* "'" end:position!() ws() { (start, end) }
         pub rule terminal_revision_operand() -> usize =
             (item() ",")* ws() revision_name() ":" !"'" start:position!()
             (!("," / "'") [_])* ![_] { start }
-        rule ordinary_item() -> (usize, usize) = revision_item() / message_item() / logdata_item() / xmlns_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
+        rule ordinary_item() -> (usize, usize) = revision_item() / message_item() / logdata_item() / xmlns_item() / ctl_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule initcol_name() = ['i' | 'I'] ['n' | 'N'] ['i' | 'I'] ['t' | 'T'] ['c' | 'C'] ['o' | 'O'] ['l' | 'L']
         rule initcol_item() -> (usize, usize) = ws() start:position!() initcol_name() ":" ("ip=" / "global=" / "resource=") quoted() end:position!() ws() { (start,end) }
         rule item() -> (usize, usize) = setvar_item() / initcol_item() / ordinary_item()

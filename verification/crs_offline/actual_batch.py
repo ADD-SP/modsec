@@ -232,9 +232,10 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
     attributed=[]
     for batch_row in rows:
         report=batch_row.get('report')
-        # A report left behind by a failing child is useful raw diagnostic
-        # output, but its claimed observations are not execution evidence.
-        if (batch_row.get('returncode') != 0 or not isinstance(report,dict)
+        # A nonzero launch/runner exit does not erase already emitted,
+        # identity-bound stage observations. Attribute those observations,
+        # while keeping the enclosing row failed above.
+        if (not isinstance(report,dict)
                 or report.get('manifest',{}).get('sha256') != digest
                 or report.get('source',{}).get('path') != batch_row['source_path']
                 or report.get('source',{}).get('ordinal') != batch_row['ordinal']
@@ -280,6 +281,68 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
                     value=predicate.get('result') if isinstance(predicate,dict) else None
                     if value in {'pass','fail'}: side_assertions[side][value]+=1
                     else: side_assertions[side]['missing']+=1
+    # Partition the *selected stage identities*, rather than merely counting
+    # observation rows. Producers may stop before emitting any rows (e.g. a
+    # whole-test dependency hold), so the inventory is the denominator and
+    # absence of an observation is not silently lost.
+    selected_stage_count = sum(
+        len(next((f.get('tests', [])[ordinal].get('stages', [])
+                  for f in inventory.get('files', [])
+                  if f.get('path') == path and f.get('status') == 'parsed'
+                  and 0 <= ordinal < len(f.get('tests', []))), []))
+        for path, ordinal in selections)
+    stage_states = {'evidence_complete': 0, 'disagreement': 0,
+                    'held': 0, 'missing_observation': 0}
+    represented = set()
+    held_without_rows = 0
+    for batch_row in rows:
+        report = batch_row.get('report')
+        if not isinstance(report, dict):
+            continue
+        source_entry = next((f for f in inventory.get('files', [])
+                             if f.get('path') == batch_row['source_path']), None)
+        ordinal = batch_row['ordinal']
+        if not source_entry or ordinal < 0 or ordinal >= len(source_entry.get('tests', [])):
+            continue
+        expected = source_entry['tests'][ordinal].get('stages', [])
+        by_index = {}
+        for stage in report.get('observations', []):
+            ident = stage.get('identity', {}) if isinstance(stage, dict) else {}
+            index = ident.get('stage_ordinal') if isinstance(ident, dict) else None
+            expected_identity = expected[index].get('identity') if isinstance(index, int) and 0 <= index < len(expected) else None
+            if (isinstance(index, int) and not isinstance(index, bool) and 0 <= index < len(expected)
+                    and ident.get('path') == batch_row['source_path']
+                    and ident.get('sha256') == batch_row.get('source_sha256')
+                    and ident.get('ordinal') == ordinal
+                    and (expected_identity is None or ident == expected_identity)):
+                by_index[index] = stage
+        whole_hold = report.get('dispatch') == 'held_whole_test_no_partial_execution'
+        for index, expected_stage in enumerate(expected):
+            identity = (batch_row['source_path'], ordinal, index)
+            if identity in represented:
+                continue
+            represented.add(identity)
+            stage = by_index.get(index)
+            if stage is None:
+                state = 'held' if whole_hold else 'missing_observation'
+                if whole_hold: held_without_rows += 1
+            elif (stage.get('dispatch') == 'held' or stage.get('compatibility') == 'held'
+                  or stage.get('hold_reasons') or stage.get('holds')):
+                state = 'held'
+            elif (stage.get('evidence_complete') is True
+                  and stage.get('observable_results_equal') is False
+                  and attributable_assertions(stage, index)):
+                state = 'disagreement'
+            elif (stage.get('evidence_complete') is True
+                  and attributable_assertions(stage, index)):
+                state = 'evidence_complete'
+            else:
+                state = 'missing_observation'
+            stage_states[state] += 1
+    unrepresented = max(0, selected_stage_count - len(represented))
+    # If inventory identities could not be mapped, keep them explicitly in
+    # the incomplete bucket; never turn unavailable evidence into a pass.
+    stage_states['missing_observation'] += unrepresented
     accounting={'distinct_actual_executions_by_side':actual_by_side,
         'distinct_actual_paired_executions':paired_actual,
         'evidence_complete_stages':sum(isinstance(s,dict) and s.get('evidence_complete') is True
@@ -290,7 +353,17 @@ def run_batch(manifest: Path, source_root: Path, selections: list[tuple[str,int]
         'behavioral_disagreements':sum(isinstance(s,dict) and s.get('observable_results_equal') is False
                                        and isinstance(s.get('rust'),dict) and isinstance(s.get('native'),dict)
                                        for s in stage_rows),
-        'held_or_incomplete_stages':sum(isinstance(s,dict) and s.get('compatibility')=='held' for s in stage_rows)}
+        # Dispatch holds precede compatibility evaluation. Include either
+        # explicit stage dispatch or hold reasons; compatibility alone misses
+        # all pre-execution holds in current producer reports.
+        'held_stages':stage_states['held'],
+        'stage_partition':stage_states,
+        'unrepresented_selected_stages':unrepresented,
+        'selected_stage_count':selected_stage_count,
+        'launch_failures':sum(r.get('status') == 'failed' for r in rows),
+        'held_or_incomplete_stages':sum(isinstance(s,dict) and
+            (s.get('compatibility')=='held' or s.get('dispatch')=='held' or
+             bool(s.get('hold_reasons')) or bool(s.get('holds'))) for s in stage_rows)}
     return {'schema':'crs-actual-batch/2','status':status,'inventory_sha256':digest,'source_provenance':source_provenance,'accounting':accounting,'profile':{'path':str(profile),'sha256':hashlib.sha256(profile.read_bytes()).hexdigest(),'host_receipt_sha256':receipt_digest,'receipt_validated':receipt_digest is not None,'host_tree_fingerprint':tree_fingerprint if receipt_digest is not None else None,'ordered_data_resource_count':len(resources) if receipt_digest is not None else None,'effective_host_claim':False},'completeness':completeness,'rows':rows}
 
 

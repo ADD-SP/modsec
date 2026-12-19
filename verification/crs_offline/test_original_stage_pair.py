@@ -235,8 +235,8 @@ class OriginalStagePairTests(unittest.TestCase):
                                        Path("native"), root / "valid", profile, Path("runner"), receipt)
             self.assertEqual(valid["host_receipt"]["effective_profile_sha256"],
                              hashlib.sha256(profile.read_bytes()).hexdigest())
-            self.assertFalse(valid["effective_host_claim"])
-            self.assertEqual(valid["observations"][0]["dispatch"], "held")
+            self.assertIsNot(valid.get("effective_host_claim"), True)
+            self.assertEqual(valid["observations"][0]["dispatch"], "executed_but_observation_unavailable")
             self.assertTrue(valid["paired_actual_stage_count"] == 0)
 
             stale_profile = root / "stale.conf"
@@ -260,13 +260,14 @@ class OriginalStagePairTests(unittest.TestCase):
                         "headers": {"Z-Header": "last", "A-Header": "first"}}
         test = {"stages": [stage(0, source_input, {"log": {"no_expect_ids": [911100]}})]}
         records, details, stage_wire, bridge_case = materialize_test(test)
-        self.assertEqual(records, [])
+        self.assertEqual(len(records), 1)
+        self.assertTrue(records[0]["request_prefix"])
         self.assertEqual(details[0]["host_plan"]["source"], "albedo-0.3.0:server.handleDefault/non-reflection")
         self.assertIn("net_http_generated_headers_exact_values_and_order",
                       details[0]["host_plan"]["materialization_unsupported"])
         self.assertEqual(details[0]["host_plan"]["phases"], [
             "REQUEST_HEADERS", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"])
-        self.assertEqual(details[0]["dispatch"], "held")
+        self.assertEqual(details[0]["dispatch"], "partial_request_prefix")
         self.assertIn("response_materialization_unsupported:net_http_generated_headers_exact_values_and_order",
                       details[0]["hold_reasons"])
         self.assertIn("response_materialization_unsupported:wire_framing_connection_and_date_timing",
@@ -277,13 +278,25 @@ class OriginalStagePairTests(unittest.TestCase):
         self.assertIsNone(bridge_case)
         self.assertEqual(stage_wire, b"")
 
+    def test_later_stage_with_missing_prerequisite_state_is_held_not_prefix_dispatched(self):
+        first = stage(0, {"method": "GET", "uri": "/first", "version": "HTTP/1.1"})
+        later = stage(1, {"method": "GET", "uri": "/later", "version": "HTTP/1.1"})
+        records, details, _, _ = materialize_test({"stages": [first, later]})
+        self.assertEqual(len(records), 1)
+        self.assertTrue(records[0]["request_prefix"])
+        self.assertEqual([row["dispatch"] for row in details],
+                         ["partial_request_prefix", "held"])
+        self.assertIn("prior_stage_host_response_and_session_state_unavailable",
+                      details[1]["hold_reasons"])
+
     def test_explicit_mismatching_response_is_preserved_in_engine_record(self):
         source_input = {"method": "GET", "uri": "/ordinary", "response_status": 503,
                         "response_headers": [["X-Actual", "yes"]], "response_body": "actual"}
         test = {"stages": [stage(0, source_input, {"status": 200})]}
         records, details, _, _ = materialize_test(test)
-        self.assertEqual(records, [])
-        self.assertEqual(details[0]["dispatch"], "held")
+        self.assertEqual(len(records), 1)
+        self.assertTrue(records[0]["request_prefix"])
+        self.assertEqual(details[0]["dispatch"], "partial_request_prefix")
         self.assertEqual(details[0]["source_input"], source_input)
         self.assertEqual(details[0]["host_plan"]["status"], 503)
         downstream = _expectation_result({"status": 200}, True, [], details[0]["host_plan"]["status"])
@@ -295,10 +308,11 @@ class OriginalStagePairTests(unittest.TestCase):
                         "headers": {"Content-Type": "application/x-www-form-urlencoded"}}
         test = {"stages": [stage(0, source_input)]}
         records, details, stage_wire, bridge_case = materialize_test(test)
-        self.assertEqual(records, [])
+        self.assertEqual(len(records), 1)
+        self.assertTrue(records[0]["request_prefix"])
         self.assertIn("wire_framing_connection_and_date_timing",
                       details[0]["host_plan"]["materialization_unsupported"])
-        self.assertEqual(details[0]["dispatch"], "held")
+        self.assertEqual(details[0]["dispatch"], "partial_request_prefix")
         self.assertIsNone(bridge_case)
         self.assertEqual(stage_wire, b"")
 

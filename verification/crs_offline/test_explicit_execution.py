@@ -107,12 +107,29 @@ class ExecutionTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def run_records(self, records, profile=None):
-        out = Path(self.tmp.name) / self.id().split('.')[-1]
+    def run_records(self, records, profile=None, suffix=''):
+        out = Path(self.tmp.name) / (self.id().split('.')[-1] + suffix)
         raw = json.dumps(records).encode()
         result = execute(raw, out, self.rust, self.native, profile)
         self.assertEqual((out / 'records.json').read_bytes(), raw)
         return result, out
+
+    def test_report_transport_is_exact_concatenation_and_empty_safe(self):
+        first = copy.deepcopy(ordinary())
+        second = copy.deepcopy(ordinary())
+        second['identity'] = {'source': 'second'}
+        second['request_prefix'] = True
+        for field in ('response_status', 'response_protocol', 'response_headers', 'response_body'):
+            second['input'].pop(field)
+        result, out = self.run_records([first, second], FIXTURE / 'control.conf')
+        expected = (b'MEX2' + struct.pack('>I', 1) + encode(second) +
+                    b'MEX1' + struct.pack('>I', 1) + encode(first))
+        self.assertEqual(base64.b64decode(result['transport']['base64']), expected)
+        self.assertEqual((out / 'input.mex1').read_bytes(), expected)
+
+        result, out = self.run_records([], FIXTURE / 'control.conf', '-empty')
+        self.assertEqual(base64.b64decode(result['transport']['base64']), b'')
+        self.assertEqual((out / 'input.mex1').read_bytes(), b'')
 
     def test_known_answer_reused_rules_independent_get_post_get(self):
         records = [copy.deepcopy(ordinary()) for _ in range(3)]
@@ -236,6 +253,34 @@ class ExecutionTests(unittest.TestCase):
         result, _ = self.run_records([record, ordinary()], FIXTURE / 'control.conf')
         self.assertEqual([r['dispatch'] for r in result['records']], ['held', 'observed'])
         self.assertEqual(result['records'][1]['execution_ordinal'], 0)
+
+    def test_mixed_response_and_prefix_batches_keep_both_source_indices(self):
+        complete = copy.deepcopy(ordinary())
+        prefix = copy.deepcopy(ordinary())
+        prefix['identity'] = {'fixture': 'synthetic-prefix-negative-control'}
+        prefix['request_prefix'] = True
+        for key in ('response_status', 'response_protocol', 'response_headers', 'response_body'):
+            del prefix['input'][key]
+        middle_prefix = copy.deepcopy(prefix)
+        middle_prefix['identity'] = {'fixture': 'interleaved-prefix-control'}
+        records = [copy.deepcopy(complete), middle_prefix, copy.deepcopy(complete)]
+        result, out = self.run_records(records, FIXTURE / 'control.conf')
+        self.assertEqual([r['source_ordinal'] for r in result['records']], [0, 1, 2])
+        self.assertEqual([r['execution_ordinal'] for r in result['records']], [0, 1, 2])
+        self.assertTrue(all(r['dispatch'] in {'observed', 'held_incomplete_execution'}
+                            for r in result['records']))
+        for name in ('rust', 'native'):
+            self.assertEqual(result['clients'][name]['returncode'], 0)
+            transactions = result['clients'][name]['transactions']
+            self.assertEqual([row['ordinal'] for row in transactions], [0, 1, 2])
+            self.assertTrue(transactions[0]['raw_lifecycle_complete'])
+            self.assertFalse(transactions[1]['raw_lifecycle_complete'])
+            self.assertTrue(transactions[2]['raw_lifecycle_complete'])
+            raw = (out / (name + '.stdout')).read_bytes()
+            self.assertIn(b'PHASE\t0\t', raw)
+            self.assertIn(b'PHASE\t1\t', raw)
+            self.assertIn(b'PHASE\t2\t', raw)
+        self.assertEqual(result['comparison'], 'held: raw observation is not compatibility')
 
     def test_launch_failure_remains_held_with_input_preserved(self):
         out = Path(self.tmp.name) / 'launch-failure'
