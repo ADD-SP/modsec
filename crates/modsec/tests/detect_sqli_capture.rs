@@ -1,6 +1,37 @@
 use modsec::{Engine, Header, Outcome, Request};
 
 #[test]
+fn minimal_public_ruleset_keeps_request_state_transaction_local() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\n\
+             SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+        )
+        .unwrap();
+
+    let mut first_get = rules.transaction(Request::with_uri(b"GET", b"/example"));
+    assert_eq!(
+        first_get.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+
+    let mut post = rules.transaction(Request::with_uri(b"POST", b"/example"));
+    assert_eq!(
+        post.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1001,
+        }
+    );
+
+    let mut last_get = rules.transaction(Request::with_uri(b"GET", b"/example"));
+    assert_eq!(
+        last_get.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn libinjection_fingerprint_capture_reaches_later_tx_rule() {
     let rules = Engine.load(
         "SecRuleEngine On\n\
