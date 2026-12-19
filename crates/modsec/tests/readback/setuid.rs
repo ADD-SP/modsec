@@ -44,3 +44,50 @@ fn setuid_rejects_empty_literal() {
         .expect_err("empty literal identifier is invalid");
     assert_eq!(error.line(), 2);
 }
+
+#[test]
+fn setuid_and_setsid_are_transaction_local_with_shared_rules() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:932451,phase:1,pass,setuid:%{REQUEST_HEADERS:X-user},setsid:%{REQUEST_HEADERS:X-session}\"\nSecAction \"id:932452,phase:1,pass,log,msg:'userid',logdata:'%{USERID}'\"\nSecAction \"id:932453,phase:1,pass,log,msg:'sessionid',logdata:'%{SESSIONID}'\"\n",
+        )
+        .expect("rules should load once");
+    let a_headers = [
+        Header {
+            name: b"X-user",
+            value: b"alice",
+        },
+        Header {
+            name: b"X-session",
+            value: b"s-a",
+        },
+    ];
+    let b_headers = [
+        Header {
+            name: b"X-user",
+            value: b"bob",
+        },
+        Header {
+            name: b"X-session",
+            value: b"s-b",
+        },
+    ];
+    let mut a = rules.transaction(Request::new("GET").with_headers(&a_headers));
+    let mut b = rules.transaction(Request::new("GET").with_headers(&b_headers));
+    assert_eq!(a.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(b.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        a.messages()
+            .iter()
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("alice"), Some("s-a")]
+    );
+    assert_eq!(
+        b.messages()
+            .iter()
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("bob"), Some("s-b")]
+    );
+}

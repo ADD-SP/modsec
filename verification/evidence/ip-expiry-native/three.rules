@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecAction "id:9523,phase:1,initcol:ip='127.0.0.1',pass,nolog"
+SecAction "id:9524,phase:1,setvar:ip.label=apple,pass,nolog"
+SecRule REMOTE_ADDR "@ipMatch 127.0.0.1" "id:9525,phase:1,pass,log,msg:'label=%{IP.label}',expirevar:ip.label=0,tag:expiry"
+SecRule IP:label "@streq apple" "id:9526,phase:1,pass,log,msg:'later=%{IP.label}'"

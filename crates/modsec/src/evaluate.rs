@@ -612,6 +612,18 @@ impl<'a> RuleDebugTrace<'a> {
         }
     }
 
+    fn enabled(&self, level: u8) -> bool {
+        let observer_threshold = match self.ruleset.debug_observation_level {
+            crate::DebugObservationLevel::Off => 0,
+            crate::DebugObservationLevel::Execution => 4,
+            crate::DebugObservationLevel::Audit => 5,
+            crate::DebugObservationLevel::RuleProcessing => 9,
+        };
+        (self.ruleset.phase_observer.is_some() && level <= observer_threshold)
+            || (self.ruleset.debug_log.is_some()
+                && i32::from(level) <= self.ruleset.debug_log_level)
+    }
+
     fn before_rule(&mut self, index: usize, phase: u8) {
         while let Some(rule) = self.ruleset.debug_removed_rules.get(self.next) {
             if rule.before_index > index {
@@ -776,9 +788,13 @@ impl<'a> RuleDebugTrace<'a> {
     }
 
     fn ordinary_target_value(&mut self, rule: &Rule, target: &[u8], value: &[u8]) {
-        if ordinary_debug_rule(rule)
-            && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD"))
+        // This is deliberately checked before rendering/copying either byte
+        // slice: level 9 is the only public opt-in for sensitive target data.
+        // The caller supplies the concrete expanded target (rather than the
+        // configured selector), which preserves multi-target attribution.
+        if self.enabled(9)
+            && ordinary_debug_rule(rule)
+            && matches!(&rule.condition, RuleCondition::RequestVariables { .. })
         {
             let target = target.escape_ascii().to_string();
             let value = value.escape_ascii().to_string();
@@ -3000,6 +3016,24 @@ pub(super) fn request_headers(
                                         };
                                         if selector.eq_ignore_ascii_case("MODSEC_BUILD") {
                                             matched_name = b"MODSEC_BUILD".to_vec();
+                                        }
+                                        // Level-nine ordinary diagnostics describe each
+                                        // concrete resolved target, not only the narrow
+                                        // operator-specific paths below. Keep this before
+                                        // the match filter so non-matching ARG candidates
+                                        // are observable too; the trace gates before rendering.
+                                        if selector
+                                            .split_once(':')
+                                            .map_or(selector.as_str(), |(family, _)| family)
+                                            .to_ascii_uppercase()
+                                            .starts_with("ARGS")
+                                            && let Some(trace) = rule_outcomes.as_deref_mut()
+                                        {
+                                            trace.ordinary_target_value(
+                                                rule,
+                                                &matched_name,
+                                                &value.bytes,
+                                            );
                                         }
                                         if effective_match
                                             && let Some(reference_ranks) = &reference_ranks
@@ -5656,6 +5690,11 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
+                // Standalone rule metadata is projected before any rule actions.
+                // Keep this frozen record: later actions (notably expirevar) may
+                // mutate a collection referenced by the rule's own metadata.
+                let pre_action_metadata =
+                    (!rule.chain && !rule.multi_match).then(|| message_record.clone());
                 // Keep the selected collection projection available while ordinary
                 // slash-selected request-header actions copy plural macros into TX.
                 // Other selector routes retain their existing replay-specific context.
@@ -6932,10 +6971,15 @@ pub(super) fn request_headers(
                             state.user_id = Some(expanded);
                         }
                         RuleAction::SetSessionId { id } => {
-                            let label = String::from_utf8(id.clone())
+                            let expanded = state.expand_resource_key(
+                                id,
+                                Some(request.method()),
+                                Some(request),
+                            )?;
+                            let label = String::from_utf8(expanded.clone())
                                 .map_err(|_| StateError::InvalidCollectionKey)?;
                             global_binding
-                                .set_session_for(&label, "sessionid", id.clone())
+                                .set_session_for(&label, "sessionid", expanded.clone())
                                 .map_err(StateError::from)?;
                             state.session_id = global_binding
                                 .get_session_for(&label, "sessionid")
@@ -7104,7 +7148,11 @@ pub(super) fn request_headers(
                 let mut retained_message_bytes = None;
                 let mut retained_tags_bytes = None;
                 let retained_message = if let Some(message) = message_record {
-                    let mut message = if let Some(template) = rule
+                    let mut message = if let Some(Some(frozen)) = pre_action_metadata.as_ref() {
+                        // Keep the ordinary standalone record's own metadata frozen at
+                        // the native pre-action projection point.
+                        frozen.clone()
+                    } else if let Some(template) = rule
                         .message
                         .as_ref()
                         .or(rule.action_update_message.as_ref())

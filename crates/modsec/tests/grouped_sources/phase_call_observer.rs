@@ -1,6 +1,164 @@
 use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
+#[derive(Clone, Debug, Default)]
+struct TransactionErrors(Arc<Mutex<Vec<modsec::TransactionErrorEvent>>>);
+impl Observer for TransactionErrors {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_transaction_error(&self, event: modsec::TransactionErrorEvent) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn response_header_error_event_preserves_error_and_success_is_silent() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .variables_mut()
+        .register("fruit", BrokenFruit)
+        .unwrap();
+    let observer = TransactionErrors::default();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq apple\" \"id:990,phase:3,pass\"\n",
+            &config,
+        )
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut failed = rules.transaction(Request::new("GET"));
+    let transaction_id = failed.observer_transaction_id();
+    let error = failed.process_response_headers().unwrap_err();
+    assert!(matches!(error, modsec::TransactionError::Variable(_)));
+    assert_eq!(failed.transaction_errors().len(), 1);
+    assert_eq!(failed.transaction_errors()[0].phase, 3);
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].phase, 3);
+    assert_eq!(events[0].transaction_id, transaction_id);
+    assert_eq!(
+        events[0].error_kind,
+        std::any::type_name::<modsec::TransactionError>()
+    );
+    assert!(
+        events[0]
+            .message
+            .contains("synthetic fruit provider failure")
+    );
+    assert_eq!(
+        events[0].source.as_deref(),
+        Some("synthetic fruit provider failure")
+    );
+    drop(events);
+
+    let successful_rules = Engine
+        .load("SecRuleEngine On\n")
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut successful = successful_rules.transaction(Request::new("GET"));
+    assert_eq!(
+        successful.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(observer.0.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn transaction_error_events_are_retained_in_order_and_isolated_per_transaction() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .variables_mut()
+        .register("fruit", BrokenFruit)
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule FRUIT \"@streq apple\" \"id:988,phase:1,pass\"\n",
+                "SecRule FRUIT \"@streq apple\" \"id:987,phase:3,pass\"\n",
+                "SecRule FRUIT \"@streq apple\" \"id:986,phase:4,pass\"\n",
+                "SecRule FRUIT \"@streq apple\" \"id:985,phase:5,pass\"\n",
+            ),
+            &config,
+        )
+        .unwrap();
+    let observer = TransactionErrors::default();
+    let rules = rules.with_phase_observer(observer.clone());
+    let mut failed = rules.transaction(
+        Request::new("POST")
+            .with_request_body(b"apple")
+            .with_response_body(b"apple"),
+    );
+    assert!(failed.process_request_headers().is_err());
+    assert!(failed.process_request_body().is_err());
+    assert!(failed.process_response_headers().is_err());
+    assert!(failed.process_response_body().is_err());
+    assert!(failed.process_logging().is_err());
+    let retained = failed.transaction_errors();
+    assert_eq!(
+        retained.iter().map(|e| e.phase).collect::<Vec<_>>(),
+        [2, 3, 5]
+    );
+    assert!(
+        retained
+            .iter()
+            .all(|e| e.transaction_id == failed.observer_transaction_id())
+    );
+    let observed = observer.0.lock().unwrap();
+    assert_eq!(
+        observed.iter().map(|e| e.phase).collect::<Vec<_>>(),
+        [2, 3, 5]
+    );
+    drop(observed);
+
+    let success_rules = Engine
+        .load("SecRuleEngine On\nSecResponseBodyAccess On")
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut success = success_rules.transaction(
+        Request::new("GET")
+            .with_request_body(b"apple")
+            .with_response_body(b"apple"),
+    );
+    success.process_request_headers().unwrap();
+    success.process_request_body().unwrap();
+    success.process_response_headers().unwrap();
+    success.process_response_body().unwrap();
+    success.process_logging().unwrap();
+    assert!(success.transaction_errors().is_empty());
+    assert_eq!(failed.transaction_errors().len(), 3);
+    assert_eq!(observer.0.lock().unwrap().len(), 3);
+}
+
+#[derive(Debug)]
+struct PanickingTransactionError;
+impl Observer for PanickingTransactionError {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_transaction_error(&self, _: modsec::TransactionErrorEvent) {
+        panic!("synthetic transaction-error observer panic");
+    }
+}
+
+#[test]
+fn transaction_error_observer_panic_does_not_replace_phase_error() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .variables_mut()
+        .register("fruit", BrokenFruit)
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq apple\" \"id:989,phase:3,pass\"\n",
+            &config,
+        )
+        .unwrap()
+        .with_phase_observer(PanickingTransactionError);
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_response_headers(),
+        Err(modsec::TransactionError::Variable(_))
+    ));
+}
+
 #[derive(Debug, Default, Clone)]
 struct RequestCalls(Arc<Mutex<Vec<modsec::RequestPhaseCallObservation>>>);
 impl Observer for RequestCalls {
