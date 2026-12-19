@@ -4673,9 +4673,10 @@ pub(super) fn request_headers(
                             let matched = match value.as_deref() {
                                 None => false,
                                 Some(value) => match operator {
-                                    MethodOperator::Custom(op) => op
-                                        .evaluate(value, &rhs)
-                                        .map_err(crate::TransactionError::Operator)?,
+                                    MethodOperator::Custom(op) => invoke_custom_operator(
+                                        op.as_ref(), value, &rhs, observer, transaction_id,
+                                        phase, rule.id, format!("IP:{name}").as_bytes(),
+                                    )?,
                                     MethodOperator::UnconditionalMatch => {
                                         crate::operators::unconditional_match()
                                     }
@@ -4768,9 +4769,11 @@ pub(super) fn request_headers(
                         let matched = match value.as_deref() {
                             None => false,
                             Some(value) => match operator {
-                                MethodOperator::Custom(op) => op
-                                    .evaluate(value, &rhs)
-                                    .map_err(crate::TransactionError::Operator)?,
+                                MethodOperator::Custom(op) => invoke_custom_operator(
+                                    op.as_ref(), value, &rhs, observer, transaction_id,
+                                    phase, rule.id,
+                                    format!("RESOURCE:{name}").as_bytes(),
+                                )?,
                                 MethodOperator::UnconditionalMatch => {
                                     crate::operators::unconditional_match()
                                 }
